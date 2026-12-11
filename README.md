@@ -29,6 +29,10 @@ Foi feito para computadores corporativos que bloqueiam a instalação de program
 - **Marca d'água:** carimba um texto (ex.: CONFIDENCIAL) em todas as páginas, em diagonal, rodapé ou topo.
 - **Números de página:** numeração no rodapé ou topo, com vários formatos (`1 / 10`, `Página 1 de 10`…).
 - **Compactar PDF:** reduz o tamanho do arquivo para caber em e-mail e anexos.
+- **Girar PDF:** gira as páginas 90° (esquerda/direita) ou 180°.
+- **Dividir PDF:** separa em vários arquivos — uma página por arquivo ou em blocos de N páginas (sai em ZIP).
+- **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
+- **Foto → PDF:** fotografe documentos com a câmera do celular (ou escolha imagens) e gere um PDF.
 
 ### Segurança e privacidade
 
@@ -112,6 +116,10 @@ It is built for locked-down corporate PCs that block software installation: unzi
 - **Watermark:** stamp text (e.g. CONFIDENTIAL) on every page — diagonal, footer or header.
 - **Page numbers:** numbering in the footer or header, with several formats (`1 / 10`, `Page 1 of 10`…).
 - **Compress PDF:** shrink the file so it fits in email and attachments.
+- **Rotate PDF:** rotate pages 90° (left/right) or 180°.
+- **Split PDF:** separate into several files — one page per file or in blocks of N pages (delivered as a ZIP).
+- **Crop PDF:** trim page margins, with a live preview of what will remain.
+- **Photo → PDF:** snap documents with your phone camera (or pick images) and build a PDF.
 
 ### Security & privacy
 
