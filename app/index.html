@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Segurança: o navegador bloqueia qualquer conexão para fora deste domínio.
+     Os arquivos do usuário não têm como ser enviados a lugar nenhum. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>PrivaDocsPDF — ferramentas de PDF 100% no navegador</title>
 <meta name="description" content="Converta, organize e edite PDFs no navegador, sem enviar nada para a internet.">
 <link rel="stylesheet" href="style.css">

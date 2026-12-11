@@ -4,6 +4,16 @@
   publish = "app"
   command = ""
 
+# Segurança: o navegador bloqueia qualquer conexão para fora deste domínio,
+# então os arquivos do usuário não têm como ser enviados a lugar nenhum.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+
 # Tipos de conteúdo corretos para os módulos e o WebAssembly.
 [[headers]]
   for = "/lib/pdfjs/*.mjs"

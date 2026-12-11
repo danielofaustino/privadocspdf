@@ -62,6 +62,9 @@ function Enviar($ctx, [int]$status, [byte[]]$corpo, [string]$tipo) {
     $r.ContentType = $tipo
     $r.Headers['Cache-Control'] = 'no-cache'
     $r.Headers['X-Content-Type-Options'] = 'nosniff'
+    $r.Headers['Referrer-Policy'] = 'no-referrer'
+    # Mesma politica de seguranca da versao web: nada pode ser enviado para fora.
+    $r.Headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     $r.ContentLength64 = $corpo.Length
     try { $r.OutputStream.Write($corpo, 0, $corpo.Length) } catch {}
     try { $r.OutputStream.Close() } catch {}
