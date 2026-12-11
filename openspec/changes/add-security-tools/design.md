@@ -25,3 +25,28 @@ Brazilian law (Lei 14.063/2020) defines simple, advanced (gov.br) and qualified
 (ICP-Brasil) signatures. Ours is simple. Integrating gov.br is not viable (API
 for public bodies, OAuth, backend secret, network). A future option is a local
 ICP-Brasil A1 (.pfx) PAdES signature.
+
+## Crypto library choice
+Candidates: @cantoo/pdf-lib (MIT, pure JS, maintained by a company team, same
+API as our pdf-lib) and qpdf compiled to WASM (reference implementation, but a
+binary blob from a single-maintainer wrapper). We chose @cantoo/pdf-lib: it is
+auditable, needs little integration code and keeps AES-256 as the default. The
+tarball was verified against the npm SHA-512 integrity; only the ESM build is
+vendored and it is imported dynamically by the two password tools, so the rest
+of the app keeps using the original pdf-lib.
+
+## Unlocking without a public "decrypt" API
+Saving a document loaded with its password re-encrypts it. Clearing the
+internal security fields did not produce an unencrypted file, so the decrypted
+pages are copied into a fresh document (public API). Info strings are not
+decrypted by this library's getters, so metadata is read through pdf.js with
+the same password and copied over. Bookmarks and form fields may be lost; the
+UI says so.
+
+## Not a restriction-bypass tool
+If a file opens with an empty password (restrictions only), Unlock refuses: we
+only remove passwords the user knows.
+
+## Signature validity is regional
+gov.br only serves people with a Brazilian gov.br account, so the notice asks
+where the signature must be valid. Defaults from the browser locale.

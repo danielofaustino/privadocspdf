@@ -14,7 +14,19 @@
 - [x] 11. Browser tests: search, save, verification, warning path, pixel checks,
       rotated page placement, pt/en/es, no console errors, only local requests
 
-## Batch 2
-- [ ] 12. Evaluate and vendor a crypto library (encryption + decryption)
-- [ ] 13. Password protect (user/owner password, AES)
-- [ ] 14. Unlock (remove a known password)
+## Batch 2 (v0.6.0)
+- [x] 12. Evaluate and vendor a crypto library: @cantoo/pdf-lib 2.11.1 (MIT),
+      tarball SHA-512 verified, ESM build audited (no network, no eval),
+      loaded on demand only by the two tools
+- [x] 13. Password protect: AES-256, confirmation, optional restrictions,
+      optional permissions password (random when empty), refuses already
+      encrypted files
+- [x] 14. Unlock: only with the correct open password; refuses to bypass
+      restriction-only files; output re-built unencrypted with metadata
+      (read through pdf.js)
+- [x] 15. Region-aware signature guidance (Brazil gov.br, Portugal CMD, EU
+      eIDAS trusted lists, other countries) instead of a gov.br-only notice
+- [x] 16. Browser tests: mismatch, AES-256 output opened by pdf.js with/without
+      /wrong password, COPY permission removed, unlock wrong/right password,
+      restriction-only and unprotected files, metadata kept, lazy loading,
+      only local requests, pt/en/es

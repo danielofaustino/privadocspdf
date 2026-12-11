@@ -1,14 +1,39 @@
 // Security tools: Redact (true removal) and Sign (visual signature). All local:
 // pdf.js renders and reads text, pdf-lib writes the output. Nothing leaves the browser.
 import {
-  PDFLib, el, nomeBase, baixar, bytesDe, carregarPdfLib, carregarPdfjs,
+  pdfjsLib, PDFLib, el, nomeBase, baixar, bytesDe, carregarPdfLib, carregarPdfjs,
   renderPaginaCanvas, canvasBytes, miniaturaDePagina, seletorArquivos, campo, selecao, entrada,
   painelProgresso, painelResultados,
 } from './core.js';
 import { t, idioma, registrar } from './i18n.js';
 
 const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
-const GOVBR = 'https://www.gov.br/governodigital/pt-br/identidade/assinatura-eletronica';
+// Where a legally binding (certified) signature can be made, by region.
+const ONDE_ASSINAR = {
+  br: 'https://www.gov.br/governodigital/pt-br/identidade/assinatura-eletronica',
+  pt: 'https://www.autenticacao.gov.pt/cmd-assinatura',
+  ue: 'https://eidas.ec.europa.eu/efda/trust-services/browse/eidas/tls',
+  outro: '',
+};
+const PAISES_UE = 'at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl ro sk si es se'.split(' ');
+const LINGUAS_UE = 'de fr it nl pl sv da fi el cs hu ro bg hr sk sl lt lv et ga mt'.split(' ');
+function regiaoInicial() {
+  const [lang, pais = ''] = (navigator.language || 'pt-BR').toLowerCase().split('-');
+  if (lang === 'pt') return pais === 'pt' ? 'pt' : 'br';
+  if (PAISES_UE.includes(pais) || LINGUAS_UE.includes(lang)) return 'ue';
+  return 'outro';
+}
+function guiaValidade() {
+  const regiao = selecao([['br', t('as.r_br')], ['pt', t('as.r_pt')], ['ue', t('as.r_ue')], ['outro', t('as.r_outro')]], regiaoInicial());
+  const texto = el('p', { class: 'guia-texto' });
+  const mostrar = () => { texto.innerHTML = t('as.g_' + regiao.value, { url: ONDE_ASSINAR[regiao.value] }); };
+  regiao.addEventListener('change', mostrar); mostrar();
+  return el('div', { class: 'aviso-legal' }, [
+    el('p', { html: t('as.legal_intro') }),
+    el('label', { class: 'guia-linha' }, [el('b', { text: t('as.onde') }), regiao]),
+    texto,
+  ]);
+}
 
 function ic(inner) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
 function num(n) { return el('span', { class: 'num', text: n }); }
@@ -344,7 +369,7 @@ const assinar = {
     const seletor = seletorArquivos({ multiple: false, titulo: t('as.sel_t'), sub: t('sel.clique_curto') });
     const area = el('div');
     cont.append(
-      el('p', { class: 'aviso-legal', html: t('as.legal', { url: GOVBR }) }),
+      guiaValidade(),
       el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('as.escolha')]), seletor.elemento]),
       area,
     );
@@ -582,6 +607,225 @@ const assinar = {
   },
 };
 
+// =======================================================================
+// Password protect / Unlock — @cantoo/pdf-lib (vendored, pinned, audited),
+// loaded on demand only by these two tools. AES-256 by default.
+// =======================================================================
+let libCripto = null;
+const cripto = () => (libCripto ||= import('../lib/cantoo-pdf-lib/pdf-lib.esm.min.js'));
+const senhaAleatoria = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+function campoSenha(rotulo, ajuda) {
+  const input = el('input', { type: 'password', autocomplete: 'new-password', spellcheck: 'false' });
+  const ver = el('button', { type: 'button', class: 'btn fantasma senha-ver', text: t('pw.mostrar'), onclick: () => {
+    const oculto = input.type === 'password';
+    input.type = oculto ? 'text' : 'password'; ver.textContent = oculto ? t('pw.ocultar') : t('pw.mostrar');
+  } });
+  return { input, elemento: campo(rotulo, el('div', { class: 'senha-linha' }, [input, ver]), ajuda) };
+}
+const checkSimples = (rotulo) => {
+  const input = el('input', { type: 'checkbox' });
+  return { input, elemento: el('label', { class: 'check larga' }, [input, el('span', {}, [el('b', { text: rotulo })])]) };
+};
+
+const protegerSenha = {
+  id: 'proteger', grupo: 'Seguranca', nome: 'Proteger com senha',
+  resumo: 'Criptografa o PDF (AES-256): só abre com a senha.',
+  icone: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/>'),
+  montar() {
+    const seletor = seletorArquivos({ titulo: t('sel.arraste_pdfs'), sub: t('sel.clique_curto') });
+    const s1 = campoSenha(t('pw.senha'), t('pw.dica_forca'));
+    const s2 = campoSenha(t('pw.confirmar'));
+    const impr = checkSimples(t('pw.r_impr'));
+    const copia = checkSimples(t('pw.r_copia'));
+    const edicao = checkSimples(t('pw.r_edicao'));
+    const dono = campoSenha(t('pw.dono'), t('pw.dono_ajuda'));
+    const prog = painelProgresso();
+    const res = painelResultados();
+    const btn = el('button', { class: 'btn primario grande', text: t('pw.acao') });
+    btn.onclick = async () => {
+      res.limpar();
+      const senha = s1.input.value;
+      if (!seletor.arquivos.length) { res.erro(t('pw.sem_arquivo')); return; }
+      if (senha.length < 4) { res.erro(t('pw.curta')); s1.input.focus(); return; }
+      if (senha !== s2.input.value) { res.erro(t('pw.diferentes')); s2.input.focus(); return; }
+      btn.disabled = true;
+      try {
+        const { PDFDocument: Doc } = await cripto();
+        const arqs = [...seletor.arquivos];
+        for (let a = 0; a < arqs.length; a++) {
+          prog.set(a / arqs.length, `${arqs[a].name}…`);
+          try {
+            const doc = await Doc.load(await bytesDe(arqs[a]), { ignoreEncryption: true, updateMetadata: false });
+            if (doc.isEncrypted) { res.erro(t('pw.ja_protegido', { nome: arqs[a].name })); continue; }
+            doc.encrypt({
+              userPassword: senha,
+              ownerPassword: dono.input.value || senhaAleatoria(),
+              permissions: {
+                printing: impr.input.checked ? false : 'highResolution',
+                copying: !copia.input.checked,
+                contentAccessibility: true,
+                modifying: !edicao.input.checked,
+                annotating: !edicao.input.checked,
+                fillingForms: !edicao.input.checked,
+                documentAssembly: !edicao.input.checked,
+              },
+            });
+            const nome = `${nomeBase(arqs[a].name)}_${t('suf.protegido')}.pdf`;
+            res.sucesso(nome, baixar(await doc.save(), nome));
+          } catch (e) { console.error(e); res.erro(`${arqs[a].name}: ${t('err.abrir')}`); }
+        }
+        prog.set(1, t('proc.concluido'));
+      } catch (e) { console.error(e); res.erro(e.message || String(e)); prog.set(1, t('of.falha')); }
+      btn.disabled = false;
+    };
+    return el('div', { class: 'oficina' }, [
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
+      el('section', { class: 'cartao' }, [
+        el('h2', {}, [num(2), t('pw.defina')]),
+        el('div', { class: 'grade' }, [s1.elemento, s2.elemento]),
+        el('p', { class: 'aviso-legal', text: t('pw.aviso_guardar') }),
+        el('details', { class: 'pw-avancado' }, [
+          el('summary', { text: t('pw.restricoes') }),
+          el('p', { class: 'dica', text: t('pw.restricoes_dica') }),
+          impr.elemento, copia.elemento, edicao.elemento,
+          el('div', { class: 'grade' }, [dono.elemento]),
+        ]),
+      ]),
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('of.processar')]), btn, prog.elemento, res.elemento]),
+    ]);
+  },
+};
+
+const desbloquear = {
+  id: 'desbloquear', grupo: 'Seguranca', nome: 'Desbloquear PDF',
+  resumo: 'Remove a senha de abertura de um PDF cuja senha você sabe.',
+  icone: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.6-1.7"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/>'),
+  montar() {
+    const seletor = seletorArquivos({ titulo: t('sel.arraste_pdfs'), sub: t('sel.clique_curto') });
+    const s = campoSenha(t('pw.senha_atual'));
+    s.input.autocomplete = 'current-password';
+    const prog = painelProgresso();
+    const res = painelResultados();
+    const btn = el('button', { class: 'btn primario grande', text: t('dl.acao') });
+    btn.onclick = async () => {
+      res.limpar();
+      if (!seletor.arquivos.length) { res.erro(t('pw.sem_arquivo')); return; }
+      if (!s.input.value) { res.erro(t('dl.sem_senha')); s.input.focus(); return; }
+      btn.disabled = true;
+      try {
+        const { PDFDocument: Doc } = await cripto();
+        const arqs = [...seletor.arquivos];
+        for (let a = 0; a < arqs.length; a++) {
+          prog.set(a / arqs.length, `${arqs[a].name}…`);
+          const bytes = await bytesDe(arqs[a]);
+          let sonda;
+          try { sonda = await Doc.load(bytes, { ignoreEncryption: true, updateMetadata: false }); } catch { res.erro(`${arqs[a].name}: ${t('err.abrir')}`); continue; }
+          if (!sonda.isEncrypted) { res.info(t('dl.sem_protecao', { nome: arqs[a].name })); continue; }
+          // No open password (only usage restrictions): we do not bypass restrictions.
+          let semSenhaAbertura = false;
+          try { await Doc.load(bytes, { password: '', updateMetadata: false }); semSenhaAbertura = true; } catch { /* needs a password */ }
+          if (semSenhaAbertura) { res.info(t('dl.so_restricoes', { nome: arqs[a].name })); continue; }
+          let doc;
+          try { doc = await Doc.load(bytes, { password: s.input.value, updateMetadata: false }); } catch { res.erro(t('dl.senha_errada', { nome: arqs[a].name })); continue; }
+          // Copy the decrypted pages into a fresh, unencrypted document.
+          const out = await Doc.create();
+          (await out.copyPages(doc, doc.getPageIndices())).forEach((p) => out.addPage(p));
+          // Metadata: read through pdf.js (it decrypts the Info strings reliably).
+          try {
+            const tarefa = pdfjsLib.getDocument({ data: bytes.slice(), password: s.input.value, isEvalSupported: false });
+            const { info } = await (await tarefa.promise).getMetadata();
+            tarefa.destroy();
+            if (info.Title) out.setTitle(info.Title);
+            if (info.Author) out.setAuthor(info.Author);
+            if (info.Subject) out.setSubject(info.Subject);
+            if (info.Keywords) out.setKeywords([info.Keywords]);
+          } catch { /* metadata is optional */ }
+          const nome = `${nomeBase(arqs[a].name)}_${t('suf.desbloqueado')}.pdf`;
+          res.sucesso(nome, baixar(await out.save(), nome));
+        }
+        prog.set(1, t('proc.concluido'));
+      } catch (e) { console.error(e); res.erro(e.message || String(e)); prog.set(1, t('of.falha')); }
+      btn.disabled = false;
+    };
+    return el('div', { class: 'oficina' }, [
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
+      el('section', { class: 'cartao' }, [
+        el('h2', {}, [num(2), t('dl.informe')]),
+        el('div', { class: 'grade' }, [s.elemento]),
+        el('p', { class: 'dica', text: t('dl.dica') }),
+      ]),
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('of.processar')]), btn, prog.elemento, res.elemento]),
+    ]);
+  },
+};
+
+registrar({
+  pt: {
+    'tool.proteger.nome': 'Proteger com senha', 'tool.proteger.resumo': 'Criptografa o PDF (AES-256): só abre com a senha.',
+    'tool.desbloquear.nome': 'Desbloquear PDF', 'tool.desbloquear.resumo': 'Remove a senha de abertura de um PDF cuja senha você sabe.',
+    'pw.senha': 'Senha para abrir', 'pw.confirmar': 'Confirme a senha', 'pw.mostrar': 'Mostrar', 'pw.ocultar': 'Ocultar',
+    'pw.dica_forca': 'Use 8+ caracteres, misturando letras, números e símbolos.',
+    'pw.defina': 'Defina a senha',
+    'pw.aviso_guardar': 'Guarde bem a senha: sem ela não há como abrir o arquivo — nem nós conseguimos recuperá-la. A senha nunca sai do seu navegador.',
+    'pw.restricoes': 'Restrições opcionais (impressão, cópia, edição)',
+    'pw.restricoes_dica': 'Leitores de PDF respeitam essas restrições, mas elas são uma proteção fraca. A proteção forte é a senha de abertura.',
+    'pw.r_impr': 'Impedir impressão', 'pw.r_copia': 'Impedir cópia de texto e imagens', 'pw.r_edicao': 'Impedir edição (alterar, comentar, montar páginas)',
+    'pw.dono': 'Senha de permissões (opcional)', 'pw.dono_ajuda': 'Permite tirar as restrições depois. Se ficar vazia, criamos uma aleatória.',
+    'pw.acao': 'Proteger e salvar', 'pw.sem_arquivo': 'Escolha pelo menos um PDF.',
+    'pw.curta': 'A senha precisa ter pelo menos 4 caracteres (recomendado: 8 ou mais).', 'pw.diferentes': 'As senhas não conferem.',
+    'pw.ja_protegido': '{nome} já está protegido. Desbloqueie antes de definir uma nova senha.',
+    'pw.senha_atual': 'Senha atual do PDF', 'dl.informe': 'Informe a senha', 'dl.acao': 'Desbloquear e salvar',
+    'dl.sem_senha': 'Digite a senha do PDF.', 'dl.senha_errada': '{nome}: senha incorreta.',
+    'dl.sem_protecao': '{nome} não tem senha — nada a fazer.',
+    'dl.so_restricoes': '{nome} não tem senha de abertura, só restrições de uso. Esta ferramenta remove apenas senhas que você conhece.',
+    'dl.dica': 'Funciona só com a senha correta: não quebramos senhas. O arquivo sai sem criptografia; favoritos e campos de formulário podem não ser mantidos.',
+    'suf.protegido': 'protegido', 'suf.desbloqueado': 'desbloqueado',
+  },
+  en: {
+    'tool.proteger.nome': 'Protect with password', 'tool.proteger.resumo': 'Encrypts the PDF (AES-256): it only opens with the password.',
+    'tool.desbloquear.nome': 'Unlock PDF', 'tool.desbloquear.resumo': 'Removes the open password of a PDF whose password you know.',
+    'pw.senha': 'Password to open', 'pw.confirmar': 'Confirm password', 'pw.mostrar': 'Show', 'pw.ocultar': 'Hide',
+    'pw.dica_forca': 'Use 8+ characters, mixing letters, numbers and symbols.',
+    'pw.defina': 'Set the password',
+    'pw.aviso_guardar': 'Keep the password safe: without it the file cannot be opened — not even we can recover it. The password never leaves your browser.',
+    'pw.restricoes': 'Optional restrictions (printing, copying, editing)',
+    'pw.restricoes_dica': 'PDF readers honor these restrictions, but they are weak protection. The strong protection is the open password.',
+    'pw.r_impr': 'Prevent printing', 'pw.r_copia': 'Prevent copying text and images', 'pw.r_edicao': 'Prevent editing (changes, comments, page assembly)',
+    'pw.dono': 'Permissions password (optional)', 'pw.dono_ajuda': 'Lets you lift the restrictions later. If empty, we create a random one.',
+    'pw.acao': 'Protect and save', 'pw.sem_arquivo': 'Choose at least one PDF.',
+    'pw.curta': 'The password must have at least 4 characters (recommended: 8 or more).', 'pw.diferentes': 'The passwords do not match.',
+    'pw.ja_protegido': '{nome} is already protected. Unlock it before setting a new password.',
+    'pw.senha_atual': 'Current PDF password', 'dl.informe': 'Enter the password', 'dl.acao': 'Unlock and save',
+    'dl.sem_senha': 'Type the PDF password.', 'dl.senha_errada': '{nome}: wrong password.',
+    'dl.sem_protecao': '{nome} has no password — nothing to do.',
+    'dl.so_restricoes': '{nome} has no open password, only usage restrictions. This tool only removes passwords you know.',
+    'dl.dica': 'Works only with the correct password: we do not crack passwords. The file is saved unencrypted; bookmarks and form fields may not be kept.',
+    'suf.protegido': 'protected', 'suf.desbloqueado': 'unlocked',
+  },
+  es: {
+    'tool.proteger.nome': 'Proteger con contraseña', 'tool.proteger.resumo': 'Cifra el PDF (AES-256): solo se abre con la contraseña.',
+    'tool.desbloquear.nome': 'Desbloquear PDF', 'tool.desbloquear.resumo': 'Quita la contraseña de apertura de un PDF cuya contraseña conoces.',
+    'pw.senha': 'Contraseña para abrir', 'pw.confirmar': 'Confirma la contraseña', 'pw.mostrar': 'Mostrar', 'pw.ocultar': 'Ocultar',
+    'pw.dica_forca': 'Usa 8+ caracteres, mezclando letras, números y símbolos.',
+    'pw.defina': 'Define la contraseña',
+    'pw.aviso_guardar': 'Guarda bien la contraseña: sin ella no hay forma de abrir el archivo — ni nosotros podemos recuperarla. La contraseña nunca sale de tu navegador.',
+    'pw.restricoes': 'Restricciones opcionales (impresión, copia, edición)',
+    'pw.restricoes_dica': 'Los lectores de PDF respetan estas restricciones, pero son una protección débil. La protección fuerte es la contraseña de apertura.',
+    'pw.r_impr': 'Impedir impresión', 'pw.r_copia': 'Impedir copiar texto e imágenes', 'pw.r_edicao': 'Impedir edición (cambios, comentarios, montaje de páginas)',
+    'pw.dono': 'Contraseña de permisos (opcional)', 'pw.dono_ajuda': 'Permite quitar las restricciones después. Si queda vacía, creamos una aleatoria.',
+    'pw.acao': 'Proteger y guardar', 'pw.sem_arquivo': 'Elige al menos un PDF.',
+    'pw.curta': 'La contraseña debe tener al menos 4 caracteres (recomendado: 8 o más).', 'pw.diferentes': 'Las contraseñas no coinciden.',
+    'pw.ja_protegido': '{nome} ya está protegido. Desbloquéalo antes de definir una nueva contraseña.',
+    'pw.senha_atual': 'Contraseña actual del PDF', 'dl.informe': 'Escribe la contraseña', 'dl.acao': 'Desbloquear y guardar',
+    'dl.sem_senha': 'Escribe la contraseña del PDF.', 'dl.senha_errada': '{nome}: contraseña incorrecta.',
+    'dl.sem_protecao': '{nome} no tiene contraseña: no hay nada que hacer.',
+    'dl.so_restricoes': '{nome} no tiene contraseña de apertura, solo restricciones de uso. Esta herramienta solo quita contraseñas que conoces.',
+    'dl.dica': 'Solo funciona con la contraseña correcta: no rompemos contraseñas. El archivo se guarda sin cifrado; los marcadores y campos de formulario pueden no conservarse.',
+    'suf.protegido': 'protegido', 'suf.desbloqueado': 'desbloqueado',
+  },
+});
+
 // -----------------------------------------------------------------------
 // Strings (pt / en / es)
 // -----------------------------------------------------------------------
@@ -608,7 +852,12 @@ registrar({
     'rd.prog': 'Processando página {n} de {t}…', 'rd.conferindo': 'Conferindo o resultado…',
     'rd.ok': 'Conferido: as {n} página(s) ocultadas não contêm mais texto.',
     'rd.resta': 'Atenção: "{termo}" ainda aparece em {n} página(s). Marque essas ocorrências também.',
-    'as.legal': '<b>Assinatura visual</b> (eletrônica simples): boa para acordos informais. Para validade jurídica plena, use a <a href="{url}" target="_blank" rel="noopener noreferrer">assinatura gov.br</a> ou um certificado ICP-Brasil — e faça todas as edições <b>antes</b>, pois alterar o PDF depois invalida a assinatura oficial.',
+    'as.legal_intro': '<b>Assinatura visual</b> (eletrônica simples): serve para acordos informais. Para validade jurídica plena, use uma assinatura digital certificada — e faça todas as edições <b>antes</b>, pois alterar o PDF depois invalida a assinatura certificada.',
+    'as.onde': 'Onde a assinatura precisa valer?', 'as.r_br': 'Brasil', 'as.r_pt': 'Portugal', 'as.r_ue': 'União Europeia (outros países)', 'as.r_outro': 'Outro país',
+    'as.g_br': 'Use a <a href="{url}" target="_blank" rel="noopener noreferrer">assinatura gov.br</a> (gratuita, precisa de conta gov.br prata ou ouro) ou um certificado ICP-Brasil (e-CPF). Para conferir, use validar.iti.gov.br.',
+    'as.g_pt': 'Use a <a href="{url}" target="_blank" rel="noopener noreferrer">assinatura digital com Chave Móvel Digital</a> ou o Cartão de Cidadão (autenticacao.gov.pt): tem a mesma validade de uma assinatura à mão.',
+    'as.g_ue': 'Use uma assinatura eletrônica qualificada (eIDAS), de um prestador da <a href="{url}" target="_blank" rel="noopener noreferrer">lista de confiança da UE</a>. Em muitos países, o documento de identidade nacional já permite assinar.',
+    'as.g_outro': 'Procure um serviço de assinatura digital certificada reconhecido no seu país (autoridade certificadora local). Em muitos países — por exemplo, nos EUA (lei ESIGN) — assinaturas eletrônicas simples como esta já valem para a maioria dos contratos privados.',
     'as.escolha': 'Escolha o PDF', 'as.sel_t': 'Arraste o PDF a assinar',
     'as.criar': 'Crie sua assinatura', 'as.desenhar': 'Desenhar', 'as.digitar': 'Digitar', 'as.imagem': 'Imagem',
     'as.desenhe': 'Desenhe com o mouse ou o dedo no quadro abaixo.', 'as.limpar': 'Limpar',
@@ -648,7 +897,12 @@ registrar({
     'rd.prog': 'Processing page {n} of {t}…', 'rd.conferindo': 'Checking the result…',
     'rd.ok': 'Checked: the {n} redacted page(s) no longer contain text.',
     'rd.resta': 'Warning: "{termo}" still appears on {n} page(s). Mark those matches too.',
-    'as.legal': '<b>Visual signature</b> (simple electronic signature): fine for informal agreements. For full legal validity, use a certified digital signature — in Brazil, the <a href="{url}" target="_blank" rel="noopener noreferrer">gov.br signature</a> or an ICP-Brasil certificate. Make all edits <b>first</b>: changing the PDF afterwards invalidates a certified signature.',
+    'as.legal_intro': '<b>Visual signature</b> (simple electronic signature): fine for informal agreements. For full legal validity, use a certified digital signature — and make all edits <b>first</b>: changing the PDF afterwards invalidates a certified signature.',
+    'as.onde': 'Where must the signature be valid?', 'as.r_br': 'Brazil', 'as.r_pt': 'Portugal', 'as.r_ue': 'European Union (other countries)', 'as.r_outro': 'Another country',
+    'as.g_br': 'Use the <a href="{url}" target="_blank" rel="noopener noreferrer">gov.br signature</a> (free, needs a silver or gold gov.br account) or an ICP-Brasil certificate (e-CPF). To check it, use validar.iti.gov.br.',
+    'as.g_pt': 'Use the <a href="{url}" target="_blank" rel="noopener noreferrer">Chave Móvel Digital digital signature</a> or the Citizen Card (autenticacao.gov.pt): it has the same validity as a handwritten signature.',
+    'as.g_ue': 'Use a qualified electronic signature (eIDAS) from a provider on the <a href="{url}" target="_blank" rel="noopener noreferrer">EU trusted lists</a>. In many countries your national ID card can already sign.',
+    'as.g_outro': 'Look for a certified digital signature service recognized in your country (local certificate authority). In many countries — e.g. the US (ESIGN Act) — simple electronic signatures like this one are already valid for most private contracts.',
     'as.escolha': 'Choose the PDF', 'as.sel_t': 'Drag the PDF to sign',
     'as.criar': 'Create your signature', 'as.desenhar': 'Draw', 'as.digitar': 'Type', 'as.imagem': 'Image',
     'as.desenhe': 'Draw with the mouse or your finger in the box below.', 'as.limpar': 'Clear',
@@ -688,7 +942,12 @@ registrar({
     'rd.prog': 'Procesando página {n} de {t}…', 'rd.conferindo': 'Comprobando el resultado…',
     'rd.ok': 'Comprobado: las {n} página(s) ocultadas ya no contienen texto.',
     'rd.resta': 'Atención: "{termo}" todavía aparece en {n} página(s). Márcalas también.',
-    'as.legal': '<b>Firma visual</b> (firma electrónica simple): sirve para acuerdos informales. Para plena validez legal, usa una firma digital certificada (cualificada) — en Brasil, la <a href="{url}" target="_blank" rel="noopener noreferrer">firma gov.br</a> o un certificado ICP-Brasil. Haz todas las ediciones <b>antes</b>: cambiar el PDF después invalida la firma certificada.',
+    'as.legal_intro': '<b>Firma visual</b> (firma electrónica simple): sirve para acuerdos informales. Para plena validez legal, usa una firma digital certificada — y haz todas las ediciones <b>antes</b>: cambiar el PDF después invalida la firma certificada.',
+    'as.onde': '¿Dónde debe tener validez la firma?', 'as.r_br': 'Brasil', 'as.r_pt': 'Portugal', 'as.r_ue': 'Unión Europea (otros países)', 'as.r_outro': 'Otro país',
+    'as.g_br': 'Usa la <a href="{url}" target="_blank" rel="noopener noreferrer">firma gov.br</a> (gratuita, requiere cuenta gov.br plata u oro) o un certificado ICP-Brasil (e-CPF). Para verificarla, usa validar.iti.gov.br.',
+    'as.g_pt': 'Usa la <a href="{url}" target="_blank" rel="noopener noreferrer">firma digital con Chave Móvel Digital</a> o la Tarjeta de Ciudadano (autenticacao.gov.pt): tiene la misma validez que una firma manuscrita.',
+    'as.g_ue': 'Usa una firma electrónica cualificada (eIDAS) de un prestador de las <a href="{url}" target="_blank" rel="noopener noreferrer">listas de confianza de la UE</a>. En muchos países el DNI electrónico ya permite firmar (en España, por ejemplo, el DNIe).',
+    'as.g_outro': 'Busca un servicio de firma digital certificada reconocido en tu país (autoridad de certificación local). En muchos países — por ejemplo, en EE. UU. (ley ESIGN) — las firmas electrónicas simples como esta ya valen para la mayoría de los contratos privados.',
     'as.escolha': 'Elige el PDF', 'as.sel_t': 'Arrastra el PDF a firmar',
     'as.criar': 'Crea tu firma', 'as.desenhar': 'Dibujar', 'as.digitar': 'Escribir', 'as.imagem': 'Imagen',
     'as.desenhe': 'Dibuja con el ratón o el dedo en el recuadro de abajo.', 'as.limpar': 'Borrar',
@@ -708,4 +967,4 @@ registrar({
   },
 });
 
-export const ferramentasSeguranca = [redigir, assinar];
+export const ferramentasSeguranca = [redigir, assinar, protegerSenha, desbloquear];

@@ -5,6 +5,24 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-11
+
+### Added
+- **Protect with password**: AES-256 encryption with password confirmation,
+  optional printing/copying/editing restrictions and optional permissions
+  password (random when left empty). Already-encrypted files are refused.
+- **Unlock PDF**: removes the open password when the user provides it; wrong
+  passwords are reported; files with restrictions but no open password are not
+  touched. Title, author, subject and keywords are kept.
+- Region-aware signature guidance in Sign PDF: Brazil (gov.br / ICP-Brasil),
+  Portugal (Chave Móvel Digital), EU (eIDAS trusted lists) and other countries,
+  defaulting from the browser locale.
+- Vendored dependency `@cantoo/pdf-lib` 2.11.1 (MIT), integrity-checked and
+  audited, loaded on demand only by the password tools.
+
+### Changed
+- The fixed gov.br notice in Sign PDF became the region selector above.
+
 ## [0.5.0] - 2026-12-11
 
 ### Added
@@ -80,6 +98,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.6.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.6.0
 [0.5.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.5.0
 [0.4.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.1
 [0.4.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.0
