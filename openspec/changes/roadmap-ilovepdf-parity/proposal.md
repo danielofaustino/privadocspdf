@@ -1,51 +1,51 @@
-# Roadmap: igualar e superar o iLovePDF (mantendo tudo local)
+# Roadmap: match and surpass iLovePDF (keeping everything local)
 
 ## Why
 
-O iLovePDF é a referência do mercado, com ~33 ferramentas. Nosso diferencial é
-fazer o mesmo **sem enviar os arquivos para a internet**. Este documento compara
-o que eles têm com o que já temos e propõe o que adicionar — descartando o que só
-funciona enviando o arquivo para um servidor (o que quebraria nossa promessa).
+iLovePDF is the market reference, with ~33 tools. Our edge is doing the same
+**without uploading files to the internet**. This document compares what they
+offer with what we have and proposes what to add — discarding anything that only
+works by sending the file to a server (which would break our promise).
 
-## O que já temos (9)
+## What we already had (9)
 
-OCR, Juntar, Organizar (reordenar/girar/excluir/dividir/extrair), Imagens→PDF,
-PDF→Imagens, Extrair texto, Marca d'água, Números de página, Compactar.
+OCR, Merge, Organize (reorder/rotate/delete/split/extract), Images→PDF,
+PDF→Images, Extract text, Watermark, Page numbers, Compress.
 
-## What Changes (candidatos, por prioridade)
+## What Changes (candidates, by priority)
 
-### P1 — Rápidas e de alto valor (100% local)
-- **Girar PDF**: ferramenta dedicada (hoje existe dentro de Organizar).
-- **Dividir PDF**: ferramenta dedicada, mais clara (hoje dentro de Organizar).
-- **Recortar (crop) PDF**: ajustar margens/área visível das páginas.
-- **Foto → PDF (digitalizar)**: usar a câmera do celular para criar um PDF.
-  Totalmente local (getUserMedia), ótimo diferencial no mobile.
+### P1 — Quick, high value (100% local) — DONE in v0.1.0
+- **Rotate PDF**: dedicated tool (previously inside Organize).
+- **Split PDF**: dedicated, clearer tool (previously inside Organize).
+- **Crop PDF**: adjust the margins / visible area of the pages.
+- **Photo → PDF (scan)**: use the phone camera to create a PDF (getUserMedia).
 
-### P2 — Segurança (reforçam a marca "privado")
-- **Proteger com senha (criptografar)**: exige uma biblioteca de criptografia no
-  navegador — precisa de pesquisa técnica. Seria o recurso que justifica a pegada
-  de "cofre".
-- **Desbloquear**: remover a senha de um PDF que o usuário já conhece.
-- **Redação (ocultar de verdade)**: apagar texto/imagem sensível rasterizando a
-  área — remove o conteúdo, não só cobre. Muito alinhado ao público.
-- **Assinar PDF**: assinatura visual (desenhar/carimbar) aplicada localmente.
+### P2 — Security (reinforce the "private" brand) — IN PROGRESS (`add-security-tools`)
+- **Redact (true removal)**: erase sensitive text/images by rasterizing the
+  marked pages — removes the content, not just covers it. — DONE (v0.5.0)
+- **Sign PDF**: visual signature (draw/type/image) applied locally. — DONE (v0.5.0)
+- **Password protect (encrypt)**: needs an in-browser crypto library, vendored
+  locally — technical evaluation first.
+- **Unlock**: remove a password the user already knows (same library).
 
-### P3 — Conversões viáveis com limitações
-- **PDF → Word (.docx básico)**: a partir do texto, sem layout complexo.
-- **PDF → Markdown**: heurístico (títulos/listas/tabelas), sem IA.
-- **Comparar PDF**: diferença de texto entre duas versões.
-- **Reparar PDF**: tentar re-salvar via pdf-lib para corrigir arquivos problemáticos.
+### P3 — Feasible conversions with limitations
+- **PDF → Word (basic .docx)**: from the text, without complex layout.
+- **PDF → Markdown**: heuristic (headings/lists/tables), no AI.
+- **Compare PDF**: text diff between two versions.
+- **Repair PDF**: try re-saving via pdf-lib to fix problematic files.
 
-## Fora de escopo (quebrariam "tudo local" ou inviáveis bem no navegador)
-- **Word/PowerPoint/Excel → PDF**: exigem motor de renderização de Office.
-- **HTML → PDF por URL**: exigiria buscar a URL (rede) e renderizar.
-- **PDF → PowerPoint/Excel**: extração estrutural instável.
-- **PDF/A**: conformidade real difícil de garantir no cliente.
-- **IA (Resumir, Traduzir)**: exigiriam enviar o conteúdo a um modelo/servidor,
-  contrariando a promessa. Reavaliar só se houver modelo local (WASM) viável.
+## Out of scope (would break "everything local" or are not viable in the browser)
+- **Word/PowerPoint/Excel → PDF**: require an Office rendering engine.
+- **HTML → PDF from a URL**: would fetch the URL (network) and render it.
+- **PDF → PowerPoint/Excel**: unstable structural extraction.
+- **PDF/A**: real conformance is hard to guarantee client-side.
+- **AI (Summarize, Translate)**: would send the content to a model/server,
+  contradicting the promise. Re-evaluate only with a viable local (WASM) model.
+- **gov.br signature integration**: the gov.br signing API is offered to public
+  bodies, needs OAuth + a backend secret + network. We link to the official
+  signer instead.
 
 ## Impact
 
-- Capabilities futuras (ex.: `security`, `convert`, `edit`) ganham novos requisitos.
-- Cada item aprovado vira sua própria change, com implementação e testes.
-- "Proteger com senha" precisa de decisão sobre biblioteca de criptografia vendored.
+- Each approved item becomes its own change, with implementation and tests.
+- "Password protect" requires a decision on a vendored crypto library.

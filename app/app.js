@@ -4,9 +4,10 @@ import { t, idioma, setIdioma, onMudanca, IDIOMAS } from './js/i18n.js';
 import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
 import { ferramentasRapidas } from './js/tools2.js';
+import { ferramentasSeguranca } from './js/tools3.js';
 
-const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas];
-const GRUPOS = ['Converter', 'Organizar', 'Editar'];
+const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
+const GRUPOS = ['Converter', 'Organizar', 'Editar', 'Seguranca'];
 
 // Support buttons → Mercado Pago "payment links" (external; no backend, no token).
 // Each tier needs a label (valor) and its mpago URL. Tiers with an empty url are

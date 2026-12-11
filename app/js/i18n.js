@@ -447,6 +447,11 @@ function aplicarLang(code) {
 
 export function onMudanca(fn) { ouvintes.push(fn); }
 
+// Lets a tool module ship its own strings: registrar({ pt: {...}, en: {...}, es: {...} }).
+export function registrar(extra) {
+  for (const [lang, chaves] of Object.entries(extra)) Object.assign(DIC[lang] || (DIC[lang] = {}), chaves);
+}
+
 export function t(chave, params) {
   let s = (DIC[idiomaAtual] && DIC[idiomaAtual][chave]) ?? DIC.pt[chave] ?? chave;
   if (params) for (const [k, v] of Object.entries(params)) s = s.split('{' + k + '}').join(v);
