@@ -1,0 +1,10 @@
+// Cloudflare Workers static assets: serves the app/ folder as-is (no build,
+// no server code). Security and cache headers come from app/_headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "privadocspdf",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./app"
+  }
+}
