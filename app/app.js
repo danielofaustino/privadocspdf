@@ -9,13 +9,15 @@ import { ferramentasSeguranca } from './js/tools3.js';
 const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
 const GRUPOS = ['Converter', 'Organizar', 'Editar', 'Seguranca'];
 
-// Support buttons → Mercado Pago "payment links" (external; no backend, no token).
-// Each tier needs a label (valor) and its mpago URL. Tiers with an empty url are
-// ignored. One active tier → a direct link; several → a small popover menu.
+// Support links (plain external navigations; no backend, no token, no script).
+// Brazil: Mercado Pago payment links (Pix/cards). International: GitHub Sponsors.
+// Entries with an empty url are ignored. One entry → a direct link; several → a
+// popover grouped by region (international first when the UI is not Portuguese).
 const APOIOS = [
-  { valor: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
-  { valor: 'R$ 50', url: 'https://mpago.la/1sDxGwL' },
-  { valor: 'R$ 100', url: 'https://mpago.la/2GC2UMp' },
+  { regiao: 'br', valor: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
+  { regiao: 'br', valor: 'R$ 50', url: 'https://mpago.la/1sDxGwL' },
+  { regiao: 'br', valor: 'R$ 100', url: 'https://mpago.la/2GC2UMp' },
+  { regiao: 'intl', valor: 'GitHub Sponsors', url: 'https://github.com/sponsors/danielofaustino' },
 ];
 
 // Translated name/summary for a tool (falls back to the tool's own PT strings).
@@ -61,9 +63,17 @@ function construirApoio() {
     return;
   }
 
-  // Several tiers → the button toggles a popover with the amounts.
+  // Several tiers → the button toggles a popover, grouped by region.
+  const ordem = idioma() === 'pt' ? ['br', 'intl'] : ['intl', 'br'];
   const menu = el('div', { class: 'apoio-menu', hidden: true, role: 'menu' },
-    tiers.map((ti) => el('a', { class: 'apoio-opt', role: 'menuitem', href: ti.url, target: '_blank', rel: 'noopener noreferrer' }, [ti.valor])));
+    ordem.flatMap((r) => {
+      const grupo = tiers.filter((ti) => ti.regiao === r);
+      if (!grupo.length) return [];
+      return [
+        el('div', { class: 'apoio-grupo', text: t('ui.apoio_' + r) }),
+        ...grupo.map((ti) => el('a', { class: 'apoio-opt' + (r === 'intl' ? ' intl' : ''), role: 'menuitem', href: ti.url, target: '_blank', rel: 'noopener noreferrer' }, [ti.valor])),
+      ];
+    }));
   const btn = el('button', {
     type: 'button', id: 'apoio', class: 'btn-apoio', title: t('ui.apoio_t'),
     'aria-haspopup': 'true', 'aria-expanded': 'false',

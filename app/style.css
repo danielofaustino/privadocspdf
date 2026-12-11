@@ -296,6 +296,9 @@ p { margin: 0; }
 .apoio-menu[hidden] { display: none; }
 .apoio-opt { min-width: 120px; text-align: center; padding: .5rem .8rem; border-radius: 8px; background: #fff7cc; color: #1b1b1b; font-weight: 700; text-decoration: none; }
 .apoio-opt:hover { background: #ffe44d; }
+.apoio-grupo { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b6b6b; padding: 4px 2px 0; }
+.apoio-opt.intl { background: #f3f0ff; }
+.apoio-opt.intl:hover { background: #e2dbff; }
 @media (max-width: 560px) { .btn-apoio .apoio-txt { display: none; } .btn-apoio { padding: .7rem; } .apoio-wrap { right: 14px; bottom: 14px; } }
 @media (prefers-reduced-motion: reduce) { .btn-apoio { transition: none; } }
 

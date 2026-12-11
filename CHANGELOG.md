@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-11
+
+### Added
+- GitHub Sponsors as the international support option, next to the Mercado
+  Pago links (Pix/card, Brazil). The support popover is grouped by region and
+  lists the international option first when the UI is in English or Spanish.
+- `.github/FUNDING.yml`, so GitHub shows a "Sponsor" button on the repository.
+
+### Changed
+- The support button tooltip no longer says it opens Mercado Pago.
+
 ## [0.7.0] - 2026-12-11
 
 ### Removed
@@ -113,6 +124,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.8.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.0
 [0.7.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.7.0
 [0.6.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.6.0
 [0.5.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.5.0
