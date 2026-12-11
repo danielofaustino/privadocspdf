@@ -1,4 +1,6 @@
-# PDF OCR Portable
+# PDF Office Local
+
+Suíte de ferramentas de PDF para escritório que roda **100% no navegador** — seus arquivos nunca saem do computador. · A suite of office PDF tools that runs **100% in the browser** — your files never leave your computer.
 
 ### ⬇️ [Baixar para Windows / Download for Windows (ZIP)](https://github.com/danielofaustino/pdf-ocr-portable/archive/refs/heads/main.zip)
 
@@ -12,19 +14,28 @@ Extraia o ZIP e dê dois cliques em `INICIAR.bat`. · Unzip and double-click `IN
 
 ## Português
 
-Transforme PDFs escaneados em **PDFs pesquisáveis** (OCR) ou **extraia páginas** de um PDF, direto no Windows, **sem instalar nada** e **sem enviar arquivos para a internet**.
+Converta, organize e edite PDFs no dia a dia do escritório, direto no navegador, **sem instalar nada** e **sem enviar arquivos para a internet**.
 
 Foi feito para computadores corporativos que bloqueiam a instalação de programas: basta extrair a pasta ZIP e dar dois cliques em `INICIAR.bat`. Uma página simples abre no navegador (Edge ou Chrome), e qualquer pessoa consegue usar.
 
-### Recursos
+### Ferramentas
 
-- **PDF pesquisável (OCR):** a imagem original de cada página é mantida e recebe uma camada de texto invisível, que você pode buscar (Ctrl+F), selecionar e copiar.
-- **Extrair páginas:** copia só as páginas escolhidas (ex.: `3-5, 8`) sem recomprimir nada, com a qualidade original.
-- **Revisão antes de salvar:** mostra a página com as palavras de leitura duvidosa destacadas. Basta clicar na palavra para corrigir, o que é ideal para números de lote, datas e códigos. Também tem busca no texto lido.
-- **Reforço de letras finas ou serrilhadas:** melhora a leitura de faxes e cópias ruins. A imagem salva continua sendo a original.
-- Idiomas **Inglês**, **Português** ou ambos. Resolução de 200, 300 ou 400 DPI. Saída em tons de cinza ou colorida.
-- Processa **vários PDFs** de uma vez.
-- **100% local:** o OCR roda no navegador (WebAssembly). O servidor só escuta em `localhost` e nada sai do computador.
+- **PDF pesquisável (OCR):** mantém a imagem de cada página e adiciona uma camada de texto invisível que você pode buscar (Ctrl+F), selecionar e copiar. Inclui **revisão** das palavras de leitura duvidosa (ideal para lotes e datas) e **reforço** de letras finas em fax e cópias ruins.
+- **Juntar PDFs:** combina vários PDFs em um só, na ordem que você escolher (arrastando).
+- **Organizar páginas:** reordene arrastando, **gire**, **exclua**, **divida** e **extraia** páginas marcadas.
+- **Imagens → PDF:** transforma JPG, PNG e outras imagens em um PDF, uma por página (tamanho da imagem ou A4).
+- **PDF → Imagens:** exporta cada página como PNG ou JPG e baixa tudo em um ZIP.
+- **Extrair texto:** salva o texto de um PDF como `.txt`.
+- **Marca d'água:** carimba um texto (ex.: CONFIDENCIAL) em todas as páginas, em diagonal, rodapé ou topo.
+- **Números de página:** numeração no rodapé ou topo, com vários formatos (`1 / 10`, `Página 1 de 10`…).
+- **Compactar PDF:** reduz o tamanho do arquivo para caber em e-mail e anexos.
+
+### Segurança e privacidade
+
+- **Nada é enviado:** os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.
+- **Não deixa rastro:** ao fechar a aba, nada permanece — nem no servidor, nem no navegador (não há histórico nem armazenamento de arquivos).
+- **Funciona offline:** depois de abrir a página, dá para desligar a internet.
+- **Código aberto (MIT):** sua equipe de TI pode auditar exatamente o que o programa faz.
 
 ### Versão web (sem PowerShell)
 
@@ -86,19 +97,28 @@ INICIAR.bat → servidor.ps1 (HttpListener do .NET, só em localhost)
 
 ## English
 
-Turn scanned PDFs into **searchable PDFs** (OCR) or **extract pages** from a PDF on Windows, **without installing anything** and **without uploading files anywhere**.
+Convert, organize and edit everyday office PDFs right in the browser, **without installing anything** and **without uploading files anywhere**.
 
 It is built for locked-down corporate PCs that block software installation: unzip the folder and double-click `INICIAR.bat`. A simple page opens in the browser (Edge or Chrome) that anyone can use. The interface is in Portuguese.
 
-### Features
+### Tools
 
-- **Searchable PDF (OCR):** each page keeps its original image and gets an invisible text layer you can search (Ctrl+F), select and copy.
-- **Extract pages:** copies only the pages you choose (e.g. `3-5, 8`) without re-compressing anything, at original quality.
-- **Review before saving:** shows each page with low-confidence words highlighted. Click any word to fix it, which is ideal for lot numbers, dates and codes. Includes search over the recognized text.
-- **Thicken thin or jagged strokes:** improves accuracy on faxes and poor copies. The saved image stays the original.
-- **English**, **Portuguese** or both. 200, 300 or 400 DPI. Grayscale or color output.
-- **Batch** processing of several PDFs.
-- **100% local:** OCR runs in the browser (WebAssembly). The server listens on `localhost` only and nothing leaves the computer.
+- **Searchable PDF (OCR):** keeps each page's image and adds an invisible text layer you can search (Ctrl+F), select and copy. Includes a **review** step for low-confidence words (ideal for lot numbers and dates) and stroke **thickening** for faxes and poor copies.
+- **Merge PDFs:** combine several PDFs into one, in the order you choose (by dragging).
+- **Organize pages:** reorder by dragging, **rotate**, **delete**, **split** and **extract** marked pages.
+- **Images → PDF:** turn JPG, PNG and other images into a PDF, one per page (image size or A4).
+- **PDF → Images:** export each page as PNG or JPG and download them all in a ZIP.
+- **Extract text:** save a PDF's text as a `.txt` file.
+- **Watermark:** stamp text (e.g. CONFIDENTIAL) on every page — diagonal, footer or header.
+- **Page numbers:** numbering in the footer or header, with several formats (`1 / 10`, `Page 1 of 10`…).
+- **Compress PDF:** shrink the file so it fits in email and attachments.
+
+### Security & privacy
+
+- **Nothing is uploaded:** files are processed in the browser's memory. No upload, no server receives your documents.
+- **No traces left:** when you close the tab, nothing remains — not on a server, not in the browser (no history or file storage).
+- **Works offline:** once the page is open, you can disconnect from the internet.
+- **Open source (MIT):** your IT team can audit exactly what it does.
 
 ### Web version (no PowerShell)
 

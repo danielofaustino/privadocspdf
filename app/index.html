@@ -3,133 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OCR PDF Portátil</title>
+<title>PDF Office Local — ferramentas de PDF 100% no navegador</title>
+<meta name="description" content="Converta, organize e edite PDFs no navegador, sem enviar nada para a internet.">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f5eff'/%3E%3Ctext x='16' y='22' font-size='14' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EOCR%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5eff'/%3E%3Cpath d='M16 6l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 15.5l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="topo">
-  <div class="marca">
-    <span class="logo">OCR</span>
-    <div>
-      <h1>OCR PDF Portátil</h1>
-      <p class="sub">Transforme PDFs escaneados em PDFs pesquisáveis, ou extraia só as páginas de que precisa. Tudo roda neste computador.</p>
-    </div>
-  </div>
-  <button id="btnEncerrar" class="btn fantasma" title="Desliga o programa">Encerrar programa</button>
+  <button id="voltar" class="btn fantasma voltar" hidden>← Ferramentas</button>
+  <a class="marca" href="#/">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    <span class="marca-txt">PDF Office <b>Local</b></span>
+  </a>
+  <span class="selo-topo" title="Todo o processamento é feito no seu navegador">🔒 Privado · offline</span>
+  <button id="encerrar" class="btn fantasma" hidden>Encerrar programa</button>
 </header>
 
-<div id="avisoArquivo" class="aviso erro" hidden>
-  Esta página foi aberta direto do arquivo. Feche-a e dê dois cliques em <b>INICIAR.bat</b>, na pasta do programa.
+<div id="aviso-arquivo" class="aviso erro" hidden>
+  Esta página foi aberta direto do arquivo. Para o OCR funcionar, use o <b>INICIAR.bat</b> (Windows) ou publique a pasta <b>app</b> (web).
 </div>
 
-<main id="telaConfig">
-  <section class="cartao">
-    <h2><span class="num">1</span> Escolha os PDFs</h2>
-    <label id="zona" class="zona" tabindex="0">
-      <input id="entrada" type="file" accept="application/pdf,.pdf" multiple hidden>
-      <span class="zona-icone" aria-hidden="true">📄</span>
-      <span class="zona-titulo">Arraste os PDFs para cá</span>
-      <span class="zona-sub">ou clique para procurar no computador</span>
-    </label>
-    <ul id="lista" class="lista"></ul>
-  </section>
-
-  <section class="cartao">
-    <h2><span class="num">2</span> O que você quer fazer?</h2>
-    <div class="opcoes-modo">
-      <label class="modo"><input type="radio" name="modo" value="ocr" checked>
-        <span><b>Criar PDF pesquisável (OCR)</b><small>Lê o texto das páginas para você poder buscar, copiar e selecionar.</small></span></label>
-      <label class="modo"><input type="radio" name="modo" value="extrair">
-        <span><b>Só extrair páginas</b><small>Copia as páginas escolhidas sem alterar nada, com a qualidade original.</small></span></label>
-    </div>
-
-    <div class="grade">
-      <label class="campo">
-        <span>Páginas</span>
-        <input id="paginas" type="text" placeholder="Todas (ex.: 3-5, 8, 10-)" autocomplete="off">
-        <small>Deixe vazio para usar todas.</small>
-      </label>
-      <label class="campo so-ocr">
-        <span>Idioma do documento</span>
-        <select id="idioma">
-          <option value="eng">Inglês</option>
-          <option value="por">Português</option>
-          <option value="eng+por">Inglês + Português</option>
-        </select>
-      </label>
-      <label class="campo so-ocr">
-        <span>Resolução</span>
-        <select id="dpi">
-          <option value="200">200 DPI (arquivo menor)</option>
-          <option value="300" selected>300 DPI (recomendado)</option>
-          <option value="400">400 DPI (letras muito pequenas)</option>
-        </select>
-      </label>
-      <label class="campo so-ocr">
-        <span>Cores</span>
-        <select id="cor">
-          <option value="cinza" selected>Tons de cinza (menor)</option>
-          <option value="cor">Colorido</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="checks so-ocr">
-      <label class="check"><input id="reforcar" type="checkbox">
-        <span><b>Reforçar letras finas ou serrilhadas</b><small>Ajuda em fax e cópias ruins. A imagem salva continua a original.</small></span></label>
-      <label class="check"><input id="revisar" type="checkbox" checked>
-        <span><b>Revisar o texto antes de salvar</b><small>Mostra as palavras com leitura duvidosa para você corrigir (recomendado para números de lote e datas).</small></span></label>
-    </div>
-  </section>
-
-  <section class="cartao acao">
-    <h2><span class="num">3</span> Processar</h2>
-    <button id="btnIniciar" class="btn primario grande" disabled>Escolha ao menos um PDF</button>
-    <div id="progresso" class="progresso" hidden>
-      <div class="barra"><div id="barra"></div></div>
-      <p id="status" class="status" aria-live="polite"></p>
-    </div>
-    <div id="resultados" class="resultados"></div>
-  </section>
-</main>
-
-<section id="telaRevisao" class="revisao" hidden>
-  <div class="rev-barra">
-    <div>
-      <h2 id="revTitulo">Revisão</h2>
-      <p class="sub">Clique em qualquer palavra da página para corrigir. As caixas <span class="tag ruim">vermelhas</span> e <span class="tag media">amarelas</span> são leituras duvidosas e as <span class="tag ok">verdes</span> já foram corrigidas.</p>
-    </div>
-    <div class="rev-acoes">
-      <label class="check inline"><input id="mostrarTexto" type="checkbox"> Mostrar texto lido sobre a imagem</label>
-      <button id="btnSalvar" class="btn primario">Salvar PDF</button>
-      <button id="btnPular" class="btn fantasma" hidden>Pular este arquivo</button>
-    </div>
-  </div>
-  <div class="rev-corpo">
-    <aside class="rev-lateral">
-      <div class="busca">
-        <input id="busca" type="search" placeholder="Buscar no texto lido (ex.: lote, data)">
-        <div id="buscaRes" class="busca-res"></div>
-      </div>
-      <h3>Páginas</h3>
-      <div id="revPaginas" class="rev-paginas"></div>
-      <h3>Palavras duvidosas nesta página</h3>
-      <div id="duvidas" class="duvidas"></div>
-    </aside>
-    <div class="rev-visor">
-      <div id="folha" class="folha"></div>
-    </div>
-  </div>
-</section>
+<main id="palco" class="palco"></main>
 
 <footer class="rodape">
-  <span>Nada é enviado para a internet. Seus PDFs são processados localmente no navegador.</span>
-  <span>OCR: Tesseract · PDF: pdf.js e pdf-lib · Licença MIT</span>
+  <span>Nada é enviado para a internet · seus PDFs são processados localmente no navegador.</span>
+  <span>OCR: Tesseract · PDF: pdf.js e pdf-lib · Código aberto (MIT)</span>
 </footer>
 
-<script src="lib/tesseract/tesseract.min.js"></script>
 <script src="lib/pdf-lib/pdf-lib.min.js"></script>
+<script src="lib/tesseract/tesseract.min.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
