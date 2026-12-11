@@ -5,6 +5,26 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-11
+
+### Added
+- **Security** tool group (pt "Segurança", es "Seguridad").
+- **Redact PDF**: mark areas by dragging or by searching exact text, CPF, CNPJ or
+  e-mail. Marked pages are rasterized with the areas painted black, so the
+  content underneath is truly removed; unmarked pages are copied untouched and
+  the original metadata is dropped. The saved file is re-checked automatically:
+  redacted pages must have no text, and a warning appears if the last searched
+  term still occurs.
+- **Sign PDF**: visual signature drawn, typed or uploaded (optional white
+  background removal), placed by click, movable, resizable, repeatable on every
+  page, with optional date; correct on rotated pages. Includes a notice that it
+  is a simple electronic signature, with a link to the official gov.br signer.
+- `registrar()` in i18n so tool modules ship their own pt/en/es strings.
+- SEO: new tools in JSON-LD `featureList`, `<noscript>` list and keywords.
+
+### Changed
+- OpenSpec roadmap translated to English and updated with P2 progress.
+
 ## [0.4.1] - 2026-12-11
 
 ### Fixed
@@ -60,6 +80,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.5.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.5.0
 [0.4.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.1
 [0.4.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.0
 [0.3.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.3.1

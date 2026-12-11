@@ -1,20 +1,23 @@
-# Tasks — Roadmap (decidir prioridades com o dono do produto)
+# Tasks — Roadmap (priorities decided with the product owner)
 
-## Decisões pendentes
-- [ ] Confirmar quais itens de P1 entram primeiro
-- [ ] Decidir se "Proteger com senha" entra (e pesquisar biblioteca de cripto local)
-- [ ] Priorizar P2 (segurança) vs P3 (conversões) conforme o público dos testes
+## Decisions
+- [x] Confirm which P1 items go first (all four)
+- [x] Prioritize P2 (security) before P3 (conversions)
+- [ ] Choose the vendored crypto library for Password protect / Unlock
 
-## P1 (rápidas) — implementadas e testadas
-- [x] Girar PDF
-- [x] Dividir PDF
-- [x] Recortar (crop) PDF
-- [x] Foto → PDF (digitalizar, com câmera + fallback de arquivo)
+## P1 (quick) — implemented and tested
+- [x] Rotate PDF
+- [x] Split PDF
+- [x] Crop PDF
+- [x] Photo → PDF (camera + file fallback)
 
-## Próximas (pendentes de priorização)
-- [ ] Redação (ocultar)
-- [ ] Assinar PDF (visual)
-- [ ] Proteger com senha / Desbloquear
+## P2 (security) — change `add-security-tools`
+- [x] Redact (true removal)
+- [x] Sign PDF (visual)
+- [ ] Password protect
+- [ ] Unlock (remove a known password)
+
+## P3 (pending prioritization)
 - [ ] PDF → Word / PDF → Markdown
-- [ ] Comparar PDF
-- [ ] Reparar PDF
+- [ ] Compare PDF
+- [ ] Repair PDF

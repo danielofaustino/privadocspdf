@@ -33,6 +33,8 @@ Foi feito para computadores corporativos que bloqueiam a instalação de program
 - **Dividir PDF:** separa em vários arquivos — uma página por arquivo ou em blocos de N páginas (sai em ZIP).
 - **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
 - **Foto → PDF:** fotografe documentos com a câmera do celular (ou escolha imagens) e gere um PDF.
+- **Ocultar dados (redação):** apaga de verdade CPF, nomes, e-mails ou qualquer área marcada — o conteúdo é removido, não só coberto.
+- **Assinar PDF:** desenhe, digite ou envie sua assinatura e posicione nas páginas (assinatura visual; para validade jurídica use o assinador gov.br).
 
 A interface está disponível em **português, inglês e espanhol** (troque pelo seletor de bandeiras no topo).
 
@@ -122,6 +124,8 @@ It is built for locked-down corporate PCs that block software installation: unzi
 - **Split PDF:** separate into several files — one page per file or in blocks of N pages (delivered as a ZIP).
 - **Crop PDF:** trim page margins, with a live preview of what will remain.
 - **Photo → PDF:** snap documents with your phone camera (or pick images) and build a PDF.
+- **Redact PDF:** truly removes IDs, names, e-mails or any marked area — the content is erased, not just covered.
+- **Sign PDF:** draw, type or upload your signature and place it on the pages (visual signature; for legal validity in Brazil use the gov.br signer).
 
 The interface is available in **Portuguese, English and Spanish** (switch with the flag picker at the top).
 
