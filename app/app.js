@@ -32,7 +32,7 @@ function rotear() {
 
 function telaInicial() {
   voltar.hidden = true;
-  document.title = 'PrivaPDF — ferramentas de PDF 100% no navegador';
+  document.title = 'PrivaDocsPDF — ferramentas de PDF 100% no navegador';
   palco.appendChild(hero());
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
@@ -54,7 +54,7 @@ function cartaoFerramenta(f) {
 
 function abrirFerramenta(f) {
   voltar.hidden = false;
-  document.title = `${f.nome} — PrivaPDF`;
+  document.title = `${f.nome} — PrivaDocsPDF`;
   palco.appendChild(el('div', { class: 'cabecalho-ferramenta' }, [
     el('span', { class: 'f-icone grande', html: f.icone }),
     el('div', {}, [el('h1', { text: f.nome }), el('p', { class: 'sub', text: f.resumo })]),
