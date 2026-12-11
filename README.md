@@ -34,7 +34,9 @@ Foi feito para computadores corporativos que bloqueiam a instalação de program
 - **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
 - **Foto → PDF:** fotografe documentos com a câmera do celular (ou escolha imagens) e gere um PDF.
 - **Ocultar dados (redação):** apaga de verdade CPF, nomes, e-mails ou qualquer área marcada — o conteúdo é removido, não só coberto.
-- **Assinar PDF:** desenhe, digite ou envie sua assinatura e posicione nas páginas (assinatura visual; para validade jurídica use o assinador gov.br).
+- **Assinar PDF:** desenhe, digite ou envie sua assinatura e posicione nas páginas (assinatura visual; a ferramenta indica onde fazer a assinatura com validade jurídica no Brasil, em Portugal, na UE e em outros países).
+- **Proteger com senha:** criptografa o PDF com AES-256 (com restrições opcionais de impressão, cópia e edição).
+- **Desbloquear PDF:** remove a senha de abertura de um PDF cuja senha você sabe (não quebra senhas nem contorna restrições).
 
 A interface está disponível em **português, inglês e espanhol** (troque pelo seletor de bandeiras no topo).
 
@@ -99,7 +101,7 @@ INICIAR.bat → servidor.ps1 (HttpListener do .NET, só em localhost)
 
 ### Licença
 
-[MIT](LICENSE): uso livre, inclusive comercial. Os componentes de terceiros incluídos (Tesseract, PDF.js, pdf-lib) têm licenças próprias, também livres (Apache-2.0 e MIT). Veja [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE): uso livre, inclusive comercial. Os componentes de terceiros incluídos (Tesseract, PDF.js, pdf-lib e @cantoo/pdf-lib) têm licenças próprias, também livres (Apache-2.0 e MIT). Veja [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
@@ -125,7 +127,9 @@ It is built for locked-down corporate PCs that block software installation: unzi
 - **Crop PDF:** trim page margins, with a live preview of what will remain.
 - **Photo → PDF:** snap documents with your phone camera (or pick images) and build a PDF.
 - **Redact PDF:** truly removes IDs, names, e-mails or any marked area — the content is erased, not just covered.
-- **Sign PDF:** draw, type or upload your signature and place it on the pages (visual signature; for legal validity in Brazil use the gov.br signer).
+- **Sign PDF:** draw, type or upload your signature and place it on the pages (visual signature; the tool points to where a legally binding signature can be made in Brazil, Portugal, the EU and other countries).
+- **Protect with password:** encrypts the PDF with AES-256 (optional printing, copying and editing restrictions).
+- **Unlock PDF:** removes the open password of a PDF whose password you know (it does not crack passwords or bypass restrictions).
 
 The interface is available in **Portuguese, English and Spanish** (switch with the flag picker at the top).
 
@@ -187,4 +191,4 @@ INICIAR.bat → servidor.ps1 (.NET HttpListener, localhost only)
 
 ### License
 
-[MIT](LICENSE): free to use, including commercially. Bundled third-party components (Tesseract, PDF.js, pdf-lib) keep their own permissive licenses (Apache-2.0 and MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE): free to use, including commercially. Bundled third-party components (Tesseract, PDF.js, pdf-lib and @cantoo/pdf-lib) keep their own permissive licenses (Apache-2.0 and MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

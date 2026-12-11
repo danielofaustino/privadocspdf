@@ -21,8 +21,14 @@ real, signing without uploading, and protecting files with a password.
   Place it by clicking, drag to move, resize from the corner, repeat on every
   page, optional date. Works on rotated pages. A notice explains it is not a
   certified signature and links to the official gov.br signer.
-- **Password protect / Unlock** (batch 2): pending the choice of a vendored
-  crypto library (pdf-lib does not encrypt).
+- **Password protect** (batch 2, v0.6.0): AES-256 encryption with optional
+  printing/copying/editing restrictions, using @cantoo/pdf-lib (vendored,
+  pinned, integrity-checked, loaded on demand).
+- **Unlock** (batch 2, v0.6.0): removes the open password only when the user
+  provides it; files with restrictions but no open password are left alone.
+- Signature guidance per region: the user picks where the signature must be
+  valid (Brazil, Portugal, EU, other) and gets the official route for a
+  certified signature there.
 
 ## Impact
 
@@ -30,5 +36,5 @@ real, signing without uploading, and protecting files with a password.
 - Files: `app/js/tools3.js` (new), `app/js/i18n.js` (`registrar()` to let a tool
   module ship its own strings), `app/app.js`, `app/style.css`, `app/index.html`
   (SEO).
-- No new dependency in batch 1. CSP unchanged: no external request is made; the
+- Batch 2 adds one vendored dependency (`app/lib/cantoo-pdf-lib/`, MIT). No new dependency in batch 1. CSP unchanged: no external request is made; the
   gov.br link is a plain navigation opened in a new tab.

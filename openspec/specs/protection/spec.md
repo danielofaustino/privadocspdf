@@ -37,5 +37,25 @@ browser.
 
 ### Requirement: Honest legal scope
 The system SHALL state that the visual signature is a simple electronic
-signature and SHALL link to the official gov.br signer for legally binding
-signatures.
+signature and SHALL point to the official route for a certified signature in
+the region the user selects (Brazil: gov.br / ICP-Brasil; Portugal: Chave Móvel
+Digital; EU: eIDAS trusted lists; other countries: a locally recognized
+certified provider). The initial region SHALL follow the browser locale.
+
+### Requirement: Password protection
+The system SHALL encrypt PDFs with AES-256 using a password confirmed twice,
+with optional printing, copying and editing restrictions, without the password
+or the file leaving the browser.
+
+#### Scenario: Opening a protected file
+- **WHEN** a protected file is opened without the password or with a wrong one
+- **THEN** it SHALL NOT open
+- **AND** with the right password it SHALL open with its content and metadata
+
+### Requirement: Unlock only with a known password
+The system SHALL remove the open password only when the user provides it, and
+SHALL NOT remove restrictions from files that have no open password.
+
+#### Scenario: Wrong password
+- **WHEN** the user provides a wrong password
+- **THEN** the system SHALL report it and produce no file
