@@ -41,6 +41,7 @@ function aplicarEstaticos() {
   const rod = document.querySelectorAll('.rodape span');
   if (rod[0]) rod[0].textContent = t('ui.rodape1');
   if (rod[1]) rod[1].textContent = t('ui.rodape2');
+  const autor = document.getElementById('autor'); if (autor) autor.innerHTML = `${t('ui.autor')} <a href="https://github.com/danielofaustino" target="_blank" rel="noopener noreferrer">@danielofaustino</a>`;
   $('#idiomas')?.setAttribute('aria-label', t('ui.idioma'));
 }
 
