@@ -287,3 +287,10 @@ p { margin: 0; }
 .bandeira-btn.ativo { opacity: 1; border-color: var(--acento, #2563eb); box-shadow: 0 2px 8px rgba(37,99,235,.25); }
 .bandeira-btn .bandeira { width: 26px; height: 17px; display: block; border-radius: 3px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12); }
 @media (max-width: 560px) { .bandeira-btn .bandeira { width: 22px; height: 15px; } .bandeira-btn { padding: 2px; } }
+
+/* ---- Support button (Buy me a coffee) ---- */
+.btn-apoio { position: fixed; right: 18px; bottom: 18px; z-index: 30; display: inline-flex; align-items: center; gap: .5rem; padding: .6rem .95rem; border-radius: 999px; background: #ffdd00; color: #1b1b1b; font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,.18); transition: transform .14s, box-shadow .14s; }
+.btn-apoio:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.26); }
+.btn-apoio .cafe { font-size: 1.15rem; line-height: 1; }
+@media (max-width: 560px) { .btn-apoio .apoio-txt { display: none; } .btn-apoio { padding: .7rem; right: 14px; bottom: 14px; } }
+@media (prefers-reduced-motion: reduce) { .btn-apoio { transition: none; } }

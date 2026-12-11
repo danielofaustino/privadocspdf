@@ -8,6 +8,10 @@ import { ferramentasRapidas } from './js/tools2.js';
 const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas];
 const GRUPOS = ['Converter', 'Organizar', 'Editar'];
 
+// Support button → a Mercado Pago "payment link" (external, no backend, no token).
+// Create the link in the Mercado Pago dashboard and paste its URL here. Empty = hidden.
+const LINK_APOIO = '';
+
 // Translated name/summary for a tool (falls back to the tool's own PT strings).
 const nomeDe = (f) => t('tool.' + f.id + '.nome') || f.nome;
 const resumoDe = (f) => t('tool.' + f.id + '.resumo') || f.resumo;
@@ -38,6 +42,16 @@ function aplicarEstaticos() {
   if (rod[0]) rod[0].textContent = t('ui.rodape1');
   if (rod[1]) rod[1].textContent = t('ui.rodape2');
   $('#idiomas')?.setAttribute('aria-label', t('ui.idioma'));
+}
+
+// ---------- Support button (external Mercado Pago payment link) ----------
+function construirApoio() {
+  document.getElementById('apoio')?.remove();
+  if (!LINK_APOIO) return;
+  document.body.appendChild(el('a', {
+    id: 'apoio', class: 'btn-apoio', href: LINK_APOIO,
+    target: '_blank', rel: 'noopener noreferrer', title: t('ui.apoio_t'),
+  }, [el('span', { class: 'cafe', 'aria-hidden': 'true', html: '☕' }), el('span', { class: 'apoio-txt', text: t('ui.apoio') })]));
 }
 
 // ---------- Language switcher ----------
@@ -189,7 +203,8 @@ const ICN_CODIGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 // ---------- boot + re-render on language change ----------
 aplicarEstaticos();
 construirIdiomas();
+construirApoio();
 construirBarra();
 window.addEventListener('hashchange', rotear);
-onMudanca(() => { aplicarEstaticos(); construirIdiomas(); construirBarra(); marcarAtivo(rotaId()); rotear(); });
+onMudanca(() => { aplicarEstaticos(); construirIdiomas(); construirApoio(); construirBarra(); marcarAtivo(rotaId()); rotear(); });
 rotear();
