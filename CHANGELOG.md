@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-11
+
+### Added
+- Multi-tier support button: when more than one payment link is configured, the
+  coffee button opens a small popover with the amounts (closes on outside click).
+
+### Changed
+- Enabled the support button with a live Mercado Pago payment link (R$ 10).
+  R$ 50 and R$ 100 tiers are reserved and appear once their links are pasted.
+
 ## [0.3.1] - 2026-12-11
 
 ### Added
@@ -44,6 +54,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.4.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.0
 [0.3.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.3.1
 [0.3.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.3.0
 [0.2.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.2.0
