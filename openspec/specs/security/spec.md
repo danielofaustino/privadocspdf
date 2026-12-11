@@ -2,33 +2,38 @@
 
 ## Purpose
 
-Garantias técnicas que reforçam a promessa de privacidade, de forma verificável
-por terceiros (ex.: equipe de TID do usuário).
+Technical guarantees that back the privacy promise in a way third parties (e.g.
+the user's IT team) can verify.
 
 ## Requirements
 
-### Requirement: Content-Security-Policy restritiva
-O sistema SHALL declarar uma Content-Security-Policy que impeça o navegador de
-abrir conexões para qualquer origem fora do próprio domínio.
+### Requirement: Strict Content-Security-Policy
+The system SHALL declare a Content-Security-Policy that prevents the browser
+from opening connections to any origin other than the site itself.
 
-#### Scenario: Bloqueio de envio externo
-- **WHEN** qualquer script da página tenta enviar dados para um domínio externo
-- **THEN** o navegador SHALL bloquear a conexão por violação de CSP
+#### Scenario: External upload blocked
+- **WHEN** any script on the page tries to send data to an external domain
+- **THEN** the browser SHALL block the connection as a CSP violation
 
-#### Scenario: Funcionalidades locais preservadas
-- **WHEN** o usuário usa o OCR (WebAssembly) e as demais ferramentas
-- **THEN** a CSP SHALL permitir o que é do próprio domínio (scripts, workers em
-  blob, WASM, imagens em data/blob) para que tudo continue funcionando
+#### Scenario: Local features preserved
+- **WHEN** the user runs OCR (WebAssembly) and the other tools
+- **THEN** the CSP SHALL allow what belongs to the site (scripts, blob workers,
+  WASM, data/blob images) so everything keeps working
 
-### Requirement: CSP presente nas duas formas de distribuição
-O sistema SHALL aplicar a CSP tanto via `<meta>` na página quanto via cabeçalho
-HTTP no servidor local (Windows) e na publicação web (Netlify).
+### Requirement: CSP in the page and in the HTTP headers
+The system SHALL apply the CSP both through a `<meta>` tag and through the HTTP
+response headers of the web deployment (`netlify.toml`).
 
-#### Scenario: Auditável pela TI
-- **WHEN** a equipe de TI inspeciona os cabeçalhos de resposta ou o HTML
-- **THEN** a Content-Security-Policy SHALL estar presente e legível
+#### Scenario: Auditable by IT
+- **WHEN** the IT team inspects the response headers or the HTML
+- **THEN** the Content-Security-Policy SHALL be present and readable
 
-### Requirement: Cabeçalhos de endurecimento
-O sistema SHALL enviar `X-Content-Type-Options: nosniff`, `Referrer-Policy:
-no-referrer` e impedir o embute em iframes de outros sites
+### Requirement: Hardening headers
+The system SHALL send `X-Content-Type-Options: nosniff`, `Referrer-Policy:
+no-referrer` and prevent embedding in other sites' frames
 (`frame-ancestors 'none'` / `X-Frame-Options: DENY`).
+
+### Requirement: Vendored, verified dependencies
+Third-party code SHALL be served from the site itself (`app/lib/`), pinned to an
+exact version and checked against its published integrity hash before being
+added.

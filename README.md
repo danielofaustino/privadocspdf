@@ -2,11 +2,9 @@
 
 Suíte de ferramentas de PDF para escritório que roda **100% no navegador** — seus arquivos nunca saem do computador. · A suite of office PDF tools that runs **100% in the browser** — your files never leave your computer.
 
-### ⬇️ [Baixar para Windows / Download for Windows (ZIP)](https://github.com/danielofaustino/pdf-ocr-portable/archive/refs/heads/main.zip)
+### 🌐 [privadocpdf.com.br](https://privadocpdf.com.br)
 
-Extraia o ZIP e dê dois cliques em `INICIAR.bat`. · Unzip and double-click `INICIAR.bat`.
-
-> **Máquina bloqueia PowerShell/scripts?** Use a **versão web** (abaixo): mesmo programa, abre numa página, sem instalar nada. · **PowerShell/scripts blocked?** Use the **web version** (below): same program, in a web page, nothing to install.
+Abra no navegador e use — sem instalar nada, sem cadastro. · Open it in your browser and use it — nothing to install, no sign-up.
 
 **🇧🇷 [Português](#português) · 🇺🇸 [English](#english)**
 
@@ -16,7 +14,7 @@ Extraia o ZIP e dê dois cliques em `INICIAR.bat`. · Unzip and double-click `IN
 
 Converta, organize e edite PDFs no dia a dia do escritório, direto no navegador, **sem instalar nada** e **sem enviar arquivos para a internet**.
 
-Foi feito para computadores corporativos que bloqueiam a instalação de programas: basta extrair a pasta ZIP e dar dois cliques em `INICIAR.bat`. Uma página simples abre no navegador (Edge ou Chrome), e qualquer pessoa consegue usar.
+Ótimo para computadores corporativos que bloqueiam a instalação de programas: é só abrir o site no navegador (Edge, Chrome, Firefox ou Safari, também no celular), e qualquer pessoa consegue usar.
 
 ### Ferramentas
 
@@ -47,34 +45,15 @@ A interface está disponível em **português, inglês e espanhol** (troque pelo
 - **Funciona offline:** depois de abrir a página, dá para desligar a internet.
 - **Código aberto (MIT):** sua equipe de TI pode auditar exatamente o que o programa faz.
 
-### Versão web (sem PowerShell)
+### Por que é seguro usar online
 
-Se a máquina bloqueia scripts do PowerShell (política da empresa) ou você só quer um link para abrir no navegador, publique o programa como um **site estático**. Mesmo assim, **os seus PDFs continuam sem sair do computador**: só o código do app é baixado do servidor; o OCR roda no seu navegador e nenhum arquivo é enviado.
-
-**Publicar no Netlify (grátis):**
-
-- **Mais fácil — arrastar e soltar:** entre em [app.netlify.com/drop](https://app.netlify.com/drop) e arraste a pasta **`app`** (a que tem o `index.html`). Em segundos sai um link `https://algo.netlify.app`.
-- **Pelo repositório (recomendado):** no Netlify, *Add new site → Import an existing project*, escolha este repositório do GitHub e confirme. O arquivo [`netlify.toml`](netlify.toml) já define a pasta publicada (`app`) e os tipos de arquivo corretos — é só clicar em *Deploy*.
-
-> Funciona igual em GitHub Pages ou Vercel. Em qualquer um deles, publique o conteúdo da pasta `app`.
-
-Depois é só abrir o link no Edge ou Chrome e usar do mesmo jeito. Para usar sem internet depois de aberto, dá para instalar a página como atalho pelo próprio navegador (*Instalar este site* / *Criar atalho*).
-
-### Requisitos (versão Windows)
-
-- Windows 10 ou 11, com o **Windows PowerShell** que já vem no sistema.
-- Microsoft Edge ou Google Chrome atualizados.
-- Nenhuma instalação, nenhum privilégio de administrador e nenhuma conexão com a internet.
+Só o **código do app** é baixado do servidor; os seus PDFs são processados no seu navegador e **nenhum arquivo é enviado**. Uma Content-Security-Policy rígida faz o navegador bloquear qualquer conexão para fora do próprio site — então, mesmo que quisesse, o app não teria como mandar seus arquivos para lugar nenhum.
 
 ### Como usar
 
-1. Baixe o pacote: **[pdf-ocr-portable (ZIP)](https://github.com/danielofaustino/pdf-ocr-portable/archive/refs/heads/main.zip)**.
-2. **Antes de extrair**, clique com o botão direito no ZIP → **Propriedades** → marque **Desbloquear** → OK. Isso evita avisos do Windows.
-3. Extraia o ZIP **inteiro** para uma pasta, por exemplo `Documentos`. Ela vai se chamar `pdf-ocr-portable-main`.
-4. Dê dois cliques em **`INICIAR.bat`**. Uma janela preta se abre (é o servidor local) e o navegador abre sozinho.
-5. Arraste os PDFs para a página, escolha as opções e clique em **Gerar PDF pesquisável**.
-6. Os arquivos prontos vão para a pasta **Downloads**, com o nome `nome-original_OCR.pdf`.
-7. Para terminar, clique em **Encerrar programa** na página, ou feche a janela preta.
+1. Abra **[privadocpdf.com.br](https://privadocpdf.com.br)** e escolha a ferramenta no menu.
+2. Arraste os arquivos para a página, ajuste as opções e clique no botão de ação.
+3. O resultado vai para a pasta **Downloads**.
 
 > Dica: o campo **Páginas** aceita `3-5`, `1, 4, 9`, `10-` (da 10 até o fim) ou fica vazio para usar todas.
 
@@ -82,21 +61,27 @@ Depois é só abrir o link no Edge ou Chrome e usar do mesmo jeito. Para usar se
 
 | Situação | O que fazer |
 |---|---|
-| "O Windows protegeu o computador" | Clique em **Mais informações → Executar assim mesmo**, ou desbloqueie o ZIP antes de extrair (passo 2). |
-| A janela preta abre e fecha | Abra o PowerShell na pasta e rode: `powershell -ExecutionPolicy Bypass -File .\servidor.ps1` para ver a mensagem de erro. Se a TI bloqueia o PowerShell por política (AppLocker), fale com eles. |
-| O navegador não abriu | Abra manualmente o endereço mostrado na janela preta (ex.: `http://localhost:8765/`). |
-| Abri o `index.html` direto e não funciona | É esperado: o navegador bloqueia o OCR em arquivos locais. Use sempre o `INICIAR.bat`. |
-| Leitura errada de números | Deixe **Revisar o texto antes de salvar** ligado e corrija as palavras destacadas. Teste também **Reforçar letras finas**. |
-| Demora | Cada página leva alguns segundos. São usados até 4 núcleos do processador. 200 DPI é mais rápido. |
+| Leitura errada de números no OCR | Deixe **Revisar o texto antes de salvar** ligado e corrija as palavras destacadas. Teste também **Reforçar letras finas**. |
+| OCR demorado | Cada página leva alguns segundos. São usados até 4 núcleos do processador. 200 DPI é mais rápido. |
+| PDF com senha não abre nas ferramentas | Use **Desbloquear PDF** primeiro (com a senha que você sabe). |
+
+### Publicar sua própria cópia
+
+É um site estático, sem backend nem build. No Netlify: *Add new site → Import an existing project*, escolha este repositório e confirme — o [`netlify.toml`](netlify.toml) já define a pasta publicada (`app`), os tipos de arquivo e os cabeçalhos de segurança. Também funciona em GitHub Pages ou Vercel publicando a pasta `app`.
+
+Para desenvolver localmente, sirva a pasta `app` por HTTP (abrir o `index.html` direto do disco não funciona, porque o navegador bloqueia os *workers* do OCR em `file://`):
+
+```
+python3 -m http.server 8080 -d app
+```
 
 ### Como funciona
 
 ```
-INICIAR.bat → servidor.ps1 (HttpListener do .NET, só em localhost)
-                 └─ serve a pasta app/ → navegador
-                       ├─ PDF.js           renderiza cada página em 300 DPI
-                       ├─ Tesseract (WASM) lê o texto e a posição de cada palavra
-                       └─ pdf-lib          monta o PDF: imagem JPEG + texto invisível
+site estático (pasta app/) → seu navegador
+      ├─ PDF.js           renderiza as páginas
+      ├─ Tesseract (WASM) lê o texto e a posição de cada palavra (OCR)
+      └─ pdf-lib          monta o PDF de saída
 ```
 
 ### Licença
@@ -109,7 +94,7 @@ INICIAR.bat → servidor.ps1 (HttpListener do .NET, só em localhost)
 
 Convert, organize and edit everyday office PDFs right in the browser, **without installing anything** and **without uploading files anywhere**.
 
-It is built for locked-down corporate PCs that block software installation: unzip the folder and double-click `INICIAR.bat`. A simple page opens in the browser (Edge or Chrome) that anyone can use. The interface is in Portuguese.
+Great for locked-down corporate PCs that block software installation: just open the site in the browser (Edge, Chrome, Firefox or Safari, on mobile too), and anyone can use it.
 
 ### Tools
 
@@ -140,53 +125,43 @@ The interface is available in **Portuguese, English and Spanish** (switch with t
 - **Works offline:** once the page is open, you can disconnect from the internet.
 - **Open source (MIT):** your IT team can audit exactly what it does.
 
-### Web version (no PowerShell)
+### Why it is safe to use online
 
-If the machine blocks PowerShell scripts (company policy) or you just want a link to open in the browser, publish the program as a **static site**. Your PDFs still **never leave the computer**: only the app code is downloaded from the server; OCR runs in your browser and no file is uploaded.
-
-**Deploy to Netlify (free):**
-
-- **Easiest — drag & drop:** go to [app.netlify.com/drop](https://app.netlify.com/drop) and drop the **`app`** folder (the one with `index.html`). You get a `https://something.netlify.app` link in seconds.
-- **From the repo (recommended):** in Netlify, *Add new site → Import an existing project*, pick this GitHub repo and confirm. The included [`netlify.toml`](netlify.toml) already sets the publish folder (`app`) and the right content types — just click *Deploy*.
-
-> Works the same on GitHub Pages or Vercel. On any of them, publish the contents of the `app` folder.
-
-Then open the link in Edge or Chrome and use it the same way. To use it offline afterwards, you can install the page as a shortcut from the browser (*Install this site* / *Create shortcut*).
-
-### Requirements (Windows version)
-
-- Windows 10 or 11, with the built-in **Windows PowerShell**.
-- An up-to-date Microsoft Edge or Google Chrome.
-- No installation, no admin rights and no internet connection.
+Only the **app code** is downloaded from the server; your PDFs are processed in your browser and **no file is uploaded**. A strict Content-Security-Policy makes the browser block any connection outside the site itself — so even if it wanted to, the app could not send your files anywhere.
 
 ### Usage
 
-1. Download the package: **[pdf-ocr-portable (ZIP)](https://github.com/danielofaustino/pdf-ocr-portable/archive/refs/heads/main.zip)**.
-2. **Before extracting**, right-click the ZIP → **Properties** → tick **Unblock** → OK. This avoids Windows warnings.
-3. Extract the **whole** ZIP to a folder.
-4. Double-click **`INICIAR.bat`**. A console window opens (the local server) and the browser opens automatically.
-5. Drop your PDFs onto the page, pick the options and click **Gerar PDF pesquisável** (*Create searchable PDF*).
-6. Results are saved to your **Downloads** folder as `original-name_OCR.pdf`.
-7. To quit, click **Encerrar programa** (*Quit*) on the page, or close the console window.
+1. Open **[privadocpdf.com.br](https://privadocpdf.com.br)** and pick a tool from the menu.
+2. Drop your files onto the page, adjust the options and click the action button.
+3. The result goes to your **Downloads** folder.
+
+> Tip: the **Pages** field accepts `3-5`, `1, 4, 9`, `10-` (from 10 to the end) or stays empty for all pages.
 
 ### Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| "Windows protected your PC" | Click **More info → Run anyway**, or unblock the ZIP before extracting (step 2). |
-| The console window flashes and closes | Run `powershell -ExecutionPolicy Bypass -File .\servidor.ps1` from that folder to see the error. If IT blocks PowerShell by policy (AppLocker), ask them. |
-| The browser did not open | Open the address shown in the console window (e.g. `http://localhost:8765/`). |
-| Opening `index.html` directly does not work | This is expected: browsers block OCR workers on `file://`. Always use `INICIAR.bat`. |
-| Misread digits | Keep **review before saving** on and fix the highlighted words. Also try **thicken strokes**. |
+| Misread digits in OCR | Keep **review before saving** on and fix the highlighted words. Also try **thicken strokes**. |
+| Slow OCR | Each page takes a few seconds. Up to 4 CPU cores are used. 200 DPI is faster. |
+| A password-protected PDF does not open in the tools | Use **Unlock PDF** first (with the password you know). |
+
+### Host your own copy
+
+It is a static site, with no backend and no build step. On Netlify: *Add new site → Import an existing project*, pick this repository and confirm — the included [`netlify.toml`](netlify.toml) already sets the publish folder (`app`), content types and security headers. It also works on GitHub Pages or Vercel by publishing the `app` folder.
+
+For local development, serve the `app` folder over HTTP (opening `index.html` straight from disk does not work, because browsers block the OCR workers on `file://`):
+
+```
+python3 -m http.server 8080 -d app
+```
 
 ### How it works
 
 ```
-INICIAR.bat → servidor.ps1 (.NET HttpListener, localhost only)
-                 └─ serves app/ → browser
-                       ├─ PDF.js           renders each page at 300 DPI
-                       ├─ Tesseract (WASM) recognizes text and word positions
-                       └─ pdf-lib          builds the PDF: JPEG image + invisible text
+static site (app/ folder) → your browser
+      ├─ PDF.js           renders the pages
+      ├─ Tesseract (WASM) recognizes text and word positions (OCR)
+      └─ pdf-lib          builds the output PDF
 ```
 
 ### License
