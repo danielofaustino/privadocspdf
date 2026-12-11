@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-11
+
+### Removed
+- **BREAKING:** the Windows local app — `INICIAR.bat`, `servidor.ps1` and
+  `LEIA-ME.txt` — and the "Close program" button that only worked with it.
+  PrivaDocsPDF is now distributed only as a website (https://privadocpdf.com.br).
+
+### Changed
+- README rewritten web-first (use online, why it is safe, host your own copy,
+  local development over HTTP).
+- The `file://` notice now points to the website or to serving `app/` over HTTP.
+- JSON-LD `operatingSystem` is `Web`.
+- OpenSpec `project.md` and `security` spec rewritten in English for the
+  web-only distribution.
+
 ## [0.6.0] - 2026-12-11
 
 ### Added
@@ -98,6 +113,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.7.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.7.0
 [0.6.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.6.0
 [0.5.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.5.0
 [0.4.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.1

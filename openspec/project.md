@@ -2,43 +2,50 @@
 
 ## Purpose
 
-PrivaDocsPDF é uma suíte de ferramentas de PDF para escritório que roda **100% no
-navegador**. Os arquivos do usuário nunca são enviados para a internet nem ficam
-guardados em servidor: todo o processamento (OCR, edição, conversão) acontece na
-máquina de quem usa. O objetivo é oferecer a utilidade de um "ilovepdf/smallpdf"
-sem o risco de privacidade de subir documentos sensíveis para a nuvem.
+PrivaDocsPDF is a suite of office PDF tools that runs **100% in the browser**.
+User files are never uploaded nor stored on a server: all processing (OCR,
+editing, conversion, protection) happens on the user's device. The goal is to
+offer the usefulness of an "ilovepdf/smallpdf" without the privacy risk of
+uploading sensitive documents to the cloud.
 
-Público-alvo: equipes de RH, jurídico, contabilidade e saúde, e computadores
-corporativos que bloqueiam instalação de software.
+Audience: HR, legal, accounting and healthcare teams, and corporate computers
+that block software installation.
 
 ## Tech Stack
 
-- **Frontend:** HTML, CSS e JavaScript puro (ES modules). Sem build, sem framework.
-- **OCR:** Tesseract.js (WebAssembly) + dados de idioma `eng`/`por`.
-- **PDF:** pdf.js (renderização/leitura) e pdf-lib (montagem/edição).
-- **Empacotamento:** todas as bibliotecas ficam em `app/lib/` (vendored), para
-  funcionar offline e sem CDN.
-- **Distribuição:** (a) Windows — `servidor.ps1` serve a pasta `app/` em
-  `localhost` via `INICIAR.bat`, sem instalação; (b) Web — site estático
-  (Netlify/GitHub Pages/Vercel), publicando a pasta `app/`.
+- **Frontend:** HTML, CSS and plain JavaScript (ES modules). No build, no framework.
+- **OCR:** Tesseract.js (WebAssembly) + `eng`/`por` language data.
+- **PDF:** pdf.js (rendering/reading), pdf-lib (writing/editing) and
+  @cantoo/pdf-lib (encryption, loaded on demand by the password tools only).
+- **Packaging:** every library is vendored in `app/lib/` — no CDN.
+- **Distribution:** web only — a static site (Netlify; GitHub Pages / Vercel also
+  work) publishing the `app/` folder, at https://privadocpdf.com.br. The former
+  Windows local server (`servidor.ps1` / `INICIAR.bat`) was removed in v0.7.0.
 
 ## Project Conventions
 
-- **Idioma da interface:** português do Brasil. Código e nomes de arquivos também
-  em português, seguindo o padrão já existente em `app/js/`.
-- **Privacidade é regra:** nenhuma funcionalidade pode enviar dados para fora do
-  navegador nem persistir arquivos do usuário (sem `localStorage`/`indexedDB` de
-  conteúdo, sem upload). Qualquer exceção precisa ser explícita e aprovada.
-- **Sem dependências novas de runtime:** novas bibliotecas entram vendored em
-  `app/lib/`, nunca por CDN.
-- **Acessibilidade:** respeitar `prefers-reduced-motion`, navegação por teclado e
-  rótulos `aria-*`.
+- **Interface languages:** Portuguese (default), English and Spanish, via
+  `app/js/i18n.js` (`t()`; tool modules can ship strings with `registrar()`).
+  Code identifiers stay in Portuguese, following the existing code.
+- **Privacy is a rule:** no feature may send data outside the browser or
+  persist user files (no `localStorage`/`indexedDB` of content, no upload). Any
+  exception must be explicit and approved.
+- **Dependencies:** new libraries are vendored in `app/lib/`, pinned, checked
+  against their published integrity hash and audited (no network, no eval).
+- **Accessibility:** honor `prefers-reduced-motion`, keyboard navigation and
+  `aria-*` labels.
+- **Process:** English Conventional Commits; SemVer with `CHANGELOG.md` and git
+  tags for every feature/fix; OpenSpec written in English.
 
-## Estrutura do código
+## Code layout
 
-- `app/index.html` — shell da página.
-- `app/app.js` — roteador por hash, tela inicial e (nova) navegação lateral.
-- `app/js/core.js` — utilidades, carregamento de PDF e componentes de UI.
-- `app/js/ocr.js` — ferramenta de OCR + revisão.
-- `app/js/tools.js` — demais ferramentas (juntar, organizar, imagens, etc.).
-- `app/js/zip.js` — gerador de ZIP (método store).
+- `app/index.html` — page shell, SEO metadata, CSP meta.
+- `app/app.js` — hash router, home page, sidebar, language switcher, support button.
+- `app/js/i18n.js` — dictionaries (pt/en/es) and `t()`.
+- `app/js/core.js` — utilities, PDF loading and UI components.
+- `app/js/ocr.js` — OCR tool + review.
+- `app/js/tools.js` — merge, organize, images, extract text, watermark, numbers, compress.
+- `app/js/tools2.js` — rotate, split, crop, photo → PDF.
+- `app/js/tools3.js` — security: redact, sign, password protect, unlock.
+- `app/js/zip.js` — ZIP writer (store method).
+- `netlify.toml` — publish folder, security headers, content types, caching.

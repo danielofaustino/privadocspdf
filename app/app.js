@@ -28,12 +28,7 @@ const sidebar = $('#sidebar');
 const backdrop = $('#backdrop');
 const btnMenu = $('#menu');
 
-// The "Close" button only makes sense on the local (Windows) server. On the web, it stays hidden.
-const localServidor = location.protocol !== 'file:' && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
-if (localServidor) {
-  const b = $('#encerrar'); b.hidden = false;
-  b.onclick = async () => { try { await fetch('/__encerrar', { method: 'POST' }); } catch {} document.body.innerHTML = `<main class="encerrado"><h2>${t('ui.encerrado_t')}</h2><p>${t('ui.encerrado_s')}</p></main>`; };
-}
+// Opened straight from disk (file://): browsers block the OCR workers there.
 if (location.protocol === 'file:') $('#aviso-arquivo').hidden = false;
 
 function irPara(hash) { if (location.hash === hash) rotear(); else location.hash = hash; }
@@ -42,7 +37,6 @@ function irPara(hash) { if (location.hash === hash) rotear(); else location.hash
 function aplicarEstaticos() {
   btnMenu.setAttribute('aria-label', t('ui.menu'));
   const selo = $('.selo-topo'); if (selo) { selo.textContent = t('ui.selo'); selo.title = t('ui.selo_titulo'); }
-  const enc = $('#encerrar'); if (enc) enc.textContent = t('ui.encerrar');
   const aviso = $('#aviso-arquivo'); if (aviso) aviso.innerHTML = t('ui.aviso_arquivo');
   const rod = document.querySelectorAll('.rodape span');
   if (rod[0]) rod[0].textContent = t('ui.rodape1');
