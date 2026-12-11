@@ -13,8 +13,8 @@ const GRUPOS = ['Converter', 'Organizar', 'Editar'];
 // ignored. One active tier → a direct link; several → a small popover menu.
 const APOIOS = [
   { valor: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
-  { valor: 'R$ 50', url: '' },   // paste the R$ 50 link here
-  { valor: 'R$ 100', url: '' },  // paste the R$ 100 link here
+  { valor: 'R$ 50', url: 'https://mpago.la/1sDxGwL' },
+  { valor: 'R$ 100', url: 'https://mpago.la/2GC2UMp' },
 ];
 
 // Translated name/summary for a tool (falls back to the tool's own PT strings).
