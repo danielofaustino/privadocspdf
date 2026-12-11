@@ -5,11 +5,13 @@
 - [ ] Decidir se "Proteger com senha" entra (e pesquisar biblioteca de cripto local)
 - [ ] Priorizar P2 (segurança) vs P3 (conversões) conforme o público dos testes
 
-## Quando aprovado, abrir uma change por ferramenta
-- [ ] Girar PDF
-- [ ] Dividir PDF
-- [ ] Recortar (crop) PDF
-- [ ] Foto → PDF (digitalizar)
+## P1 (rápidas) — implementadas e testadas
+- [x] Girar PDF
+- [x] Dividir PDF
+- [x] Recortar (crop) PDF
+- [x] Foto → PDF (digitalizar, com câmera + fallback de arquivo)
+
+## Próximas (pendentes de priorização)
 - [ ] Redação (ocultar)
 - [ ] Assinar PDF (visual)
 - [ ] Proteger com senha / Desbloquear

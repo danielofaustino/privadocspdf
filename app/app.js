@@ -2,8 +2,9 @@
 import { $, el } from './js/core.js';
 import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
+import { ferramentasRapidas } from './js/tools2.js';
 
-const TODAS = [ferramentaOCR, ...ferramentas];
+const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas];
 const GRUPOS = ['Converter', 'Organizar', 'Editar'];
 
 const palco = $('#palco');

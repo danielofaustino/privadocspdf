@@ -260,3 +260,22 @@ p { margin: 0; }
   .nav-item.ativo::before { animation: none; }
   .sidebar, .backdrop, .ferramenta, .nav-item { transition: none; }
 }
+
+/* ---- Recortar (crop) ---- */
+.crop-grade { display: grid; grid-template-columns: minmax(180px, 220px) 1fr; gap: 1.25rem; align-items: start; }
+.crop-grade .grade { grid-template-columns: 1fr 1fr; }
+.crop-visor { position: relative; display: inline-block; max-width: 420px; width: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.10); background: #f3f4f6; }
+.crop-visor::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 9999px rgba(15,23,42,.45); pointer-events: none; }
+.crop-caixa { position: absolute; z-index: 2; box-shadow: 0 0 0 9999px rgba(15,23,42,.45); outline: 2px solid var(--acento, #2563eb); outline-offset: -1px; border-radius: 2px; pointer-events: none; transition: all .08s linear; }
+@media (max-width: 720px) { .crop-grade { grid-template-columns: 1fr; } }
+
+/* ---- Câmera / Foto -> PDF ---- */
+.cam-area { display: flex; flex-direction: column; gap: .9rem; }
+.cam-video { width: 100%; max-width: 480px; border-radius: 12px; background: #0b1020; aspect-ratio: 3/4; object-fit: cover; }
+.cam-botoes { display: flex; flex-wrap: wrap; gap: .6rem; }
+.foto-tiras { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .4rem; }
+.foto-tira { position: relative; width: 104px; height: 134px; border-radius: 10px; overflow: hidden; background: #f3f4f6; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 6px 16px rgba(0,0,0,.10); }
+.foto-tira img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-tira .ft-num { position: absolute; left: 6px; bottom: 6px; background: rgba(15,23,42,.8); color: #fff; font-size: .72rem; font-weight: 600; padding: .1rem .42rem; border-radius: 999px; }
+.foto-tira .ft-x { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border: none; border-radius: 50%; background: rgba(15,23,42,.72); color: #fff; cursor: pointer; font-size: .8rem; line-height: 1; display: grid; place-items: center; }
+.foto-tira .ft-x:hover { background: #dc2626; }

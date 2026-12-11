@@ -95,6 +95,20 @@ export function carregarPdfjs(bytes) {
   return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false });
 }
 
+export async function renderPaginaCanvas(page, dpi) {
+  const vp = page.getViewport({ scale: dpi / 72 });
+  const canvas = el('canvas');
+  canvas.width = Math.max(1, Math.floor(vp.width));
+  canvas.height = Math.max(1, Math.floor(vp.height));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvas, canvasContext: ctx, viewport: vp, background: 'rgb(255,255,255)' }).promise;
+  return canvas;
+}
+export function canvasBytes(canvas, tipo = 'image/jpeg', q = 0.85) {
+  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error('Falha ao gerar imagem.')), tipo, q));
+}
+
 export async function miniaturaDePagina(page, maxLado = 240) {
   const vp1 = page.getViewport({ scale: 1 });
   const escala = maxLado / Math.max(vp1.width, vp1.height);
