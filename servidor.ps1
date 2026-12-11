@@ -1,4 +1,4 @@
-# OCR PDF Portatil - servidor local (somente localhost)
+# PrivaPDF - servidor local (somente localhost)
 # Compativel com Windows PowerShell 5.1 (nativo do Windows 10/11). Nao requer instalacao.
 # Serve a pasta "app" em http://localhost:<porta>/ e abre o navegador padrao.
 
@@ -46,9 +46,9 @@ if (-not $listener) {
 }
 
 $url = "http://localhost:$Porta/"
-$Host.UI.RawUI.WindowTitle = "OCR PDF Portatil - $url"
+$Host.UI.RawUI.WindowTitle = "PrivaPDF - $url"
 Write-Host ''
-Write-Host '  OCR PDF Portatil' -ForegroundColor Cyan
+Write-Host '  PrivaPDF' -ForegroundColor Cyan
 Write-Host "  Rodando em: $url"
 Write-Host '  Seus arquivos NAO saem deste computador: todo o processamento ocorre no navegador.'
 Write-Host '  Para encerrar: clique em "Encerrar" na pagina, ou feche esta janela.'

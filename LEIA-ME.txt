@@ -1,4 +1,4 @@
-OCR PDF PORTATIL - COMO USAR
+PrivaPDF - COMO USAR
 
 1. Extraia esta pasta INTEIRA (nao rode de dentro do ZIP).
 2. De dois cliques em INICIAR.bat.
