@@ -250,7 +250,7 @@ const redigir = {
             out.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
             ocultadas.push(i);
           }
-          out.setProducer('PrivaDocsPDF'); out.setCreator('PrivaDocsPDF');
+          out.setProducer('PrivaDocPDF'); out.setCreator('PrivaDocPDF');
           const saida = await out.save();
 
           // Double-check the result: redacted pages must carry no text, and

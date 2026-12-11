@@ -183,7 +183,7 @@ function rotear() {
 }
 
 function telaInicial() {
-  document.title = 'PrivaDocsPDF — ' + t('hero.tit');
+  document.title = 'PrivaDocPDF — ' + t('hero.tit');
   palco.appendChild(hero());
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
@@ -204,7 +204,7 @@ function cartaoFerramenta(f) {
 }
 
 function abrirFerramenta(f) {
-  document.title = `${nomeDe(f)} — PrivaDocsPDF`;
+  document.title = `${nomeDe(f)} — PrivaDocPDF`;
   palco.appendChild(el('div', { class: 'cabecalho-ferramenta' }, [
     el('span', { class: 'f-icone grande', html: f.icone }),
     el('div', {}, [el('h1', { text: nomeDe(f) }), el('p', { class: 'sub', text: resumoDe(f) })]),

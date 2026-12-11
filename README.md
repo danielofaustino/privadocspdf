@@ -1,4 +1,4 @@
-# PrivaDocsPDF
+# PrivaDocPDF
 
 Suíte de ferramentas de PDF para escritório que roda **100% no navegador** — seus arquivos nunca saem do computador. · A suite of office PDF tools that runs **100% in the browser** — your files never leave your computer.
 

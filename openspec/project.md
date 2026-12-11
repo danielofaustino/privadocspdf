@@ -1,8 +1,8 @@
-# PrivaDocsPDF
+# PrivaDocPDF
 
 ## Purpose
 
-PrivaDocsPDF is a suite of office PDF tools that runs **100% in the browser**.
+PrivaDocPDF is a suite of office PDF tools that runs **100% in the browser**.
 User files are never uploaded nor stored on a server: all processing (OCR,
 editing, conversion, protection) happens on the user's device. The goal is to
 offer the usefulness of an "ilovepdf/smallpdf" without the privacy risk of
