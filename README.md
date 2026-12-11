@@ -34,6 +34,8 @@ Foi feito para computadores corporativos que bloqueiam a instalação de program
 - **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
 - **Foto → PDF:** fotografe documentos com a câmera do celular (ou escolha imagens) e gere um PDF.
 
+A interface está disponível em **português, inglês e espanhol** (troque pelo seletor de bandeiras no topo).
+
 ### Segurança e privacidade
 
 - **Nada é enviado:** os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.
@@ -120,6 +122,8 @@ It is built for locked-down corporate PCs that block software installation: unzi
 - **Split PDF:** separate into several files — one page per file or in blocks of N pages (delivered as a ZIP).
 - **Crop PDF:** trim page margins, with a live preview of what will remain.
 - **Photo → PDF:** snap documents with your phone camera (or pick images) and build a PDF.
+
+The interface is available in **Portuguese, English and Spanish** (switch with the flag picker at the top).
 
 ### Security & privacy
 

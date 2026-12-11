@@ -6,9 +6,54 @@
 <!-- Segurança: o navegador bloqueia qualquer conexão para fora deste domínio.
      Os arquivos do usuário não têm como ser enviados a lugar nenhum. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>PrivaDocsPDF — ferramentas de PDF 100% no navegador</title>
-<meta name="description" content="Converta, organize e edite PDFs no navegador, sem enviar nada para a internet.">
+<title>PrivaDocsPDF — OCR, juntar, dividir, comprimir e editar PDF 100% no navegador</title>
+<meta name="description" content="Ferramentas de PDF grátis e privadas: OCR (PDF pesquisável), juntar, dividir, comprimir, girar, recortar, marca d'água, números de página, imagens↔PDF e foto→PDF. Tudo roda no seu navegador — seus arquivos nunca são enviados para a internet. Free private PDF tools / herramientas de PDF privadas.">
+<meta name="keywords" content="PDF OCR online, PDF pesquisável, juntar PDF, dividir PDF, comprimir PDF, editar PDF, marca d'água PDF, números de página, imagens para PDF, PDF para imagens, foto para PDF, PDF privado, PDF offline, merge PDF, split PDF, compress PDF, searchable PDF, unir PDF, dividir PDF, comprimir PDF">
+<meta name="robots" content="index, follow">
+<meta name="author" content="PrivaDocsPDF">
+<meta name="theme-color" content="#1f5eff">
+<link rel="canonical" href="https://privadocspdf.netlify.app/">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PrivaDocsPDF">
+<meta property="og:title" content="PrivaDocsPDF — PDF tools 100% in your browser">
+<meta property="og:description" content="OCR, merge, split, compress, rotate, crop, watermark, page numbers, images↔PDF and photo→PDF. Everything runs in your browser — files are never uploaded.">
+<meta property="og:url" content="https://privadocspdf.netlify.app/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PrivaDocsPDF — private PDF tools in your browser">
+<meta name="twitter:description" content="OCR, merge, split, compress, edit PDFs. 100% local, nothing is uploaded.">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PrivaDocsPDF",
+  "url": "https://privadocspdf.netlify.app/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Web, Windows",
+  "inLanguage": ["pt-BR", "en", "es"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Private, free PDF tools that run 100% in the browser. Files are never uploaded.",
+  "featureList": [
+    "OCR / searchable PDF",
+    "Merge PDFs",
+    "Organize pages",
+    "Split PDF",
+    "Rotate PDF",
+    "Crop PDF",
+    "Compress PDF",
+    "Watermark",
+    "Page numbers",
+    "Images to PDF",
+    "PDF to images",
+    "Photo to PDF",
+    "Extract text"
+  ]
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5eff'/%3E%3Cpath d='M16 6l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 15.5l2.5 2.5 4.5-4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -21,12 +66,35 @@
     <span class="marca-txt">Priva<b>Docs</b>PDF</span>
   </a>
   <span class="selo-topo" title="Todo o processamento é feito no seu navegador">🔒 Privado · offline</span>
+  <div id="idiomas" class="idiomas" role="group" aria-label="Idioma"></div>
   <button id="encerrar" class="btn fantasma" hidden>Encerrar programa</button>
 </header>
 
 <div id="aviso-arquivo" class="aviso erro" hidden>
   Esta página foi aberta direto do arquivo. Para o OCR funcionar, use o <b>INICIAR.bat</b> (Windows) ou publique a pasta <b>app</b> (web).
 </div>
+
+<noscript>
+  <div style="max-width:820px;margin:2rem auto;padding:0 1.2rem;font:16px/1.6 system-ui,sans-serif">
+    <h1>PrivaDocsPDF — ferramentas de PDF 100% no navegador</h1>
+    <p>Converta, organize e edite PDFs sem enviar nada para a internet. Ative o JavaScript para usar o app. / Enable JavaScript to use the app. / Activa JavaScript para usar la app.</p>
+    <ul>
+      <li>PDF pesquisável (OCR) / Searchable PDF / PDF con búsqueda</li>
+      <li>Juntar PDFs / Merge PDFs / Unir PDF</li>
+      <li>Organizar páginas / Organize pages / Organizar páginas</li>
+      <li>Dividir PDF / Split PDF / Dividir PDF</li>
+      <li>Girar PDF / Rotate PDF / Girar PDF</li>
+      <li>Recortar PDF / Crop PDF / Recortar PDF</li>
+      <li>Compactar PDF / Compress PDF / Comprimir PDF</li>
+      <li>Marca d'água / Watermark / Marca de agua</li>
+      <li>Números de página / Page numbers / Números de página</li>
+      <li>Imagens → PDF / Images → PDF / Imágenes → PDF</li>
+      <li>PDF → Imagens / PDF → Images / PDF → Imágenes</li>
+      <li>Foto → PDF / Photo → PDF / Foto → PDF</li>
+      <li>Extrair texto / Extract text / Extraer texto</li>
+    </ul>
+  </div>
+</noscript>
 
 <div class="shell">
   <aside id="sidebar" class="sidebar" aria-label="Navegação"></aside>

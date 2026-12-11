@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.0] - 2026-12-11
+
+### Added
+- Internationalization (i18n) in Portuguese, English and Spanish, with a flag
+  language switcher in the header (SVG flags, persisted in `localStorage`).
+- SEO: feature-rich title and meta description, keywords, Open Graph and Twitter
+  cards, `WebApplication` JSON-LD with `featureList`, `robots.txt`, `sitemap.xml`
+  and a crawlable `<noscript>` feature list.
+
+## [0.1.0] - 2026-12-11
+
+Baseline release (first tagged version).
+
+### Added
+- Searchable PDF (OCR) with optional review of low-confidence words, offline and
+  fully in the browser (Tesseract + pdf.js + pdf-lib).
+- Office tools: merge, organize pages, images→PDF, PDF→images, extract text,
+  watermark, page numbers, compress.
+- Quick tools: rotate, split, crop and photo→PDF (device camera).
+- Sidebar navigation with search and a responsive mobile drawer.
+- Content-Security-Policy (meta + HTTP headers) that blocks any external
+  connection, plus `nosniff`, `Referrer-Policy` and `frame-ancestors`.
+- Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
+- Bilingual README, MIT license and OpenSpec documentation.
+
+[0.2.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.2.0
+[0.1.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.1.0

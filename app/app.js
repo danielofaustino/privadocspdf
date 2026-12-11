@@ -1,5 +1,6 @@
-// Roteador + tela inicial + barra lateral de navegação. Tudo local, nada é enviado.
+// Router + home + sidebar navigation. Everything local, nothing is uploaded.
 import { $, el } from './js/core.js';
+import { t, idioma, setIdioma, onMudanca, IDIOMAS } from './js/i18n.js';
 import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
 import { ferramentasRapidas } from './js/tools2.js';
@@ -7,71 +8,102 @@ import { ferramentasRapidas } from './js/tools2.js';
 const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas];
 const GRUPOS = ['Converter', 'Organizar', 'Editar'];
 
+// Translated name/summary for a tool (falls back to the tool's own PT strings).
+const nomeDe = (f) => t('tool.' + f.id + '.nome') || f.nome;
+const resumoDe = (f) => t('tool.' + f.id + '.resumo') || f.resumo;
+const grupoLabel = (g) => t('grupo.' + g);
+
 const palco = $('#palco');
 const sidebar = $('#sidebar');
 const backdrop = $('#backdrop');
 const btnMenu = $('#menu');
 
-// Botão "Encerrar" só faz sentido no servidor local (Windows). Na web, some.
+// The "Close" button only makes sense on the local (Windows) server. On the web, it stays hidden.
 const localServidor = location.protocol !== 'file:' && ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
 if (localServidor) {
   const b = $('#encerrar'); b.hidden = false;
-  b.onclick = async () => { try { await fetch('/__encerrar', { method: 'POST' }); } catch {} document.body.innerHTML = '<main class="encerrado"><h2>Programa encerrado</h2><p>Você já pode fechar esta aba.</p></main>'; };
+  b.onclick = async () => { try { await fetch('/__encerrar', { method: 'POST' }); } catch {} document.body.innerHTML = `<main class="encerrado"><h2>${t('ui.encerrado_t')}</h2><p>${t('ui.encerrado_s')}</p></main>`; };
 }
 if (location.protocol === 'file:') $('#aviso-arquivo').hidden = false;
 
 function irPara(hash) { if (location.hash === hash) rotear(); else location.hash = hash; }
 
-// ---------- Barra lateral ----------
+// ---------- Static chrome text (filled per language) ----------
+function aplicarEstaticos() {
+  btnMenu.setAttribute('aria-label', t('ui.menu'));
+  const selo = $('.selo-topo'); if (selo) { selo.textContent = t('ui.selo'); selo.title = t('ui.selo_titulo'); }
+  const enc = $('#encerrar'); if (enc) enc.textContent = t('ui.encerrar');
+  const aviso = $('#aviso-arquivo'); if (aviso) aviso.innerHTML = t('ui.aviso_arquivo');
+  const rod = document.querySelectorAll('.rodape span');
+  if (rod[0]) rod[0].textContent = t('ui.rodape1');
+  if (rod[1]) rod[1].textContent = t('ui.rodape2');
+  $('#idiomas')?.setAttribute('aria-label', t('ui.idioma'));
+}
+
+// ---------- Language switcher ----------
+function construirIdiomas() {
+  const cont = $('#idiomas'); if (!cont) return;
+  cont.innerHTML = '';
+  for (const lng of IDIOMAS) {
+    const b = el('button', {
+      class: 'bandeira-btn' + (lng.code === idioma() ? ' ativo' : ''),
+      type: 'button', title: lng.nome, 'aria-label': lng.nome,
+      'aria-pressed': lng.code === idioma() ? 'true' : 'false',
+      html: lng.bandeira, onclick: () => setIdioma(lng.code),
+    });
+    cont.appendChild(b);
+  }
+}
+
+// ---------- Sidebar ----------
 const itensNav = []; // { el, id, grupoEl, busca }
 function construirBarra() {
-  const busca = el('input', { type: 'search', class: 'nav-busca', placeholder: 'Buscar ferramenta…', 'aria-label': 'Buscar ferramenta', oninput: () => filtrar(busca.value) });
-  const nav = el('nav', { class: 'nav', 'aria-label': 'Ferramentas' });
+  sidebar.innerHTML = '';
+  itensNav.length = 0;
+  const busca = el('input', { type: 'search', class: 'nav-busca', placeholder: t('ui.buscar'), 'aria-label': t('ui.buscar_aria'), oninput: () => filtrar(busca.value) });
+  const nav = el('nav', { class: 'nav', 'aria-label': 'PDF tools' });
 
   let i = 0;
-  const addItem = (id, hash, icone, nome, grupoEl) => {
+  const addItem = (id, hash, icone, nome, grupoEl, textoBusca) => {
     const a = el('a', { class: 'nav-item', href: hash, style: { '--i': i++ }, onclick: () => fecharMobile() }, [
       el('span', { class: 'ni-icone', html: icone }),
       el('span', { class: 'ni-nome', text: nome }),
     ]);
-    itensNav.push({ el: a, id, grupoEl, busca: (nome + ' ' + (grupoEl?._resumo || '')).toLowerCase() });
+    itensNav.push({ el: a, id, grupoEl, busca: (textoBusca || nome).toLowerCase() });
     return a;
   };
 
-  nav.appendChild(addItem('', '#/', ICN_HOME, 'Início', null));
+  nav.appendChild(addItem('', '#/', ICN_HOME, t('ui.inicio'), null));
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
     if (!doGrupo.length) continue;
-    const titulo = el('div', { class: 'nav-grupo', text: g });
+    const titulo = el('div', { class: 'nav-grupo', text: grupoLabel(g) });
     nav.appendChild(titulo);
-    for (const f of doGrupo) {
-      nav.appendChild(addItem(f.id, '#/t/' + f.id, f.icone, f.nome, titulo));
-      itensNav[itensNav.length - 1].busca = (f.nome + ' ' + f.resumo).toLowerCase();
-    }
+    for (const f of doGrupo) nav.appendChild(addItem(f.id, '#/t/' + f.id, f.icone, nomeDe(f), titulo, nomeDe(f) + ' ' + resumoDe(f)));
   }
-  const semResultado = el('p', { class: 'nav-vazio', text: 'Nenhuma ferramenta encontrada.', hidden: true });
+  const semResultado = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
   nav.appendChild(semResultado);
 
   sidebar.append(
     el('div', { class: 'nav-topo' }, [busca]),
     nav,
-    el('div', { class: 'nav-rodape' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: 'Tudo roda no seu navegador.<br>Nada é enviado.' })]),
+    el('div', { class: 'nav-rodape' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: t('ui.rodape_barra') })]),
   );
   sidebar._semResultado = semResultado;
 }
 
 function filtrar(q) {
-  const t = q.trim().toLowerCase();
+  const termo = q.trim().toLowerCase();
   const gruposVisiveis = new Set();
   let algum = false;
   for (const it of itensNav) {
-    if (it.id === '') { it.el.hidden = !!t; continue; } // "Início" some durante a busca
-    const ok = !t || it.busca.includes(t);
+    if (it.id === '') { it.el.hidden = !!termo; continue; } // "Home" hides during search
+    const ok = !termo || it.busca.includes(termo);
     it.el.hidden = !ok;
     if (ok) { algum = true; if (it.grupoEl) gruposVisiveis.add(it.grupoEl); }
   }
-  for (const it of itensNav) if (it.grupoEl) it.grupoEl.hidden = t && !gruposVisiveis.has(it.grupoEl);
-  sidebar._semResultado.hidden = !(t && !algum);
+  for (const it of itensNav) if (it.grupoEl) it.grupoEl.hidden = termo && !gruposVisiveis.has(it.grupoEl);
+  sidebar._semResultado.hidden = !(termo && !algum);
 }
 
 function marcarAtivo(id) {
@@ -84,7 +116,8 @@ btnMenu.onclick = () => (sidebar.classList.contains('aberta') ? fecharMobile() :
 backdrop.onclick = fecharMobile;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMobile(); });
 
-// ---------- Rotas ----------
+// ---------- Routes ----------
+function rotaId() { return (location.hash.match(/^#\/t\/([\w-]+)$/) || [])[1] || ''; }
 function rotear() {
   const m = location.hash.match(/^#\/t\/([\w-]+)$/);
   palco.innerHTML = '';
@@ -98,13 +131,13 @@ function rotear() {
 }
 
 function telaInicial() {
-  document.title = 'PrivaDocsPDF — ferramentas de PDF 100% no navegador';
+  document.title = 'PrivaDocsPDF — ' + t('hero.tit');
   palco.appendChild(hero());
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
     if (!doGrupo.length) continue;
     palco.appendChild(el('section', { class: 'grupo' }, [
-      el('h2', { class: 'grupo-tit', text: g }),
+      el('h2', { class: 'grupo-tit', text: grupoLabel(g) }),
       el('div', { class: 'cartoes' }, doGrupo.map(cartaoFerramenta)),
     ]));
   }
@@ -113,16 +146,16 @@ function telaInicial() {
 function cartaoFerramenta(f) {
   return el('button', { class: 'ferramenta', onclick: () => irPara('#/t/' + f.id) }, [
     el('span', { class: 'f-icone', html: f.icone }),
-    el('span', { class: 'f-txt' }, [el('b', { text: f.nome }), el('small', { text: f.resumo })]),
+    el('span', { class: 'f-txt' }, [el('b', { text: nomeDe(f) }), el('small', { text: resumoDe(f) })]),
     el('span', { class: 'f-seta', html: '→' }),
   ]);
 }
 
 function abrirFerramenta(f) {
-  document.title = `${f.nome} — PrivaDocsPDF`;
+  document.title = `${nomeDe(f)} — PrivaDocsPDF`;
   palco.appendChild(el('div', { class: 'cabecalho-ferramenta' }, [
     el('span', { class: 'f-icone grande', html: f.icone }),
-    el('div', {}, [el('h1', { text: f.nome }), el('p', { class: 'sub', text: f.resumo })]),
+    el('div', {}, [el('h1', { text: nomeDe(f) }), el('p', { class: 'sub', text: resumoDe(f) })]),
   ]));
   palco.appendChild(faixaPrivacidade());
   palco.appendChild(f.montar());
@@ -131,21 +164,21 @@ function abrirFerramenta(f) {
 
 function hero() {
   return el('section', { class: 'hero' }, [
-    el('div', { class: 'hero-selo' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { text: '100% no seu computador' })]),
-    el('h1', { class: 'hero-tit', text: 'Ferramentas de PDF que não expõem seus dados' }),
-    el('p', { class: 'hero-sub', text: 'Converta, organize e edite PDFs direto no navegador. Seus arquivos nunca são enviados para a internet nem ficam guardados em nenhum servidor — tudo acontece aqui, na sua máquina.' }),
+    el('div', { class: 'hero-selo' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { text: t('hero.selo') })]),
+    el('h1', { class: 'hero-tit', text: t('hero.tit') }),
+    el('p', { class: 'hero-sub', text: t('hero.sub') }),
     el('div', { class: 'hero-pontos' }, [
-      ponto(ICN_NUVEM, 'Nada é enviado', 'Os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.'),
-      ponto(ICN_RAIO, 'Funciona offline', 'Depois de abrir a página, dá para desligar a internet. Nenhuma funcionalidade depende de conexão.'),
-      ponto(ICN_LIXO, 'Não deixa rastro', 'Ao fechar a aba, nada permanece — nem no servidor, nem no navegador. Nenhum histórico de arquivos.'),
-      ponto(ICN_CODIGO, 'Código aberto', 'O código é público e auditável. Sua equipe de TI pode verificar exatamente o que ele faz.'),
+      ponto(ICN_NUVEM, t('hero.p1t'), t('hero.p1')),
+      ponto(ICN_RAIO, t('hero.p2t'), t('hero.p2')),
+      ponto(ICN_LIXO, t('hero.p3t'), t('hero.p3')),
+      ponto(ICN_CODIGO, t('hero.p4t'), t('hero.p4')),
     ]),
   ]);
 }
 function ponto(icone, titulo, texto) { return el('div', { class: 'hero-ponto' }, [el('span', { class: 'hp-icone', html: icone }), el('div', {}, [el('b', { text: titulo }), el('p', { text: texto })])]); }
-function faixaPrivacidade() { return el('div', { class: 'faixa-priv' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: '<b>Privado:</b> este arquivo é processado só no seu navegador e não é enviado a lugar nenhum.' })]); }
+function faixaPrivacidade() { return el('div', { class: 'faixa-priv' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: t('faixa.priv') })]); }
 
-// ---------- ícones ----------
+// ---------- icons ----------
 const ESCUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 const ICN_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>';
 const ICN_NUVEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.3A3.5 3.5 0 1117 18z"/><path d="M4 4l16 16" stroke-width="2"/></svg>';
@@ -153,6 +186,10 @@ const ICN_RAIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICN_LIXO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg>';
 const ICN_CODIGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>';
 
+// ---------- boot + re-render on language change ----------
+aplicarEstaticos();
+construirIdiomas();
 construirBarra();
 window.addEventListener('hashchange', rotear);
+onMudanca(() => { aplicarEstaticos(); construirIdiomas(); construirBarra(); marcarAtivo(rotaId()); rotear(); });
 rotear();
