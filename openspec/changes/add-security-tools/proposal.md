@@ -2,7 +2,7 @@
 
 ## Why
 
-Our audience chooses PrivaDocsPDF because files never leave the device. The
+Our audience chooses PrivaDocPDF because files never leave the device. The
 security group turns that promise into features: removing sensitive data for
 real, signing without uploading, and protecting files with a password.
 
