@@ -1,6 +1,7 @@
 // Núcleo compartilhado — utilidades, carregamento de PDF e componentes de UI.
 // Tudo roda no navegador; nenhuma destas funções faz requisição de rede externa.
 import * as pdfjsLib from '../lib/pdfjs/pdf.min.mjs';
+import { t } from './i18n.js';
 
 const BASE = new URL('../', import.meta.url); // pasta app/
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs/pdf.worker.min.mjs', BASE).href;
@@ -48,15 +49,15 @@ export function interpretarPaginas(texto, total) {
     if (m) {
       const a = m[1] ? parseInt(m[1], 10) : 1;
       const b = m[2] ? parseInt(m[2], 10) : total;
-      if (a < 1 || b < a) throw new Error(`Intervalo inválido: "${parte}"`);
+      if (a < 1 || b < a) throw new Error(t('err.intervalo', { p: parte }));
       for (let i = a; i <= Math.min(b, total); i++) res.add(i - 1);
     } else if (/^\d+$/.test(parte)) {
       const n = parseInt(parte, 10);
-      if (n < 1 || n > total) throw new Error(`A página ${n} não existe (o arquivo tem ${total}).`);
+      if (n < 1 || n > total) throw new Error(t('err.pagina', { n, total }));
       res.add(n - 1);
-    } else throw new Error(`Não entendi "${parte}". Use algo como 3-5, 8, 10-`);
+    } else throw new Error(t('err.nao_entendi', { p: parte }));
   }
-  if (!res.size) throw new Error('Nenhuma página válida selecionada.');
+  if (!res.size) throw new Error(t('err.nenhuma_pagina'));
   return [...res].sort((x, y) => x - y);
 }
 
@@ -88,7 +89,7 @@ export async function carregarPdfLib(bytes) {
   try {
     return await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
   } catch (e) {
-    throw new Error('Não foi possível abrir este PDF (pode estar protegido por senha ou danificado).');
+    throw new Error(t('err.abrir'));
   }
 }
 export function carregarPdfjs(bytes) {
@@ -106,7 +107,7 @@ export async function renderPaginaCanvas(page, dpi) {
   return canvas;
 }
 export function canvasBytes(canvas, tipo = 'image/jpeg', q = 0.85) {
-  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error('Falha ao gerar imagem.')), tipo, q));
+  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error(t('err.imagem'))), tipo, q));
 }
 
 export async function miniaturaDePagina(page, maxLado = 240) {
@@ -139,7 +140,7 @@ function aceita(accept, file) {
  */
 export function seletorArquivos({
   accept = 'application/pdf,.pdf', multiple = true, reordenar = false,
-  titulo = 'Arraste os arquivos para cá', sub = 'ou clique para procurar no computador',
+  titulo = t('sel.arraste'), sub = t('sel.clique'),
   aoMudar,
 } = {}) {
   const arquivos = [];
@@ -184,14 +185,14 @@ export function seletorArquivos({
         reordenar ? el('span', { class: 'ordem', text: i + 1 }) : null,
         el('span', { class: 'nome', title: f.name, text: f.name }),
         el('span', { class: 'info', text: fmtTamanho(f.size) }),
-        reordenar ? el('button', { class: 'mini', title: 'Subir', 'aria-label': 'Subir', onclick: () => mover(i, -1), html: '▲' }) : null,
-        reordenar ? el('button', { class: 'mini', title: 'Descer', 'aria-label': 'Descer', onclick: () => mover(i, 1), html: '▼' }) : null,
-        el('button', { class: 'remover', title: 'Remover', 'aria-label': 'Remover ' + f.name, onclick: () => { arquivos.splice(i, 1); render(); }, html: '×' }),
+        reordenar ? el('button', { class: 'mini', title: t('sel.subir'), 'aria-label': t('sel.subir'), onclick: () => mover(i, -1), html: '▲' }) : null,
+        reordenar ? el('button', { class: 'mini', title: t('sel.descer'), 'aria-label': t('sel.descer'), onclick: () => mover(i, 1), html: '▼' }) : null,
+        el('button', { class: 'remover', title: t('sel.remover'), 'aria-label': t('sel.remover') + ' ' + f.name, onclick: () => { arquivos.splice(i, 1); render(); }, html: '×' }),
       ]);
       lista.appendChild(li);
     });
     if (ignorados) {
-      lista.appendChild(el('li', { class: 'aviso-mini', text: `${ignorados} arquivo(s) ignorado(s) por não serem do tipo aceito.` }));
+      lista.appendChild(el('li', { class: 'aviso-mini', text: t('sel.ignorados', { n: ignorados }) }));
     }
     comp.aoMudar?.(arquivos);
   }
@@ -220,8 +221,8 @@ export function painelResultados() {
     limpar() { box.innerHTML = ''; },
     sucesso(nome, url) {
       box.appendChild(el('div', { class: 'resultado' }, [
-        el('span', { html: `✔ <b>${esc(nome)}</b> salvo na pasta Downloads` }),
-        el('a', { href: url, download: nome, text: 'Baixar de novo' }),
+        el('span', { html: t('res.salvo', { nome: esc(nome) }) }),
+        el('a', { href: url, download: nome, text: t('res.baixar') }),
       ]));
     },
     info(texto) { box.appendChild(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
@@ -242,22 +243,22 @@ export function oficina({ seletor, opcoes = [], rotuloAcao, aoExecutar, dica }) 
   btn.onclick = async () => {
     if (!seletor.arquivos.length || btn.dataset.ocupado === '1') return;
     btn.dataset.ocupado = '1'; btn.disabled = true;
-    const txt = btn.textContent; btn.textContent = 'Processando…';
+    const txt = btn.textContent; btn.textContent = t('of.processando');
     res.limpar();
     try {
       await aoExecutar({ arquivos: [...seletor.arquivos], prog, res });
     } catch (e) {
       console.error(e);
       res.erro(e.message || String(e));
-      prog.set(1, 'Não foi possível concluir. Veja o motivo acima.');
+      prog.set(1, t('of.falha'));
     }
     btn.dataset.ocupado = '0'; btn.textContent = txt; btn.disabled = !seletor.arquivos.length;
   };
 
   return el('div', { class: 'oficina' }, [
-    el('section', { class: 'cartao' }, [el('h2', {}, [passo(1), 'Escolha os arquivos']), seletor.elemento]),
-    corpoOpcoes ? el('section', { class: 'cartao' }, [el('h2', {}, [passo(2), 'Opções']), corpoOpcoes, dica ? el('p', { class: 'dica', html: dica }) : null]) : null,
-    el('section', { class: 'cartao' }, [el('h2', {}, [passo(corpoOpcoes ? 3 : 2), 'Processar']), btn, prog.elemento, res.elemento]),
+    el('section', { class: 'cartao' }, [el('h2', {}, [passo(1), t('of.arquivos')]), seletor.elemento]),
+    corpoOpcoes ? el('section', { class: 'cartao' }, [el('h2', {}, [passo(2), t('of.opcoes')]), corpoOpcoes, dica ? el('p', { class: 'dica', html: dica }) : null]) : null,
+    el('section', { class: 'cartao' }, [el('h2', {}, [passo(corpoOpcoes ? 3 : 2), t('of.processar')]), btn, prog.elemento, res.elemento]),
   ]);
 }
 

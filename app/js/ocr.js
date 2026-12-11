@@ -3,6 +3,7 @@ import {
   pdfjsLib, PDFLib, appUrl, el, esc, nomeBase, interpretarPaginas, rotuloPaginas,
   baixar, bytesDe, carregarPdfjs, oficina, campo, selecao, entrada,
 } from './core.js';
+import { t } from './i18n.js';
 
 const {
   PDFDocument, StandardFonts, TextRenderingMode,
@@ -18,7 +19,7 @@ async function obterAgendador(idioma, aoProgresso) {
   const n = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
   const sch = Tesseract.createScheduler();
   for (let i = 0; i < n; i++) {
-    aoProgresso?.(`Preparando o leitor de texto (${i + 1}/${n})…`);
+    aoProgresso?.(t('ocr.prep', { i: i + 1, n }));
     const w = await Tesseract.createWorker(idioma.split('+'), 1, {
       workerPath: appUrl('lib/tesseract/worker.min.js'),
       corePath: appUrl('lib/tesseract-core/'),
@@ -61,7 +62,7 @@ function reforcarTracos(origem) {
 }
 
 function canvasParaJpeg(canvas, q = 0.85) {
-  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error('Falha ao gerar imagem da página.')), 'image/jpeg', q));
+  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error(t('err.imagem'))), 'image/jpeg', q));
 }
 
 function baseY(b, x) { return b.x1 === b.x0 ? b.y0 : b.y0 + (b.y1 - b.y0) * ((x - b.x0) / (b.x1 - b.x0)); }
@@ -78,7 +79,7 @@ function extrairPalavras(data) {
 }
 
 async function processarOCR(file, op, rotulo, haMais, prog) {
-  prog.set(0.02, `${rotulo}: abrindo o PDF…`);
+  prog.set(0.02, t('ocr.abrindo', { r: rotulo }));
   const tarefaPdf = carregarPdfjs(await bytesDe(file));
   const doc = await tarefaPdf.promise;
   const idx = interpretarPaginas(op.paginas, doc.numPages);
@@ -91,7 +92,7 @@ async function processarOCR(file, op, rotulo, haMais, prog) {
 
   for (let k = 0; k < idx.length; k++) {
     const n = idx[k] + 1;
-    prog.set(concluidas / idx.length, `${rotulo}: preparando página ${n} (${k + 1} de ${idx.length})…`);
+    prog.set(concluidas / idx.length, t('ocr.prep_pag', { r: rotulo, n, k: k + 1, total: idx.length }));
     const pg = await doc.getPage(n);
     const { canvas, larguraPt, alturaPt } = await renderizar(pg, op.dpi, op.cinza);
     pg.cleanup();
@@ -101,7 +102,7 @@ async function processarOCR(file, op, rotulo, haMais, prog) {
     const tarefa = sch.addJob('recognize', alvo, {}, { blocks: true }).then((r) => {
       paginas[pos] = { numero: n, larguraPt, alturaPt, jpeg, largPx: canvas.width, altPx: canvas.height, palavras: extrairPalavras(r.data) };
       concluidas++;
-      prog.set(concluidas / idx.length, `${rotulo}: texto lido em ${concluidas} de ${idx.length} página(s)…`);
+      prog.set(concluidas / idx.length, t('ocr.lido', { r: rotulo, c: concluidas, total: idx.length }));
     });
     emAndamento.add(tarefa); tarefa.finally(() => emAndamento.delete(tarefa));
     if (emAndamento.size >= limite) await Promise.race(emAndamento);
@@ -111,7 +112,7 @@ async function processarOCR(file, op, rotulo, haMais, prog) {
 
   const saida = `${nomeBase(file.name)}${op.paginas.trim() ? '_paginas_' + rotuloPaginas(idx) : ''}_OCR.pdf`;
   if (op.revisar) { if (await revisar(file.name, paginas, haMais) === 'pular') return null; }
-  prog.set(0.98, `${rotulo}: montando o PDF final…`);
+  prog.set(0.98, t('ocr.montando', { r: rotulo }));
   const url = baixar(await montarPdf(paginas, nomeBase(file.name)), saida);
   return { saida, url };
 }
@@ -162,19 +163,19 @@ function revisar(nomeArquivo, paginas, haMais) {
     const abas = el('div', { class: 'rev-paginas' });
     const duvidas = el('div', { class: 'duvidas' });
     const buscaRes = el('div', { class: 'busca-res' });
-    const busca = el('input', { type: 'search', placeholder: 'Buscar no texto lido (ex.: lote, data)' });
+    const busca = el('input', { type: 'search', placeholder: t('rev.busca') });
     const chkTexto = el('input', { type: 'checkbox' });
     const lateral = el('aside', { class: 'rev-lateral' }, [
       el('div', { class: 'busca' }, [busca, buscaRes]),
-      el('h3', { text: 'Páginas' }), abas,
-      el('h3', { text: 'Palavras duvidosas nesta página' }), duvidas,
+      el('h3', { text: t('rev.paginas') }), abas,
+      el('h3', { text: t('rev.duvidosas') }), duvidas,
     ]);
-    const btnSalvar = el('button', { class: 'btn primario', text: 'Salvar PDF' });
-    const btnPular = el('button', { class: 'btn fantasma', text: 'Pular este arquivo', hidden: !haMais });
+    const btnSalvar = el('button', { class: 'btn primario', text: t('rev.salvar') });
+    const btnPular = el('button', { class: 'btn fantasma', text: t('rev.pular'), hidden: !haMais });
     const overlay = el('div', { class: 'revisao' }, [
       el('div', { class: 'rev-barra' }, [
-        el('div', {}, [el('h2', { text: `Revisão: ${nomeArquivo}` }), el('p', { class: 'sub', html: 'Clique em qualquer palavra para corrigir. Caixas <span class="tag ruim">vermelhas</span> e <span class="tag media">amarelas</span> são leituras duvidosas; <span class="tag ok">verdes</span> foram corrigidas.' })]),
-        el('div', { class: 'rev-acoes' }, [el('label', { class: 'check inline' }, [chkTexto, ' Mostrar texto lido sobre a imagem']), btnSalvar, btnPular]),
+        el('div', {}, [el('h2', { text: t('rev.titulo', { nome: nomeArquivo }) }), el('p', { class: 'sub', html: t('rev.ajuda') })]),
+        el('div', { class: 'rev-acoes' }, [el('label', { class: 'check inline' }, [chkTexto, ' ' + t('rev.mostrar')]), btnSalvar, btnPular]),
       ]),
       el('div', { class: 'rev-corpo' }, [lateral, visor]),
     ]);
@@ -189,7 +190,7 @@ function revisar(nomeArquivo, paginas, haMais) {
     function desenharAbas() {
       abas.innerHTML = '';
       paginas.forEach((p, i) => {
-        const b = el('button', { class: i === atual ? 'ativa' : '', title: `Página ${p.numero}`, text: p.numero, onclick: () => { atual = i; mostrar(); } });
+        const b = el('button', { class: i === atual ? 'ativa' : '', title: t('rev.pagina', { n: p.numero }), text: p.numero, onclick: () => { atual = i; mostrar(); } });
         if (p.palavras.some((w) => classe(w) === 'ruim')) b.appendChild(el('span', { class: 'pt' }));
         abas.appendChild(b);
       });
@@ -199,8 +200,8 @@ function revisar(nomeArquivo, paginas, haMais) {
       const inp = el('input', { type: 'text', value: w.texto });
       const ed = el('div', { class: 'editor', style: { left: elCaixa.style.left, top: `calc(${elCaixa.style.top} + ${elCaixa.style.height} + 4px)` } }, [
         inp,
-        el('button', { text: 'OK', onclick: salvar }),
-        el('button', { class: 'x', text: 'Desfazer', onclick: () => { w.texto = w.original; w.editada = false; ed.remove(); mostrar(false); } }),
+        el('button', { text: t('rev.ok'), onclick: salvar }),
+        el('button', { class: 'x', text: t('rev.desfazer'), onclick: () => { w.texto = w.original; w.editada = false; ed.remove(); mostrar(false); } }),
       ]);
       function salvar() { const v = inp.value.trim(); if (v) { w.texto = v; w.editada = v !== w.original; } ed.remove(); mostrar(false); }
       inp.onkeydown = (e) => { if (e.key === 'Enter') salvar(); if (e.key === 'Escape') ed.remove(); };
@@ -213,21 +214,21 @@ function revisar(nomeArquivo, paginas, haMais) {
       folha.style.width = largura + 'px';
       const f = largura / p.largPx;
       folha.innerHTML = '';
-      folha.appendChild(el('img', { src: urls[atual], alt: `Página ${p.numero}` }));
+      folha.appendChild(el('img', { src: urls[atual], alt: t('rev.pagina', { n: p.numero }) }));
       p.palavras.forEach((w) => {
-        const d = el('div', { class: 'palavra ' + classe(w) + (achadas.has(w) ? ' achada' : ''), title: `Lido: "${w.texto}" (confiança ${w.conf}%)`, style: { left: w.x0 * f + 'px', top: w.y0 * f + 'px', width: Math.max(4, (w.x1 - w.x0) * f) + 'px', height: Math.max(6, (w.y1 - w.y0) * f) + 'px' }, onclick: () => editar(w, d) }, [el('span', { class: 'lido', text: w.texto, style: { fontSize: Math.max(7, (w.y1 - w.y0) * f * 0.85) + 'px' } })]);
+        const d = el('div', { class: 'palavra ' + classe(w) + (achadas.has(w) ? ' achada' : ''), title: t('rev.lido', { t: w.texto, c: w.conf }), style: { left: w.x0 * f + 'px', top: w.y0 * f + 'px', width: Math.max(4, (w.x1 - w.x0) * f) + 'px', height: Math.max(6, (w.y1 - w.y0) * f) + 'px' }, onclick: () => editar(w, d) }, [el('span', { class: 'lido', text: w.texto, style: { fontSize: Math.max(7, (w.y1 - w.y0) * f * 0.85) + 'px' } })]);
         folha.appendChild(d);
       });
       if (rolarTopo) visor.scrollTop = 0;
       duvidas.innerHTML = '';
       const lista = p.palavras.filter(duvidosa).sort((a, b) => a.conf - b.conf);
-      if (!lista.length) { duvidas.appendChild(el('p', { class: 'vazio', text: 'Nenhuma palavra duvidosa nesta página.' })); return; }
+      if (!lista.length) { duvidas.appendChild(el('p', { class: 'vazio', text: t('rev.sem_duvida') })); return; }
       for (const w of lista.slice(0, 150)) {
         const pad = 6, lg = w.x1 - w.x0 + pad * 2, at = w.y1 - w.y0 + pad * 2, es = Math.min(280 / lg, 40 / at, 1.5);
-        const inp = el('input', { type: 'text', value: w.texto, 'aria-label': 'Correção' });
+        const inp = el('input', { type: 'text', value: w.texto, 'aria-label': t('rev.correcao') });
         inp.onchange = () => { const v = inp.value.trim(); if (!v) { inp.value = w.texto; return; } w.texto = v; w.editada = v !== w.original; mostrar(false); };
         const rec = el('div', { class: 'recorte', style: { width: lg * es + 'px', height: at * es + 'px', backgroundImage: `url(${urls[atual]})`, backgroundSize: `${p.largPx * es}px ${p.altPx * es}px`, backgroundPosition: `-${(w.x0 - pad) * es}px -${(w.y0 - pad) * es}px` }, onclick: () => { const alvo = [...folha.querySelectorAll('.palavra')][p.palavras.indexOf(w)]; alvo?.scrollIntoView({ block: 'center', behavior: 'smooth' }); alvo?.click(); } });
-        duvidas.appendChild(el('div', { class: 'duvida' + (w.editada ? ' feita' : '') }, [rec, inp, el('span', { class: 'conf', html: `Confiança ${w.conf}%${w.editada ? ` · original: "${esc(w.original)}"` : ''}` })]));
+        duvidas.appendChild(el('div', { class: 'duvida' + (w.editada ? ' feita' : '') }, [rec, inp, el('span', { class: 'conf', html: w.editada ? t('rev.conf_orig', { c: w.conf, o: esc(w.original) }) : t('rev.conf', { c: w.conf }) })]));
       }
     }
     busca.oninput = () => {
@@ -235,8 +236,8 @@ function revisar(nomeArquivo, paginas, haMais) {
       if (q.length < 2) { mostrar(false); return; }
       const porPagina = [];
       paginas.forEach((p, i) => { const hits = p.palavras.filter((w) => w.texto.toLowerCase().includes(q)); hits.forEach((w) => achadas.add(w)); if (hits.length) porPagina.push([i, hits]); });
-      if (!porPagina.length) buscaRes.appendChild(el('span', { class: 'vazio', text: 'Não encontrado no texto lido. Se aparece na imagem, o OCR pode ter lido errado: procure na página e corrija.' }));
-      for (const [i, hits] of porPagina) buscaRes.appendChild(el('button', { text: `Página ${paginas[i].numero}: ${hits.length} ocorrência(s), ex. "${hits[0].texto}"`, onclick: () => { atual = i; mostrar(); setTimeout(() => folha.querySelector('.achada')?.scrollIntoView({ block: 'center' }), 50); } }));
+      if (!porPagina.length) buscaRes.appendChild(el('span', { class: 'vazio', text: t('rev.nao_achado') }));
+      for (const [i, hits] of porPagina) buscaRes.appendChild(el('button', { text: t('rev.ocorr', { n: paginas[i].numero, c: hits.length, ex: hits[0].texto }), onclick: () => { atual = i; mostrar(); setTimeout(() => folha.querySelector('.achada')?.scrollIntoView({ block: 'center' }), 50); } }));
       mostrar(false);
     };
     const aoRedimensionar = () => mostrar(false);
@@ -252,10 +253,10 @@ export const ferramentaOCR = {
   resumo: 'Lê o texto de PDFs escaneados para você buscar, selecionar e copiar.',
   icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10a0 0 0 01 0 0H4z"/><path d="M14 4v6h6"/><path d="M8 14h6M8 17h4"/></svg>',
   montar() {
-    const paginas = entrada({ placeholder: 'Todas (ex.: 3-5, 8, 10-)' });
-    const idioma = selecao([['eng', 'Inglês'], ['por', 'Português'], ['eng+por', 'Inglês + Português']], 'eng');
-    const dpi = selecao([['200', '200 DPI (menor)'], ['300', '300 DPI (recomendado)'], ['400', '400 DPI (letras pequenas)']], '300');
-    const cor = selecao([['cinza', 'Tons de cinza (menor)'], ['cor', 'Colorido']], 'cinza');
+    const paginas = entrada({ placeholder: t('ocr.ph_paginas') });
+    const idioma = selecao([['eng', t('ocr.idi_eng')], ['por', t('ocr.idi_por')], ['eng+por', t('ocr.idi_engpor')]], 'eng');
+    const dpi = selecao([['200', t('ocr.dpi200')], ['300', t('ocr.dpi300')], ['400', t('ocr.dpi400')]], '300');
+    const cor = selecao([['cinza', t('ocr.cor_cinza')], ['cor', t('ocr.cor_cor')]], 'cinza');
     const reforcar = el('input', { type: 'checkbox' });
     const revisar = el('input', { type: 'checkbox', checked: true });
     const seletor = seletorOCR();
@@ -265,14 +266,14 @@ export const ferramentaOCR = {
     return oficina({
       seletor,
       opcoes: [
-        campo('Páginas', paginas, 'Vazio = todas.'),
-        campo('Idioma do documento', idioma),
-        campo('Resolução', dpi),
-        campo('Cores', cor),
-        checkLinha(reforcar, 'Reforçar letras finas ou serrilhadas', 'Ajuda em fax e cópias ruins. A imagem salva continua a original.'),
-        checkLinha(revisar, 'Revisar o texto antes de salvar', 'Destaca leituras duvidosas para você corrigir (ideal para lotes e datas).'),
+        campo(t('f.paginas'), paginas, t('f.paginas_vazio')),
+        campo(t('ocr.idioma'), idioma),
+        campo(t('f.resolucao'), dpi),
+        campo(t('f.cores'), cor),
+        checkLinha(reforcar, t('ocr.reforcar_t'), t('ocr.reforcar_s')),
+        checkLinha(revisar, t('ocr.revisar_t'), t('ocr.revisar_s')),
       ],
-      rotuloAcao: 'Gerar PDF pesquisável',
+      rotuloAcao: t('ocr.acao'),
       async aoExecutar({ arquivos, prog, res }) {
         const o = op();
         let falhas = 0;
@@ -280,10 +281,10 @@ export const ferramentaOCR = {
           const f = arquivos[i], rotulo = arquivos.length > 1 ? `[${i + 1}/${arquivos.length}] ${f.name}` : f.name;
           try {
             const r = await processarOCR(f, o, rotulo, i < arquivos.length - 1, prog);
-            if (r) res.sucesso(r.saida, r.url); else res.info(`Arquivo pulado: ${f.name}`);
+            if (r) res.sucesso(r.saida, r.url); else res.info(t('ocr.pulado', { nome: f.name }));
           } catch (e) { console.error(e); falhas++; res.erro(`${f.name}: ${e.message || e}`); }
         }
-        prog.set(1, falhas ? 'Concluído com avisos (veja acima).' : 'Concluído. Arquivos na pasta Downloads.');
+        prog.set(1, falhas ? t('ocr.avisos') : t('ocr.ok'));
       },
     });
   },
@@ -291,7 +292,7 @@ export const ferramentaOCR = {
 
 // Seletor específico (usa o genérico do core, importado abaixo)
 import { seletorArquivos } from './core.js';
-function seletorOCR() { return seletorArquivos({ accept: 'application/pdf,.pdf', titulo: 'Arraste os PDFs escaneados', sub: 'ou clique para procurar' }); }
+function seletorOCR() { return seletorArquivos({ accept: 'application/pdf,.pdf', titulo: t('ocr.sel_t'), sub: t('sel.clique_curto') }); }
 function checkLinha(input, titulo, sub) {
   return el('label', { class: 'check larga' }, [input, el('span', {}, [el('b', { text: titulo }), el('small', { text: sub })])]);
 }
