@@ -8,9 +8,14 @@ import { ferramentasRapidas } from './js/tools2.js';
 const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas];
 const GRUPOS = ['Converter', 'Organizar', 'Editar'];
 
-// Support button → a Mercado Pago "payment link" (external, no backend, no token).
-// Create the link in the Mercado Pago dashboard and paste its URL here. Empty = hidden.
-const LINK_APOIO = '';
+// Support buttons → Mercado Pago "payment links" (external; no backend, no token).
+// Each tier needs a label (valor) and its mpago URL. Tiers with an empty url are
+// ignored. One active tier → a direct link; several → a small popover menu.
+const APOIOS = [
+  { valor: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
+  { valor: 'R$ 50', url: '' },   // paste the R$ 50 link here
+  { valor: 'R$ 100', url: '' },  // paste the R$ 100 link here
+];
 
 // Translated name/summary for a tool (falls back to the tool's own PT strings).
 const nomeDe = (f) => t('tool.' + f.id + '.nome') || f.nome;
@@ -47,12 +52,39 @@ function aplicarEstaticos() {
 
 // ---------- Support button (external Mercado Pago payment link) ----------
 function construirApoio() {
-  document.getElementById('apoio')?.remove();
-  if (!LINK_APOIO) return;
-  document.body.appendChild(el('a', {
-    id: 'apoio', class: 'btn-apoio', href: LINK_APOIO,
-    target: '_blank', rel: 'noopener noreferrer', title: t('ui.apoio_t'),
-  }, [el('span', { class: 'cafe', 'aria-hidden': 'true', html: '☕' }), el('span', { class: 'apoio-txt', text: t('ui.apoio') })]));
+  document.getElementById('apoio-wrap')?.remove();
+  const tiers = APOIOS.filter((a) => a.url);
+  if (!tiers.length) return;
+  const cafe = () => el('span', { class: 'cafe', 'aria-hidden': 'true', html: '☕' });
+  const txt = () => el('span', { class: 'apoio-txt', text: t('ui.apoio') });
+
+  // Single tier → the button is a direct link.
+  if (tiers.length === 1) {
+    document.body.appendChild(el('div', { id: 'apoio-wrap', class: 'apoio-wrap' }, [
+      el('a', { id: 'apoio', class: 'btn-apoio', href: tiers[0].url, target: '_blank', rel: 'noopener noreferrer', title: t('ui.apoio_t') }, [cafe(), txt()]),
+    ]));
+    return;
+  }
+
+  // Several tiers → the button toggles a popover with the amounts.
+  const menu = el('div', { class: 'apoio-menu', hidden: true, role: 'menu' },
+    tiers.map((ti) => el('a', { class: 'apoio-opt', role: 'menuitem', href: ti.url, target: '_blank', rel: 'noopener noreferrer' }, [ti.valor])));
+  const btn = el('button', {
+    type: 'button', id: 'apoio', class: 'btn-apoio', title: t('ui.apoio_t'),
+    'aria-haspopup': 'true', 'aria-expanded': 'false',
+    onclick: () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); },
+  }, [cafe(), txt()]);
+  document.body.appendChild(el('div', { id: 'apoio-wrap', class: 'apoio-wrap' }, [menu, btn]));
+
+  // Close the popover on an outside click (installed once; reads the live node).
+  if (!window.__apoioOutside) {
+    window.__apoioOutside = true;
+    document.addEventListener('click', (e) => {
+      const w = document.getElementById('apoio-wrap'); if (!w) return;
+      const m = w.querySelector('.apoio-menu'); const b = w.querySelector('#apoio');
+      if (m && !m.hidden && !w.contains(e.target)) { m.hidden = true; b?.setAttribute('aria-expanded', 'false'); }
+    });
+  }
 }
 
 // ---------- Language switcher ----------
