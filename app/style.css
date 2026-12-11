@@ -13,6 +13,7 @@
   --ruim: #d93b3b;
   --verde-seg: #0f9d58;
   --raio: 14px;
+  --topo-h: 59px;
   --sombra: 0 1px 2px rgba(20,30,50,.04), 0 6px 20px rgba(20,30,50,.06);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color: var(--texto);
@@ -35,7 +36,38 @@ p { margin: 0; }
 .marca-txt { font-size: 17px; font-weight: 500; }
 .marca-txt b { font-weight: 800; }
 .selo-topo { margin-left: auto; font-size: 13px; color: var(--verde-seg); background: #e9f8ef; border: 1px solid #c7ecd5; padding: 5px 11px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
-.voltar { margin-right: 2px; }
+.btn-menu { display: none; place-items: center; width: 40px; height: 40px; border: 1px solid var(--borda); border-radius: 9px; background: #fff; color: var(--texto); cursor: pointer; }
+.btn-menu svg { width: 20px; height: 20px; }
+.btn-menu:hover { background: #eef1f6; }
+
+/* ---------- Shell + barra lateral ---------- */
+.shell { display: flex; align-items: flex-start; flex: 1; width: 100%; }
+.sidebar { position: sticky; top: var(--topo-h); align-self: flex-start; flex: none; width: 258px;
+  height: calc(100vh - var(--topo-h)); overflow-y: auto; background: var(--cartao); border-right: 1px solid var(--borda);
+  padding: 14px 12px; display: flex; flex-direction: column; }
+.nav-topo { padding: 2px 2px 8px; }
+.nav-busca { width: 100%; font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid #c4ccd8; border-radius: 9px; background: #fff; }
+.nav-busca:focus { outline: 2px solid var(--pri); outline-offset: -1px; }
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.nav-grupo { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--suave); margin: 14px 8px 5px; }
+.nav-item { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 10px; color: var(--texto);
+  text-decoration: none; font-size: 14px; position: relative; cursor: pointer;
+  transition: background .14s, color .14s, transform .14s; animation: navEntra .35s ease both; animation-delay: calc(var(--i, 0) * 22ms); }
+.nav-item:hover { background: var(--pri-fraco); color: var(--pri); transform: translateX(2px); }
+.ni-icone { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #f1f4f9; color: var(--suave); transition: background .14s, color .14s; }
+.ni-icone svg { width: 18px; height: 18px; }
+.nav-item:hover .ni-icone { background: #fff; color: var(--pri); }
+.nav-item.ativo { background: var(--pri-fraco); color: var(--pri); font-weight: 600; }
+.nav-item.ativo .ni-icone { background: var(--pri); color: #fff; }
+.nav-item.ativo::before { content: ''; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 4px; border-radius: 0 4px 4px 0; background: var(--pri); transform-origin: center; animation: navBarra .25s ease; }
+@keyframes navEntra { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes navBarra { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.nav-vazio { font-size: 13px; color: var(--suave); padding: 10px; }
+.nav-rodape { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; line-height: 1.4;
+  color: #146c3e; background: var(--ok-fraco); border: 1px solid #c7ecd5; border-radius: 10px; padding: 9px 10px; }
+.nav-rodape .cadeado svg { width: 16px; height: 16px; color: var(--verde-seg); flex: none; }
+.backdrop { display: none; }
+.shell .palco { padding-top: 26px; }
 
 /* ---------- Botões ---------- */
 .btn { font: inherit; border-radius: 10px; padding: 9px 16px; cursor: pointer; border: 1px solid transparent; font-weight: 600; transition: .12s; }
@@ -47,7 +79,7 @@ p { margin: 0; }
 .btn.grande { width: 100%; padding: 14px; font-size: 16px; }
 
 /* ---------- Palco ---------- */
-.palco { width: 100%; max-width: 980px; margin: 0 auto; padding: 26px 20px 40px; flex: 1; }
+.palco { width: 100%; max-width: 980px; margin: 0 auto; padding: 26px 20px 40px; flex: 1; min-width: 0; }
 
 /* ---------- Hero ---------- */
 .hero { text-align: center; padding: 20px 10px 8px; }
@@ -207,8 +239,24 @@ p { margin: 0; }
 .editor button { font: inherit; font-size: 13px; border: 0; border-radius: 4px; padding: 4px 8px; cursor: pointer; background: var(--pri); color: #fff; }
 .editor button.x { background: #e6eaf1; color: var(--texto); }
 
+/* Barra lateral vira menu deslizante em telas menores */
+@media (max-width: 900px) {
+  .btn-menu { display: grid; }
+  .sidebar { position: fixed; top: var(--topo-h); left: 0; bottom: 0; height: auto; width: min(82vw, 300px);
+    transform: translateX(-100%); transition: transform .28s cubic-bezier(.4, 0, .2, 1); z-index: 40; box-shadow: 4px 0 28px rgba(0,0,0,.18); }
+  .sidebar.aberta { transform: none; }
+  .backdrop { display: block; position: fixed; inset: 0; background: rgba(15,20,30,.45); opacity: 0; pointer-events: none; transition: opacity .28s; z-index: 35; }
+  .backdrop.ativo { opacity: 1; pointer-events: auto; }
+}
+
 @media (max-width: 720px) {
   .rev-corpo { grid-template-columns: 1fr; }
   .rev-lateral { max-height: 38vh; }
   .selo-topo { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item { animation: none; transform: none; }
+  .nav-item.ativo::before { animation: none; }
+  .sidebar, .backdrop, .ferramenta, .nav-item { transition: none; }
 }
