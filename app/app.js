@@ -99,6 +99,12 @@ function adicionar(lista) {
 function iniciarInterface() {
   if (location.protocol === 'file:') $('avisoArquivo').hidden = false;
 
+  // O botão "Encerrar programa" só desliga o servidor PowerShell local.
+  // Na web (Netlify etc.) não há servidor para desligar: esconde o botão.
+  const localServidor = location.protocol !== 'file:' &&
+    ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname);
+  if (!localServidor) $('btnEncerrar').hidden = true;
+
   const zona = $('zona');
   $('entrada').onchange = (e) => { adicionar(e.target.files); e.target.value = ''; };
   zona.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('entrada').click(); } });

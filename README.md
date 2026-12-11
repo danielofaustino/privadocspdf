@@ -4,6 +4,8 @@
 
 Extraia o ZIP e dê dois cliques em `INICIAR.bat`. · Unzip and double-click `INICIAR.bat`.
 
+> **Máquina bloqueia PowerShell/scripts?** Use a **versão web** (abaixo): mesmo programa, abre numa página, sem instalar nada. · **PowerShell/scripts blocked?** Use the **web version** (below): same program, in a web page, nothing to install.
+
 **🇧🇷 [Português](#português) · 🇺🇸 [English](#english)**
 
 ---
@@ -24,7 +26,20 @@ Foi feito para computadores corporativos que bloqueiam a instalação de program
 - Processa **vários PDFs** de uma vez.
 - **100% local:** o OCR roda no navegador (WebAssembly). O servidor só escuta em `localhost` e nada sai do computador.
 
-### Requisitos
+### Versão web (sem PowerShell)
+
+Se a máquina bloqueia scripts do PowerShell (política da empresa) ou você só quer um link para abrir no navegador, publique o programa como um **site estático**. Mesmo assim, **os seus PDFs continuam sem sair do computador**: só o código do app é baixado do servidor; o OCR roda no seu navegador e nenhum arquivo é enviado.
+
+**Publicar no Netlify (grátis):**
+
+- **Mais fácil — arrastar e soltar:** entre em [app.netlify.com/drop](https://app.netlify.com/drop) e arraste a pasta **`app`** (a que tem o `index.html`). Em segundos sai um link `https://algo.netlify.app`.
+- **Pelo repositório (recomendado):** no Netlify, *Add new site → Import an existing project*, escolha este repositório do GitHub e confirme. O arquivo [`netlify.toml`](netlify.toml) já define a pasta publicada (`app`) e os tipos de arquivo corretos — é só clicar em *Deploy*.
+
+> Funciona igual em GitHub Pages ou Vercel. Em qualquer um deles, publique o conteúdo da pasta `app`.
+
+Depois é só abrir o link no Edge ou Chrome e usar do mesmo jeito. Para usar sem internet depois de aberto, dá para instalar a página como atalho pelo próprio navegador (*Instalar este site* / *Criar atalho*).
+
+### Requisitos (versão Windows)
 
 - Windows 10 ou 11, com o **Windows PowerShell** que já vem no sistema.
 - Microsoft Edge ou Google Chrome atualizados.
@@ -85,7 +100,20 @@ It is built for locked-down corporate PCs that block software installation: unzi
 - **Batch** processing of several PDFs.
 - **100% local:** OCR runs in the browser (WebAssembly). The server listens on `localhost` only and nothing leaves the computer.
 
-### Requirements
+### Web version (no PowerShell)
+
+If the machine blocks PowerShell scripts (company policy) or you just want a link to open in the browser, publish the program as a **static site**. Your PDFs still **never leave the computer**: only the app code is downloaded from the server; OCR runs in your browser and no file is uploaded.
+
+**Deploy to Netlify (free):**
+
+- **Easiest — drag & drop:** go to [app.netlify.com/drop](https://app.netlify.com/drop) and drop the **`app`** folder (the one with `index.html`). You get a `https://something.netlify.app` link in seconds.
+- **From the repo (recommended):** in Netlify, *Add new site → Import an existing project*, pick this GitHub repo and confirm. The included [`netlify.toml`](netlify.toml) already sets the publish folder (`app`) and the right content types — just click *Deploy*.
+
+> Works the same on GitHub Pages or Vercel. On any of them, publish the contents of the `app` folder.
+
+Then open the link in Edge or Chrome and use it the same way. To use it offline afterwards, you can install the page as a shortcut from the browser (*Install this site* / *Create shortcut*).
+
+### Requirements (Windows version)
 
 - Windows 10 or 11, with the built-in **Windows PowerShell**.
 - An up-to-date Microsoft Edge or Google Chrome.
