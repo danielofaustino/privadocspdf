@@ -124,7 +124,7 @@ function criarSanitizador(fonte) {
 }
 async function montarPdf(paginas, titulo) {
   const out = await PDFDocument.create();
-  out.setTitle(titulo); out.setCreator('PrivaPDF'); out.setProducer('PrivaPDF (Tesseract + pdf-lib)');
+  out.setTitle(titulo); out.setCreator('PrivaDocsPDF'); out.setProducer('PrivaDocsPDF (Tesseract + pdf-lib)');
   const fonte = await out.embedFont(StandardFonts.Helvetica);
   const limpar = criarSanitizador(fonte);
   for (const p of paginas) {
