@@ -1,0 +1,7 @@
+# Nunca versionar documentos / never commit documents
+*.pdf
+*.PDF
+*.zip
+dist/
+.DS_Store
+Thumbs.db

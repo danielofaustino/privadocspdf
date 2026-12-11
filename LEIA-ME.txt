@@ -1,0 +1,11 @@
+OCR PDF PORTATIL - COMO USAR
+
+1. Extraia esta pasta INTEIRA (nao rode de dentro do ZIP).
+2. De dois cliques em INICIAR.bat.
+   Se aparecer "O Windows protegeu o computador": Mais informacoes > Executar assim mesmo.
+3. O navegador abre sozinho. Arraste os PDFs para a pagina e clique em processar.
+4. Os PDFs prontos vao para a pasta Downloads.
+5. Para sair: botao "Encerrar programa" na pagina, ou feche a janela preta.
+
+Nada e enviado para a internet: tudo e processado neste computador.
+Mais detalhes: README.md
