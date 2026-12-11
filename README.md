@@ -67,7 +67,7 @@ Só o **código do app** é baixado do servidor; os seus PDFs são processados n
 
 ### Publicar sua própria cópia
 
-É um site estático, sem backend nem build. No Netlify: *Add new site → Import an existing project*, escolha este repositório e confirme — o [`netlify.toml`](netlify.toml) já define a pasta publicada (`app`), os tipos de arquivo e os cabeçalhos de segurança. Também funciona em GitHub Pages ou Vercel publicando a pasta `app`.
+É um site estático, sem backend nem build. No **Cloudflare Pages**: *Workers & Pages → Create → Pages → Connect to Git*, comando de build vazio e pasta publicada `app` — o arquivo [`app/_headers`](app/_headers) aplica a CSP e os cabeçalhos de segurança. No Netlify: *Add new site → Import an existing project*, escolha este repositório e confirme — o [`netlify.toml`](netlify.toml) já define a pasta publicada (`app`), os tipos de arquivo e os cabeçalhos de segurança. Também funciona em GitHub Pages ou Vercel publicando a pasta `app`.
 
 Para desenvolver localmente, sirva a pasta `app` por HTTP (abrir o `index.html` direto do disco não funciona, porque o navegador bloqueia os *workers* do OCR em `file://`):
 
@@ -147,7 +147,7 @@ Only the **app code** is downloaded from the server; your PDFs are processed in 
 
 ### Host your own copy
 
-It is a static site, with no backend and no build step. On Netlify: *Add new site → Import an existing project*, pick this repository and confirm — the included [`netlify.toml`](netlify.toml) already sets the publish folder (`app`), content types and security headers. It also works on GitHub Pages or Vercel by publishing the `app` folder.
+It is a static site, with no backend and no build step. On **Cloudflare Pages**: *Workers & Pages → Create → Pages → Connect to Git*, empty build command and `app` as the output folder — [`app/_headers`](app/_headers) applies the CSP and security headers. On Netlify: *Add new site → Import an existing project*, pick this repository and confirm — the included [`netlify.toml`](netlify.toml) already sets the publish folder (`app`), content types and security headers. It also works on GitHub Pages or Vercel by publishing the `app` folder.
 
 For local development, serve the `app` folder over HTTP (opening `index.html` straight from disk does not work, because browsers block the OCR workers on `file://`):
 

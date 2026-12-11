@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-11
+
+### Added
+- `app/_headers` with the same CSP, hardening and caching headers as
+  `netlify.toml`, so the site can be hosted on Cloudflare Pages (no host badge).
+
+### Changed
+- README documents hosting on Cloudflare Pages.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added
@@ -124,6 +133,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.8.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.1
 [0.8.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.0
 [0.7.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.7.0
 [0.6.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.6.0
