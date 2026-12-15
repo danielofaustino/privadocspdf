@@ -124,6 +124,9 @@ export async function miniaturaDePagina(page, maxLado = 240) {
 }
 
 // ---------- Componente: seleção de arquivos ----------
+// Main pointer is a finger: the pickers say "tap" instead of "drag"/"click".
+const TOQUE = matchMedia('(pointer: coarse)').matches;
+
 function aceita(accept, file) {
   if (!accept || accept === '*') return true;
   const nome = file.name.toLowerCase(), tipo = (file.type || '').toLowerCase();
@@ -143,6 +146,10 @@ export function seletorArquivos({
   titulo = t('sel.arraste'), sub = t('sel.clique'),
   aoMudar,
 } = {}) {
+  if (TOQUE) {
+    titulo = t(accept.startsWith('image/') ? 'sel.toque_imgs' : multiple ? 'sel.toque_pdfs' : 'sel.toque_pdf');
+    sub = t(reordenar ? 'sel.toque_ordem' : 'sel.toque_sub');
+  }
   const arquivos = [];
   const input = el('input', { type: 'file', accept, multiple, hidden: true, onchange: (e) => { adicionar(e.target.files); e.target.value = ''; } });
   const zona = el('label', { class: 'zona', tabindex: '0' }, [
@@ -156,7 +163,7 @@ export function seletorArquivos({
   ['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('arrastando'); }));
   zona.addEventListener('drop', (e) => adicionar(e.dataTransfer.files));
 
-  const lista = el('ul', { class: 'lista' });
+  const lista = el('ul', { class: 'lista' + (reordenar ? ' ordenavel' : '') });
   const comp = { elemento: el('div', {}, [zona, lista]), arquivos, aoMudar, limpar };
 
   function adicionar(fl) {

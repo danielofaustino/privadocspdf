@@ -59,7 +59,7 @@ const juntar = {
 // =======================================================================
 const organizar = {
   id: 'organizar', grupo: 'Organizar', nome: 'Organizar páginas',
-  resumo: 'Reordene (arrastando), gire ou exclua páginas. Também divide e extrai.',
+  resumo: 'Reordene, gire ou exclua páginas. Também divide e extrai.',
   icone: ic('<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'),
   montar() {
     const cont = el('div', { class: 'oficina' });
@@ -102,8 +102,23 @@ const organizar = {
       prog.esconder();
 
       let arrastando = -1;
+      // Swaps a page with its nearest visible neighbour (d: -1 or 1) and keeps
+      // the focus on the same button, so it can be pressed repeatedly.
+      function mover(it, d) {
+        const visiveis = itens.filter((x) => !x.removido);
+        const outro = visiveis[visiveis.indexOf(it) + d];
+        if (!outro) return;
+        const a = itens.indexOf(it), b = itens.indexOf(outro);
+        [itens[a], itens[b]] = [itens[b], itens[a]];
+        render();
+        const card = grade.children[visiveis.indexOf(outro)];
+        const [antes, depois] = card.querySelectorAll('.org-mover button');
+        const alvo = d < 0 ? antes : depois;
+        (alvo.disabled ? (d < 0 ? depois : antes) : alvo).focus();
+      }
       function render() {
         grade.innerHTML = '';
+        const visiveis = itens.filter((x) => !x.removido);
         itens.forEach((it, pos) => {
           if (it.removido) return;
           const img = el('img', { src: thumbs[it.orig].url, alt: t('rev.pagina', { n: it.orig + 1 }), style: { transform: `rotate(${it.rot}deg)` } });
@@ -116,6 +131,10 @@ const organizar = {
             ondrop: (e) => { e.preventDefault(); card.classList.remove('alvo'); if (arrastando > -1 && arrastando !== pos) { const [m] = itens.splice(arrastando, 1); itens.splice(pos, 0, m); render(); } },
           }, [
             el('div', { class: 'org-thumb' }, [img]),
+            el('div', { class: 'org-mover' }, [
+              el('button', { title: t('org.antes'), 'aria-label': t('org.antes') + ' · ' + t('org.pag', { n: it.orig + 1 }), disabled: it === visiveis[0], html: '◀', onclick: () => mover(it, -1) }),
+              el('button', { title: t('org.depois'), 'aria-label': t('org.depois') + ' · ' + t('org.pag', { n: it.orig + 1 }), disabled: it === visiveis[visiveis.length - 1], html: '▶', onclick: () => mover(it, 1) }),
+            ]),
             el('div', { class: 'org-rot' }, [
               el('button', { title: t('org.girar_e'), html: '⟲', onclick: () => { it.rot = (it.rot + 270) % 360; render(); } }),
               el('button', { class: it.marcada ? 'marcada' : '', title: t('org.marcar'), html: '★', onclick: () => { it.marcada = !it.marcada; render(); } }),
