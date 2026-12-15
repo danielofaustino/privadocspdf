@@ -1,6 +1,6 @@
 // Office PDF tools — all run in the browser only.
 import {
-  pdfjsLib, PDFLib, el, esc, nomeBase, fmtTamanho, interpretarPaginas,
+  PDFLib, el, nomeBase,
   baixar, bytesDe, carregarPdfLib, carregarPdfjs, miniaturaDePagina,
   seletorArquivos, oficina, campo, selecao, entrada, painelProgresso, painelResultados,
 } from './core.js';
@@ -379,53 +379,8 @@ const extrairTexto = {
   },
 };
 
-// =======================================================================
-// Compress PDF (shrinks by rasterizing pages)
-// =======================================================================
-const compactar = {
-  id: 'compactar', grupo: 'Editar', nome: 'Compactar PDF',
-  resumo: 'Reduz o tamanho do arquivo para caber em e-mail e anexos.',
-  icone: ic('<path d="M12 3v6m0 0l-3-3m3 3l3-3"/><path d="M12 21v-6m0 0l-3 3m3-3l3 3"/><path d="M4 12h16"/>'),
-  montar() {
-    const nivel = selecao([['leve', t('cp.leve')], ['medio', t('cp.medio')], ['forte', t('cp.forte')]], 'medio');
-    const seletor = selPdfs();
-    const NIV = { leve: { dpi: 150, q: 0.7 }, medio: { dpi: 120, q: 0.6 }, forte: { dpi: 100, q: 0.5 } };
-    return oficina({
-      seletor, opcoes: [campo(t('cp.nivel'), nivel)], rotuloAcao: t('cp.acao'), dica: t('cp.dica'),
-      async aoExecutar({ arquivos, prog, res }) {
-        const { dpi, q } = NIV[nivel.value];
-        for (let a = 0; a < arquivos.length; a++) {
-          const f = arquivos[a];
-          const bytes = await bytesDe(f);
-          const tamOrig = bytes.length; // pdf.js neuters the array on load; capture before
-          const tarefa = carregarPdfjs(bytes);
-          const doc = await tarefa.promise;
-          const out = await PDFDocument.create();
-          for (let i = 1; i <= doc.numPages; i++) {
-            prog.set((a + i / doc.numPages) / arquivos.length, t('cp.pag', { nome: f.name, i, total: doc.numPages }));
-            const pg = await doc.getPage(i);
-            const vp = pg.getViewport({ scale: 1 });
-            const canvas = await renderPagina(pg, dpi); pg.cleanup();
-            const jpeg = await canvasParaBytes(canvas, 'image/jpeg', q);
-            out.addPage([vp.width, vp.height]).drawImage(await out.embedJpg(jpeg), { x: 0, y: 0, width: vp.width, height: vp.height });
-          }
-          await tarefa.destroy();
-          const saida = await out.save();
-          const nome = `${nomeBase(f.name)}_${t('suf.compactado')}.pdf`;
-          const url = baixar(saida, nome);
-          const dif = tamOrig - saida.length;
-          res.sucesso(nome, url);
-          res.info(dif > 0 ? t('cp.reduziu', { nome: f.name, de: fmtTamanho(tamOrig), para: fmtTamanho(saida.length), pct: Math.round(dif / tamOrig * 100) })
-            : t('cp.ja_otim', { nome: f.name, de: fmtTamanho(tamOrig), para: fmtTamanho(saida.length) }));
-        }
-        prog.set(1, t('proc.concluido'));
-      },
-    });
-  },
-};
-
 // ---------- icons ----------
 function ic(inner) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
 function num(n) { return el('span', { class: 'num', text: n }); }
 
-export const ferramentas = [juntar, organizar, imagensPdf, pdfImagens, marcaDagua, numeros, extrairTexto, compactar];
+export const ferramentas = [juntar, organizar, imagensPdf, pdfImagens, marcaDagua, numeros, extrairTexto];

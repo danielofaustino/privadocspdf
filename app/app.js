@@ -6,8 +6,12 @@ import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
 import { ferramentasRapidas } from './js/tools2.js';
 import { ferramentasSeguranca } from './js/tools3.js';
+import { ferramentasDocumento } from './js/tools4.js';
+import { compactar } from './js/compactar.js';
 
-const TODAS = [ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
+const TODAS = [...ferramentasDocumento, compactar, ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
+// Shown first on the home page: the tasks people search for the most.
+const DESTAQUES = ['juntar', 'compactar', 'pdf-word', 'imagens-pdf', 'preencher', 'assinar'];
 const GRUPOS = ['Converter', 'Organizar', 'Editar', 'Seguranca'];
 
 // Support links (plain external navigations; no backend, no token, no script).
@@ -184,7 +188,7 @@ function construirBarra() {
     if (!doGrupo.length) continue;
     const titulo = el('div', { class: 'nav-grupo', text: grupoLabel(g) });
     nav.appendChild(titulo);
-    for (const f of doGrupo) nav.appendChild(addItem(f.id, f.icone, nomeDe(f), titulo, nomeDe(f) + ' ' + resumoDe(f)));
+    for (const f of doGrupo) nav.appendChild(addItem(f.id, f.icone, nomeDe(f), titulo, [nomeDe(f), resumoDe(f), f.busca].join(' ')));
   }
   const semResultado = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
   nav.appendChild(semResultado);
@@ -238,13 +242,14 @@ function rotear() {
 function telaInicial() {
   document.title = 'PrivaDocPDF — ' + t('hero.tit');
   palco.appendChild(hero());
+  const secao = (titulo, lista) => palco.appendChild(el('section', { class: 'grupo' }, [
+    el('h2', { class: 'grupo-tit', text: titulo }),
+    el('div', { class: 'cartoes' }, lista.map(cartaoFerramenta)),
+  ]));
+  secao(t('ui.destaques'), DESTAQUES.map((id) => TODAS.find((f) => f.id === id)));
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
-    if (!doGrupo.length) continue;
-    palco.appendChild(el('section', { class: 'grupo' }, [
-      el('h2', { class: 'grupo-tit', text: grupoLabel(g) }),
-      el('div', { class: 'cartoes' }, doGrupo.map(cartaoFerramenta)),
-    ]));
+    if (doGrupo.length) secao(grupoLabel(g), doGrupo);
   }
   palco.appendChild(beneficios());
 }

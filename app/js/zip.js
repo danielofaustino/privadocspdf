@@ -36,7 +36,7 @@ export function montarZip(arquivos) {
     dv.setUint16(6, 0, true);            // flags
     dv.setUint16(8, 0, true);            // método: store
     dv.setUint16(10, 0, true);           // hora
-    dv.setUint16(12, 0, true);           // data
+    dv.setUint16(12, 0x21, true);        // data: 1980-01-01, a menor válida
     dv.setUint32(14, crc, true);
     dv.setUint32(18, tam, true);         // tamanho comprimido
     dv.setUint32(22, tam, true);         // tamanho original
@@ -53,7 +53,7 @@ export function montarZip(arquivos) {
     cv.setUint16(8, 0, true);
     cv.setUint16(10, 0, true);
     cv.setUint16(12, 0, true);
-    cv.setUint16(14, 0, true);
+    cv.setUint16(14, 0x21, true);
     cv.setUint32(16, crc, true);
     cv.setUint32(20, tam, true);
     cv.setUint32(24, tam, true);
