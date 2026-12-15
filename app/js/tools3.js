@@ -37,8 +37,8 @@ function guiaValidade() {
 
 function ic(inner) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
 function num(n) { return el('span', { class: 'num', text: n }); }
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const capturar = (alvo, e) => { try { alvo.setPointerCapture(e.pointerId); } catch { /* some pens/browsers refuse; dragging still works */ } };
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const capturar = (alvo, e) => { try { alvo.setPointerCapture(e.pointerId); } catch { /* some pens/browsers refuse; dragging still works */ } };
 // Affine helpers (same convention as pdf.js Util.transform / applyTransform).
 const aplicar = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
@@ -46,7 +46,7 @@ const aplicar = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + 
 // Page viewer: one page at a time, with an overlay layer for marks/signatures.
 // Coordinates on the layer are normalized (0..1) in the rendered (rotated) page.
 // -----------------------------------------------------------------------
-function visorPaginas(doc, aoPintar) {
+export function visorPaginas(doc, aoPintar) {
   const total = doc.numPages;
   let atual = 0, token = 0;
   const cache = new Map(); // page index -> { url, vp }
@@ -87,7 +87,7 @@ function visorPaginas(doc, aoPintar) {
   return { elemento: el('div', { class: 'vp' }, [barra, palco]), barra, camada, ir, viewport, total, get atual() { return atual; }, repintar: () => ir(atual) };
 }
 
-function abrirPdfOuAvisar(area, bytes) {
+export function abrirPdfOuAvisar(area, bytes) {
   return carregarPdfjs(bytes.slice()).promise.catch(() => { area.append(el('p', { class: 'vazio', text: t('sg.nao_abriu') })); return null; });
 }
 

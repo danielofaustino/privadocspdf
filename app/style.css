@@ -336,6 +336,16 @@ p { margin: 0; }
 .as-alca { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 3px; background: var(--pri); cursor: nwse-resize; }
 .as-data { position: absolute; left: 0; top: 100%; font: 600 11px system-ui, sans-serif; color: #111; white-space: nowrap; pointer-events: none; }
 
+/* ---- Fill PDF ---- */
+.pr-camada { container-type: inline-size; cursor: text; touch-action: pan-y; }
+.pr-item { position: absolute; cursor: move; touch-action: none; outline: 1px dashed transparent; }
+.pr-item::before { content: ""; position: absolute; inset: -6px; } /* easier to grab */
+.pr-item:hover, .pr-item.atual { outline-color: var(--pri); }
+.pr-item.atual { background: rgba(37,99,235,.07); }
+.pr-txt { position: relative; display: block; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; line-height: 1.2; white-space: pre; pointer-events: none; }
+.pr-txt.vazio { color: #94a3b8; }
+.pr-marca, .pr-marca svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+
 /* ---- Password tools ---- */
 .senha-linha { display: flex; gap: 6px; }
 .senha-linha input { flex: 1; min-width: 0; }

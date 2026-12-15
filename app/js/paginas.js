@@ -2,6 +2,7 @@
 // These are public addresses (search engines, bookmarks): do not rename them.
 export const PAGINAS = {
   'ocr': 'ocr-pdf',
+  'pdf-word': 'pdf-para-word',
   'imagens-pdf': 'imagem-para-pdf',
   'pdf-imagens': 'pdf-para-imagem',
   'extrair-texto': 'extrair-texto-pdf',
@@ -12,6 +13,7 @@ export const PAGINAS = {
   'dividir': 'dividir-pdf',
   'marca-dagua': 'marca-dagua-pdf',
   'numeros': 'numerar-pdf',
+  'preencher': 'preencher-pdf',
   'compactar': 'comprimir-pdf',
   'recortar': 'recortar-pdf',
   'redigir': 'tarjar-pdf',
