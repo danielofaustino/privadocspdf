@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-15
+
+### Fixed
+- Cloudflare builds of branches and pull requests failed because
+  `wrangler.jsonc` had no `previews` block. The published site was not affected.
+
 ## [0.11.0] - 2026-12-15
 
 ### Added
@@ -187,6 +193,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.11.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.1
 [0.11.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.0
 [0.10.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.10.0
 [0.9.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.9.0
