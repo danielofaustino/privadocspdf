@@ -187,7 +187,11 @@ export async function lerPagina(pg) {
     const linhas = montarLinhas(itens);
     const geral = { esq: Math.min(...linhas.map((l) => l.x)), dir: Math.max(...linhas.map((l) => l.fim)) };
     Object.assign(pagina, geral, { topo: Math.min(...linhas.map((l) => l.y - l.tam)) });
-    for (const bloco of separarColunas(linhas, vp.width)) pagina.blocos.push(...montarParagrafos(bloco, geral));
+    for (const bloco of separarColunas(linhas, vp.width)) {
+      // The right column comes after the left one in Word, so it starts at the margin too.
+      const x = Math.min(...bloco.map((l) => l.x)), direita = bloco.length < linhas.length && x > 0.4 * vp.width;
+      pagina.blocos.push(...montarParagrafos(bloco, direita ? { esq: x, dir: Math.max(...bloco.map((l) => l.fim)) } : geral));
+    }
   }
   // Each image goes before the first paragraph that starts below it.
   for (const im of imagens) {

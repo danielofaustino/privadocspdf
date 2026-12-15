@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-15
+
+### Added
+- PDF to Word (`/pdf-para-word/`): editable `.docx` with paragraphs, bold,
+  italics, images and two-column text. Tables become text aligned with tabs.
+- Fill PDF (`/preencher-pdf/`): text, check marks, X and today's date on forms.
+- "Most wanted" section at the top of the home page, and more search words in
+  the menu (e.g. "diminuir", "docx").
+
+### Changed
+- Compress PDF now shrinks the images and keeps text and links. A maximum size
+  in MB can be chosen. Turning pages into images is an option, no longer the rule.
+
+### Fixed
+- Files inside generated ZIPs had an invalid date.
+
 ## [0.11.1] - 2026-12-15
 
 ### Fixed
@@ -193,6 +209,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.12.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.12.0
 [0.11.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.1
 [0.11.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.0
 [0.10.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.10.0

@@ -28,7 +28,8 @@ const pdfWord = {
         for (let a = 0; a < arquivos.length; a++) {
           const f = arquivos[a];
           prog.set(a / arquivos.length, `${f.name}…`);
-          const tarefa = carregarPdfjs(await bytesDe(f));
+          // Without this option pdf.js hides the font names, so bold and italic would be lost.
+          const tarefa = carregarPdfjs(await bytesDe(f), { fontExtraProperties: true });
           try {
             const doc = await tarefa.promise.catch(() => { throw new Error(t('err.abrir')); });
             const paginas = [];
