@@ -72,7 +72,7 @@ const preencher = {
     const seletor = seletorArquivos({ multiple: false, titulo: t('pr.sel_t'), sub: t('sel.clique_curto') });
     const area = el('div');
     cont.append(el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('rd.escolha')]), seletor.elemento]), area);
-    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[arqs.length - 1]); else area.innerHTML = ''; };
+    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[0]); else area.innerHTML = ''; };
 
     async function abrir(file) {
       area.innerHTML = '';

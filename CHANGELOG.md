@@ -5,6 +5,34 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-12-15
+
+### Added
+- Drop or choose a file on the home page, then pick what to do with it. A file
+  can be dropped anywhere on the page, in every tool.
+- "Continue with this file": the saved PDF goes straight to another tool.
+- How to check the privacy claim yourself, and a footer with the code, a way to
+  report problems and the support links.
+- Preview image for links shared on social networks.
+
+### Changed
+- New look: Public Sans typeface (bundled), dark blue opening, language codes
+  next to the flags. Each tool is listed once on the home page, with a search box.
+- Tools show one step at a time: options and the button appear after the file.
+- The support button moved from a floating button, which covered the tools, to the
+  header. The invitation after a result stands out more and also closes the home page.
+- The sidebar appears only inside the tools; the home page has the full list.
+- Changing the language keeps the chosen files.
+- Where only one PDF is used, choosing another replaces it.
+
+### Fixed
+- Offline use: after opening the home page without a connection, tools that read
+  PDFs (Word, text, images and others) failed. Their parts are now fetched ahead.
+  OCR still needs a connection the first time, and the site now says so.
+- Photo to PDF: the camera could stay on after leaving the tool.
+- "Download again" stopped working one minute after saving.
+- Dropping a file outside the drop area made the browser leave the site.
+
 ## [0.12.0] - 2026-12-15
 
 ### Added
