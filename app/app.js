@@ -193,6 +193,7 @@ function telaInicial() {
       el('div', { class: 'cartoes' }, doGrupo.map(cartaoFerramenta)),
     ]));
   }
+  palco.appendChild(beneficios());
 }
 
 function cartaoFerramenta(f) {
@@ -219,6 +220,11 @@ function hero() {
     el('div', { class: 'hero-selo' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { text: t('hero.selo') })]),
     el('h1', { class: 'hero-tit', text: t('hero.tit') }),
     el('p', { class: 'hero-sub', text: t('hero.sub') }),
+  ]);
+}
+function beneficios() {
+  return el('section', { class: 'grupo' }, [
+    el('h2', { class: 'grupo-tit', text: t('hero.porque') }),
     el('div', { class: 'hero-pontos' }, [
       ponto(ICN_NUVEM, t('hero.p1t'), t('hero.p1')),
       ponto(ICN_RAIO, t('hero.p2t'), t('hero.p2')),

@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-15
+
+### Added
+- Organize pages: ◀ ▶ buttons to reorder, so it works by touch and keyboard.
+
+### Changed
+- Home page shows the tools first; the privacy benefits moved below them.
+  Compact two-column cards on phones.
+- File pickers say "tap to choose" on touch devices.
+- Larger touch targets, and 16 px fields so iOS does not zoom on focus.
+
+### Fixed
+- An invalid page range showed "t is not a function" instead of the reason.
+- The closed mobile menu cast a shadow on the left edge and could get focus.
+- Password tools no longer scroll sideways on narrow phones.
+
 ## [0.8.3] - 2026-12-11
 
 ### Fixed
