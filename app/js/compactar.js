@@ -78,9 +78,12 @@ async function reduzirImagens(bytes, { lado, q }, avancar) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false });
   const ctx = doc.context;
   const imagens = ctx.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.lookup(N('Subtype')) === N('Image'));
+  // Transparency masks must stay gray, and a canvas only writes RGB JPEGs.
+  const mascaras = new Set(imagens.flatMap(([, o]) => [o.dict.get(N('SMask')), o.dict.get(N('Mask'))]).filter(Boolean));
   let feitas = 0;
   for (const [ref, obj] of imagens) {
     avancar(feitas++ / imagens.length);
+    if (mascaras.has(ref)) continue;
     const d = obj.dict;
     const w = d.lookup(N('Width'))?.asNumber?.(), h = d.lookup(N('Height'))?.asNumber?.();
     // Left alone: stencils, color keys, custom ranges, CMYK/indexed colors and tiny images.

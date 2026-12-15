@@ -92,8 +92,8 @@ export async function carregarPdfLib(bytes) {
     throw new Error(t('err.abrir'));
   }
 }
-export function carregarPdfjs(bytes) {
-  return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false });
+export function carregarPdfjs(bytes, opcoes = {}) {
+  return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, ...opcoes });
 }
 
 export async function renderPaginaCanvas(page, dpi) {

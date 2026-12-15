@@ -26,7 +26,9 @@ Converta, organize e edite PDFs no dia a dia do escritório, direto no navegador
 - **Extrair texto:** salva o texto de um PDF como `.txt`.
 - **Marca d'água:** carimba um texto (ex.: CONFIDENCIAL) em todas as páginas, em diagonal, rodapé ou topo.
 - **Números de página:** numeração no rodapé ou topo, com vários formatos (`1 / 10`, `Página 1 de 10`…).
-- **Compactar PDF:** reduz o tamanho do arquivo para caber em e-mail e anexos.
+- **Diminuir PDF (comprimir):** reduz as imagens e mantém o texto selecionável. Dá para escolher o tamanho máximo (ex.: até 2 MB) que o e-mail ou sistema aceita.
+- **PDF → Word:** gera um `.docx` editável com parágrafos, negrito, itálico e imagens. Tabelas viram texto alinhado; PDFs escaneados precisam do OCR antes.
+- **Preencher PDF:** escreva textos, ✓, X e data em formulários e contratos.
 - **Girar PDF:** gira as páginas 90° (esquerda/direita) ou 180°.
 - **Dividir PDF:** separa em vários arquivos — uma página por arquivo ou em blocos de N páginas (sai em ZIP).
 - **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
@@ -108,7 +110,9 @@ Great for locked-down corporate PCs that block software installation: just open 
 - **Extract text:** save a PDF's text as a `.txt` file.
 - **Watermark:** stamp text (e.g. CONFIDENTIAL) on every page — diagonal, footer or header.
 - **Page numbers:** numbering in the footer or header, with several formats (`1 / 10`, `Page 1 of 10`…).
-- **Compress PDF:** shrink the file so it fits in email and attachments.
+- **Compress PDF:** shrinks the images and keeps the text selectable. You can pick the maximum size (e.g. up to 2 MB) the email or system accepts.
+- **PDF → Word:** creates an editable `.docx` with paragraphs, bold, italics and images. Tables become aligned text; scanned PDFs need OCR first.
+- **Fill PDF:** write text, ✓, X and dates on forms and contracts.
 - **Rotate PDF:** rotate pages 90° (left/right) or 180°.
 - **Split PDF:** separate into several files — one page per file or in blocks of N pages (delivered as a ZIP).
 - **Crop PDF:** trim page margins, with a live preview of what will remain.
