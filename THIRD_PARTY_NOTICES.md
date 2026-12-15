@@ -11,5 +11,6 @@ Este projeto inclui, sem modificações, os seguintes componentes de código abe
 | [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`, legacy build) | 6.5.438 | Apache-2.0 | `app/lib/pdfjs/` (see `LICENSE`) |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | 1.17.1 | MIT | `app/lib/pdf-lib/` (see `LICENSE.md`) |
 | [@cantoo/pdf-lib](https://github.com/cantoo-scribe/pdf-lib) (pdf-lib fork with encryption; ESM build, used only by Password protect / Unlock) | 2.11.1 | MIT | `app/lib/cantoo-pdf-lib/` (see `LICENSE.md`, provenance and hashes in `VERSION.md`) |
+| [Public Sans](https://github.com/uswds/public-sans) (variable font, Latin subset, via `@fontsource-variable/public-sans`) | 5.3.1 | OFL-1.1 | `app/lib/public-sans/` (see `LICENSE`) |
 
 The Apache License 2.0 text is available at https://www.apache.org/licenses/LICENSE-2.0

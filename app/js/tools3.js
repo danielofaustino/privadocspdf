@@ -110,7 +110,7 @@ const redigir = {
     const seletor = seletorArquivos({ multiple: false, titulo: t('rd.sel_t'), sub: t('sel.clique_curto') });
     const area = el('div');
     cont.append(el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('rd.escolha')]), seletor.elemento]), area);
-    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[arqs.length - 1]); };
+    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[0]); else area.innerHTML = ''; };
 
     async function abrir(file) {
       area.innerHTML = '';
@@ -373,7 +373,7 @@ const assinar = {
       el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('as.escolha')]), seletor.elemento]),
       area,
     );
-    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[arqs.length - 1]); };
+    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[0]); else area.innerHTML = ''; };
 
     async function abrir(file) {
       area.innerHTML = '';
@@ -679,9 +679,7 @@ const protegerSenha = {
       } catch (e) { console.error(e); res.erro(e.message || String(e)); prog.set(1, t('of.falha')); }
       btn.disabled = false;
     };
-    return el('div', { class: 'oficina' }, [
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
-      el('section', { class: 'cartao' }, [
+    const depois = el('section', { class: 'cartao', hidden: true }, [
         el('h2', {}, [num(2), t('pw.defina')]),
         el('div', { class: 'grade' }, [s1.elemento, s2.elemento]),
         el('p', { class: 'aviso-legal', text: t('pw.aviso_guardar') }),
@@ -691,8 +689,12 @@ const protegerSenha = {
           impr.elemento, copia.elemento, edicao.elemento,
           el('div', { class: 'grade' }, [dono.elemento]),
         ]),
-      ]),
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('of.processar')]), btn, prog.elemento, res.elemento]),
+        el('div', { class: 'acao' }, [btn, prog.elemento, res.elemento]),
+    ]);
+    seletor.aoMudar = (arqs) => { if (btn.disabled) return; depois.hidden = !arqs.length; res.limpar(); prog.esconder(); };
+    return el('div', { class: 'oficina' }, [
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
+      depois,
     ]);
   },
 };
@@ -748,14 +750,16 @@ const desbloquear = {
       } catch (e) { console.error(e); res.erro(e.message || String(e)); prog.set(1, t('of.falha')); }
       btn.disabled = false;
     };
-    return el('div', { class: 'oficina' }, [
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
-      el('section', { class: 'cartao' }, [
+    const depois = el('section', { class: 'cartao', hidden: true }, [
         el('h2', {}, [num(2), t('dl.informe')]),
         el('div', { class: 'grade' }, [s.elemento]),
         el('p', { class: 'dica', text: t('dl.dica') }),
-      ]),
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('of.processar')]), btn, prog.elemento, res.elemento]),
+        el('div', { class: 'acao' }, [btn, prog.elemento, res.elemento]),
+    ]);
+    seletor.aoMudar = (arqs) => { if (btn.disabled) return; depois.hidden = !arqs.length; res.limpar(); prog.esconder(); };
+    return el('div', { class: 'oficina' }, [
+      el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('of.arquivos')]), seletor.elemento]),
+      depois,
     ]);
   },
 };

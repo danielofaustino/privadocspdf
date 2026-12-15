@@ -96,7 +96,7 @@ const recortar = {
     const seletor = seletorArquivos({ multiple: false, titulo: t('rc.sel_t'), sub: t('sel.clique_curto') });
     const area = el('div');
     cont.append(el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('rc.escolha')]), seletor.elemento]), area);
-    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[arqs.length - 1]); };
+    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[0]); else area.innerHTML = ''; };
 
     async function abrir(file) {
       area.innerHTML = '';
@@ -189,6 +189,7 @@ const fotoPdf = {
     async function abrirCamera() {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        if (!cont.isConnected) { pararCamera(); return; } // left while the permission was pending
         video.srcObject = stream; video.hidden = false; btnCapturar.hidden = false; btnParar.hidden = false; btnAbrir.hidden = true; aviso.hidden = true;
       } catch (e) {
         aviso.hidden = false; aviso.textContent = t('fp.sem_cam');
@@ -226,6 +227,7 @@ const fotoPdf = {
         ]));
       });
       btnGerar.disabled = !fotos.length;
+      depois.hidden = !fotos.length;
     }
 
     btnAbrir.onclick = abrirCamera;
@@ -247,16 +249,19 @@ const fotoPdf = {
     };
 
     // stop the camera when leaving the tool
-    window.addEventListener('hashchange', pararCamera, { once: true });
+    window.addEventListener('sair-da-ferramenta', pararCamera, { once: true });
 
+    const depois = el('section', { class: 'cartao', hidden: true }, [
+      el('h2', {}, [num(2), t('of.opcoes')]), el('div', { class: 'grade' }, [campo(t('fp.tam'), pag)]),
+      el('div', { class: 'acao' }, [btnGerar, res.elemento]),
+    ]);
     cont.append(
       el('section', { class: 'cartao' }, [
         el('h2', {}, [num(1), t('fp.capture')]),
         el('div', { class: 'cam-area' }, [video, el('div', { class: 'cam-botoes' }, [btnAbrir, btnCapturar, btnParar, btnEscolher, inputArq])]),
         aviso, canvas, tiras,
       ]),
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(2), t('of.opcoes')]), el('div', { class: 'grade' }, [campo(t('fp.tam'), pag)])]),
-      el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('fp.gerar')]), btnGerar, res.elemento]),
+      depois,
     );
     return cont;
   },

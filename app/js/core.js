@@ -75,11 +75,23 @@ export function rotuloPaginas(idx) {
 
 // ---------- Download ----------
 export function baixar(bytes, nome, tipo = 'application/pdf') {
-  const url = URL.createObjectURL(new Blob([bytes], { type: tipo }));
+  const arquivo = new File([bytes], nome, { type: tipo });
+  const url = URL.createObjectURL(arquivo);
+  saidas.set(url, arquivo);
   const a = el('a', { href: url, download: nome });
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
   return url;
+}
+
+// Saved files stay available ("download again", "continue with this file") until
+// the result is cleared or the user leaves the tool.
+const saidas = new Map(); // url → File
+export const arquivoDe = (url) => saidas.get(url);
+export function liberarSaidas(urls = [...saidas.keys()]) {
+  for (const url of urls) {
+    saidas.delete(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // a download may still be starting
+  }
 }
 
 // ---------- PDF ----------
@@ -126,6 +138,7 @@ export async function miniaturaDePagina(page, maxLado = 240) {
 // ---------- Componente: seleção de arquivos ----------
 // Main pointer is a finger: the pickers say "tap" instead of "drag"/"click".
 const TOQUE = matchMedia('(pointer: coarse)').matches;
+const MENOS_MOVIMENTO = matchMedia('(prefers-reduced-motion: reduce)');
 
 function aceita(accept, file) {
   if (!accept || accept === '*') return true;
@@ -137,25 +150,33 @@ function aceita(accept, file) {
   });
 }
 
+// The picker on screen, so the page can hand files to it (drop anywhere, files
+// chosen on the home page, the result of another tool).
+let seletorAtual = null;
+export const seletorNaTela = () => seletorAtual;
+export function esquecerSeletor() { seletorAtual = null; }
+
 /**
  * Seletor com arrastar-e-soltar, lista, remover e (opcional) reordenar.
- * Retorna { elemento, arquivos, aoMudar, limpar }.
+ * Com `multiple: false`, um arquivo novo substitui o anterior.
+ * Retorna { elemento, arquivos, aoMudar, limpar, adicionar }.
  */
 export function seletorArquivos({
   accept = 'application/pdf,.pdf', multiple = true, reordenar = false,
-  titulo = t('sel.arraste'), sub = t('sel.clique'),
+  titulo = t('sel.arraste'), sub = t('sel.clique'), tituloToque, subToque,
   aoMudar,
 } = {}) {
   if (TOQUE) {
-    titulo = t(accept.startsWith('image/') ? 'sel.toque_imgs' : multiple ? 'sel.toque_pdfs' : 'sel.toque_pdf');
-    sub = t(reordenar ? 'sel.toque_ordem' : 'sel.toque_sub');
+    titulo = tituloToque || t(accept.startsWith('image/') ? 'sel.toque_imgs' : multiple ? 'sel.toque_pdfs' : 'sel.toque_pdf');
+    sub = subToque || t(reordenar ? 'sel.toque_ordem' : 'sel.toque_sub');
   }
   const arquivos = [];
   const input = el('input', { type: 'file', accept, multiple, hidden: true, onchange: (e) => { adicionar(e.target.files); e.target.value = ''; } });
-  const zona = el('label', { class: 'zona', tabindex: '0' }, [
+  const zTitulo = el('span', { class: 'zona-titulo', text: titulo });
+  const zona = el('label', { class: 'zona', tabindex: '0', role: 'button' }, [
     input,
     el('span', { class: 'zona-icone', 'aria-hidden': 'true', html: ICONE_SOLTAR }),
-    el('span', { class: 'zona-titulo', text: titulo }),
+    zTitulo,
     el('span', { class: 'zona-sub', text: sub }),
   ]);
   zona.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
@@ -164,24 +185,27 @@ export function seletorArquivos({
   zona.addEventListener('drop', (e) => adicionar(e.dataTransfer.files));
 
   const lista = el('ul', { class: 'lista' + (reordenar ? ' ordenavel' : '') });
-  const comp = { elemento: el('div', {}, [zona, lista]), arquivos, aoMudar, limpar };
+  const comp = { elemento: el('div', { class: 'seletor' }, [lista, zona]), arquivos, aoMudar, limpar, adicionar };
+  seletorAtual = comp;
 
   function adicionar(fl) {
     let ignorados = 0;
-    for (const f of fl) { if (aceita(accept, f)) arquivos.push(f); else ignorados++; }
-    render(ignorados);
+    const aceitos = [];
+    for (const f of fl) { if (aceita(accept, f)) aceitos.push(f); else ignorados++; }
+    if (multiple) arquivos.push(...aceitos);
+    else if (aceitos.length) arquivos.splice(0, arquivos.length, aceitos[0]);
+    render(ignorados, aceitos.length > 0);
   }
   function limpar() { arquivos.length = 0; render(); }
   function mover(i, d) { const j = i + d; if (j < 0 || j >= arquivos.length) return; [arquivos[i], arquivos[j]] = [arquivos[j], arquivos[i]]; render(); }
 
   let arrastando = -1;
-  function render(ignorados = 0) {
+  function render(ignorados = 0, mudou = true) {
     lista.innerHTML = '';
+    // With a file chosen, the drop area shrinks to a line and gives room to the next step.
+    zona.classList.toggle('compacta', arquivos.length > 0);
+    zTitulo.textContent = arquivos.length ? t(multiple ? 'sel.mais' : 'sel.trocar') : titulo;
     arquivos.forEach((f, i) => {
-      const controles = [];
-      if (reordenar) {
-        controles.push(el('span', { class: 'ordem', text: i + 1 }));
-      }
       const li = el('li', reordenar ? {
         draggable: 'true',
         ondragstart: () => { arrastando = i; li.classList.add('arrasta'); },
@@ -189,7 +213,7 @@ export function seletorArquivos({
         ondragover: (e) => e.preventDefault(),
         ondrop: (e) => { e.preventDefault(); if (arrastando > -1 && arrastando !== i) { const [m] = arquivos.splice(arrastando, 1); arquivos.splice(i, 0, m); render(); } },
       } : {}, [
-        reordenar ? el('span', { class: 'ordem', text: i + 1 }) : null,
+        reordenar ? el('span', { class: 'ordem', text: i + 1 }) : el('span', { class: 'li-icone', 'aria-hidden': 'true', html: ICONE_ARQUIVO }),
         el('span', { class: 'nome', title: f.name, text: f.name }),
         el('span', { class: 'info', text: fmtTamanho(f.size) }),
         reordenar ? el('button', { class: 'mini', title: t('sel.subir'), 'aria-label': t('sel.subir'), onclick: () => mover(i, -1), html: '▲' }) : null,
@@ -201,12 +225,14 @@ export function seletorArquivos({
     if (ignorados) {
       lista.appendChild(el('li', { class: 'aviso-mini', text: t('sel.ignorados', { n: ignorados }) }));
     }
-    comp.aoMudar?.(arquivos);
+    if (mudou) comp.aoMudar?.(arquivos); // only ignored files: keep the work in progress
   }
 
   return comp;
 }
 
+const ICONE_ARQUIVO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const ICONE_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>';
 const ICONE_SOLTAR = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>';
 
 // ---------- Componente: barra de progresso + resultados ----------
@@ -216,31 +242,37 @@ export function painelProgresso() {
   const wrap = el('div', { class: 'progresso', hidden: true }, [el('div', { class: 'barra' }, [barra]), status]);
   return {
     elemento: wrap,
-    set(frac, texto) { wrap.hidden = false; barra.style.width = Math.round(frac * 100) + '%'; if (texto != null) status.textContent = texto; },
+    set(frac, texto) { wrap.hidden = false; barra.style.width = Math.round(frac * 100) + '%'; barra.parentElement.hidden = frac >= 1; if (texto != null) status.textContent = texto; },
     esconder() { wrap.hidden = true; },
   };
 }
 
-// Optional element shown once, below the saved files (set by app.js).
+// Optional element shown below the saved files (set by app.js). Gets the saved files.
 let criarRodape = null;
 export function definirRodapeSucesso(fn) { criarRodape = fn; }
 
 export function painelResultados() {
   const box = el('div', { class: 'resultados' });
-  let rodape = null;
+  let rodape = null, urls = [];
+  const incluir = (e) => box.insertBefore(e, rodape); // the footer stays last
   return {
     elemento: box,
-    limpar() { box.innerHTML = ''; rodape = null; },
+    limpar() { box.innerHTML = ''; rodape = null; liberarSaidas(urls); urls = []; },
     sucesso(nome, url) {
+      urls.push(url);
+      const arq = arquivoDe(url);
       box.appendChild(el('div', { class: 'resultado' }, [
-        el('span', { html: t('res.salvo', { nome: esc(nome) }) }),
-        el('a', { href: url, download: nome, text: t('res.baixar') }),
+        el('span', { class: 'res-icone', 'aria-hidden': 'true', html: ICONE_OK }),
+        el('span', { class: 'res-txt' }, [el('b', { text: nome }), el('small', { text: (arq ? fmtTamanho(arq.size) + ' · ' : '') + t('res.salvo') })]),
+        el('a', { class: 'btn fantasma', href: url, download: nome, text: t('res.baixar') }),
       ]));
-      rodape ||= criarRodape?.() || null;
-      if (rodape) box.appendChild(rodape); // re-appended, so it stays last
+      rodape?.remove();
+      rodape = criarRodape?.(urls.map(arquivoDe).filter(Boolean)) || null;
+      if (rodape) box.appendChild(rodape); // rebuilt, so it stays last and knows every file
+      if (urls.length === 1) requestAnimationFrame(() => box.scrollIntoView({ block: 'nearest', behavior: MENOS_MOVIMENTO.matches ? 'auto' : 'smooth' }));
     },
-    info(texto) { box.appendChild(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
-    erro(texto) { box.appendChild(el('div', { class: 'resultado falha' }, [el('span', { text: '✖ ' + texto })])); },
+    info(texto) { incluir(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
+    erro(texto) { incluir(el('div', { class: 'resultado falha' }, [el('span', { text: '✖ ' + texto })])); },
   };
 }
 
@@ -252,7 +284,20 @@ export function oficina({ seletor, opcoes = [], rotuloAcao, aoExecutar, dica }) 
 
   const corpoOpcoes = opcoes.length ? el('div', { class: 'grade' }, opcoes) : null;
 
-  seletor.aoMudar = (arqs) => { btn.disabled = !arqs.length || btn.dataset.ocupado === '1'; };
+  // One thing at a time: the options and the button appear once there is a file.
+  const depois = el('section', { class: 'cartao', hidden: true }, [
+    corpoOpcoes ? el('h2', {}, [passo(2), t('of.opcoes')]) : null,
+    corpoOpcoes, dica ? el('p', { class: 'dica', html: dica }) : null,
+    el('div', { class: 'acao' }, [btn, prog.elemento, res.elemento]),
+  ]);
+
+  seletor.aoMudar = (arqs) => {
+    btn.disabled = !arqs.length || btn.dataset.ocupado === '1';
+    if (btn.dataset.ocupado === '1') return;
+    depois.hidden = !arqs.length;
+    // The result on screen belongs to the previous files.
+    res.limpar(); prog.esconder();
+  };
 
   btn.onclick = async () => {
     if (!seletor.arquivos.length || btn.dataset.ocupado === '1') return;
@@ -271,8 +316,7 @@ export function oficina({ seletor, opcoes = [], rotuloAcao, aoExecutar, dica }) 
 
   return el('div', { class: 'oficina' }, [
     el('section', { class: 'cartao' }, [el('h2', {}, [passo(1), t('of.arquivos')]), seletor.elemento]),
-    corpoOpcoes ? el('section', { class: 'cartao' }, [el('h2', {}, [passo(2), t('of.opcoes')]), corpoOpcoes, dica ? el('p', { class: 'dica', html: dica }) : null]) : null,
-    el('section', { class: 'cartao' }, [el('h2', {}, [passo(corpoOpcoes ? 3 : 2), t('of.processar')]), btn, prog.elemento, res.elemento]),
+    depois,
   ]);
 }
 
