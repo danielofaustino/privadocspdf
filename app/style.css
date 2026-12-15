@@ -99,7 +99,7 @@ p { margin: 0; }
 .grupo { margin-top: 30px; }
 .grupo-tit { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--suave); margin-bottom: 12px; padding-left: 4px; }
 .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.ferramenta { display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer; font: inherit;
+.ferramenta { display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer; font: inherit; color: var(--texto); text-decoration: none;
   background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 18px; box-shadow: var(--sombra); transition: .14s; }
 .ferramenta:hover { border-color: var(--pri); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(31,94,255,.14); }
 .f-icone { flex: none; width: 44px; height: 44px; border-radius: 11px; background: var(--pri-fraco); color: var(--pri); display: grid; place-items: center; }
@@ -395,3 +395,8 @@ p { margin: 0; }
 @media (pointer: coarse) { .convite-apoio .apoio-opt { min-height: 44px; } }
 /* On phones the floating button would cover the tool's own controls. */
 @media (max-width: 560px) { .em-ferramenta .apoio-wrap { display: none; } }
+
+/* ---- How-to guide under a tool ---- */
+.guia-espaco { margin-top: 24px; }
+.guia h2 { margin-bottom: 10px; }
+.guia ol { margin: 0; padding-left: 1.3em; font-size: 14.5px; line-height: 1.6; }

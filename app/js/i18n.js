@@ -433,7 +433,11 @@ let idiomaAtual = detectar();
 const ouvintes = [];
 
 function detectar() {
-  try { const s = localStorage.getItem(CHAVE); if (s && DIC[s]) return s; } catch {}
+  // Chosen before, or already in use in this tab (reloading a tool page keeps it).
+  for (const guarda of ['localStorage', 'sessionStorage']) {
+    try { const s = window[guarda].getItem(CHAVE); if (s && DIC[s]) return s; } catch {}
+  }
+  if (document.documentElement.dataset.pagina) return 'pt'; // the tool pages are in Portuguese
   const nav = (navigator.language || 'pt').slice(0, 2).toLowerCase();
   return DIC[nav] ? nav : 'pt';
 }
@@ -452,6 +456,7 @@ export function setIdioma(code) {
 function aplicarLang(code) {
   const info = IDIOMAS.find((i) => i.code === code);
   if (info) document.documentElement.lang = info.htmlLang;
+  try { sessionStorage.setItem(CHAVE, code); } catch {}
 }
 
 export function onMudanca(fn) { ouvintes.push(fn); }

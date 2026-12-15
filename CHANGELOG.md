@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-15
+
+### Added
+- One page per tool, with its own address, title, description and how-to guide
+  (pt/en/es): `/juntar-pdf/`, `/ocr-pdf/`, `/comprimir-pdf/` and 14 more.
+- `scripts/gerar-paginas.mjs` generates those pages and `sitemap.xml`;
+  `--check` fails when they are out of date.
+
+### Changed
+- Tools open at their own address, still without reloading and still offline.
+  Old `#/t/<id>` links are converted.
+- Home cards and menu items are real links (open in a new tab, crawlable).
+- The host can now see which tool page was opened, as with any page visit. Files
+  are still never uploaded.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added
@@ -172,6 +187,9 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.11.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.0
+[0.10.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.10.0
+[0.9.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.9.0
 [0.8.3]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.3
 [0.8.2]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.2
 [0.8.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.1
