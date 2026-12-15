@@ -41,10 +41,10 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 
 /** "3-5, 8, 10-" -> [2,3,4,7,9,...] (base 0). Vazio = todas. */
 export function interpretarPaginas(texto, total) {
-  const t = (texto || '').trim().toLowerCase();
-  if (!t || t === 'todas' || t === 'all') return [...Array(total).keys()];
+  const txt = (texto || '').trim().toLowerCase();
+  if (!txt || txt === 'todas' || txt === 'all') return [...Array(total).keys()];
   const res = new Set();
-  for (const parte of t.split(/[,;\s]+/).filter(Boolean)) {
+  for (const parte of txt.split(/[,;\s]+/).filter(Boolean)) {
     const m = parte.match(/^(\d*)\s*-\s*(\d*)$/);
     if (m) {
       const a = m[1] ? parseInt(m[1], 10) : 1;
