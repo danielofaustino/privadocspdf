@@ -75,6 +75,8 @@ Para desenvolver localmente, sirva a pasta `app` por HTTP (abrir o `index.html` 
 python3 -m http.server 8080 -d app
 ```
 
+As páginas de cada ferramenta (`app/juntar-pdf/` etc.) e o `sitemap.xml` são gerados e versionados. Depois de mudar `app/index.html`, `app/js/paginas.js` ou `scripts/guias.mjs`, rode `node scripts/gerar-paginas.mjs`.
+
 ### Como funciona
 
 ```
@@ -154,6 +156,8 @@ For local development, serve the `app` folder over HTTP (opening `index.html` st
 ```
 python3 -m http.server 8080 -d app
 ```
+
+The tool pages (`app/juntar-pdf/` and so on) and `sitemap.xml` are generated and committed. After changing `app/index.html`, `app/js/paginas.js` or `scripts/guias.mjs`, run `node scripts/gerar-paginas.mjs`.
 
 ### How it works
 

@@ -3,7 +3,7 @@
 ## Purpose
 
 Conjunto de ferramentas de PDF disponíveis na suíte, cada uma acessível por uma
-rota própria (`#/t/<id>`) e executada inteiramente no navegador.
+página própria (ex.: `/juntar-pdf/`) e executada inteiramente no navegador.
 
 ## Requirements
 
