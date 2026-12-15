@@ -29,6 +29,7 @@ const DIC = {
     'ui.rodape_barra': 'Tudo roda no seu navegador.<br>Nada é enviado.',
     'ui.menu': 'Abrir menu', 'ui.idioma': 'Idioma',
     'ui.apoio': 'Pague-me um café', 'ui.apoio_t': 'Apoie o projeto', 'ui.apoio_br': 'Brasil · Pix ou cartão', 'ui.apoio_intl': 'Internacional · cartão',
+    'apoio.convite_br': 'Economizou seu tempo? Apoie o projeto com um Pix ou cartão:', 'apoio.convite_intl': 'Economizou seu tempo? Apoie o projeto:',
     'ui.autor': 'Feito por',
     'ui.selo': '🔒 Privado · offline', 'ui.selo_titulo': 'Todo o processamento é feito no seu navegador',
     'ui.aviso_arquivo': 'Esta página foi aberta direto do arquivo, e o navegador bloqueia partes do app assim. Use o site <b>privadocpdf.com.br</b> ou sirva a pasta <b>app</b> por HTTP.',
@@ -36,9 +37,9 @@ const DIC = {
     'ui.rodape2': 'OCR: Tesseract · PDF: pdf.js e pdf-lib · Código aberto (MIT)',
     'grupo.Converter': 'Converter', 'grupo.Organizar': 'Organizar', 'grupo.Editar': 'Editar',
 
-    'hero.selo': '100% no seu computador',
+    'hero.selo': '100% no seu aparelho', 'hero.porque': 'Por que é seguro',
     'hero.tit': 'Ferramentas de PDF que não expõem seus dados',
-    'hero.sub': 'Converta, organize e edite PDFs direto no navegador. Seus arquivos nunca são enviados para a internet nem ficam guardados em nenhum servidor — tudo acontece aqui, na sua máquina.',
+    'hero.sub': 'Converta, organize e edite PDFs direto no navegador. Seus arquivos nunca saem do seu aparelho.',
     'hero.p1t': 'Nada é enviado', 'hero.p1': 'Os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.',
     'hero.p2t': 'Funciona offline', 'hero.p2': 'Depois de abrir a página, dá para desligar a internet. Nenhuma funcionalidade depende de conexão.',
     'hero.p3t': 'Não deixa rastro', 'hero.p3': 'Ao fechar a aba, nada permanece — nem no servidor, nem no navegador. Nenhum histórico de arquivos.',
@@ -47,7 +48,9 @@ const DIC = {
 
     'of.arquivos': 'Escolha os arquivos', 'of.opcoes': 'Opções', 'of.processar': 'Processar',
     'of.processando': 'Processando…', 'of.falha': 'Não foi possível concluir. Veja o motivo acima.',
-    'sel.arraste': 'Arraste os arquivos para cá', 'sel.clique': 'ou clique para procurar no computador',
+    'sel.arraste': 'Arraste os arquivos para cá', 'sel.clique': 'ou clique para procurar',
+    'sel.toque_pdfs': 'Toque para escolher os PDFs', 'sel.toque_pdf': 'Toque para escolher o PDF', 'sel.toque_imgs': 'Toque para escolher as imagens',
+    'sel.toque_ordem': 'depois use ▲ ▼ para mudar a ordem', 'sel.toque_sub': 'o arquivo fica só no seu aparelho',
     'sel.arraste_pdfs': 'Arraste os PDFs', 'sel.clique_curto': 'ou clique para procurar',
     'sel.ignorados': '{n} arquivo(s) ignorado(s) por não serem do tipo aceito.',
     'sel.subir': 'Subir', 'sel.descer': 'Descer', 'sel.remover': 'Remover',
@@ -63,7 +66,7 @@ const DIC = {
 
     'tool.ocr.nome': 'PDF pesquisável (OCR)', 'tool.ocr.resumo': 'Lê o texto de PDFs escaneados para você buscar, selecionar e copiar.',
     'tool.juntar.nome': 'Juntar PDFs', 'tool.juntar.resumo': 'Combina vários PDFs em um só, na ordem que você escolher.',
-    'tool.organizar.nome': 'Organizar páginas', 'tool.organizar.resumo': 'Reordene (arrastando), gire ou exclua páginas. Também divide e extrai.',
+    'tool.organizar.nome': 'Organizar páginas', 'tool.organizar.resumo': 'Reordene, gire ou exclua páginas. Também divide e extrai.',
     'tool.imagens-pdf.nome': 'Imagens → PDF', 'tool.imagens-pdf.resumo': 'Transforma JPG, PNG e outras imagens em um PDF, uma por página.',
     'tool.pdf-imagens.nome': 'PDF → Imagens', 'tool.pdf-imagens.resumo': 'Exporta cada página como PNG ou JPG (baixa tudo em um ZIP).',
     'tool.marca-dagua.nome': "Marca d'água", 'tool.marca-dagua.resumo': 'Carimba um texto (ex.: CONFIDENCIAL) em todas as páginas.',
@@ -105,7 +108,8 @@ const DIC = {
 
     'org.sel_t': 'Arraste um PDF para organizar', 'org.escolha': 'Escolha o PDF', 'org.abrindo': 'Abrindo o PDF…',
     'org.falhou': 'Não foi possível abrir este PDF.', 'org.organize': 'Organize as páginas',
-    'org.dica': 'Arraste para reordenar. Em cada página: ⟲ ⟳ para girar, ✕ para excluir, ★ para marcar (usado em "extrair").',
+    'org.antes': 'Mover para antes', 'org.depois': 'Mover para depois',
+    'org.dica': 'Arraste ou use ◀ ▶ para reordenar. Em cada página: ⟲ ⟳ para girar, ✕ para excluir, ★ para marcar (usado em "extrair").',
     'org.salvar': 'Salvar', 'org.salvar_org': 'Salvar PDF organizado', 'org.extrair': 'Salvar só as páginas marcadas (extrair)',
     'org.minis': 'Gerando miniaturas… {i}/{n}', 'org.girar_e': 'Girar à esquerda', 'org.girar_d': 'Girar à direita',
     'org.marcar': 'Marcar página', 'org.excluir': 'Excluir', 'org.pag': 'pág. {n}', 'org.todas_excl': 'Todas as páginas foram excluídas.',
@@ -161,6 +165,7 @@ DIC.en = {
   'ui.rodape_barra': 'Everything runs in your browser.<br>Nothing is uploaded.',
   'ui.menu': 'Open menu', 'ui.idioma': 'Language',
   'ui.apoio': 'Buy me a coffee', 'ui.apoio_t': 'Support the project', 'ui.apoio_br': 'Brazil · Pix or card', 'ui.apoio_intl': 'International · card',
+  'apoio.convite_br': 'Saved you time? Support the project with Pix or card:', 'apoio.convite_intl': 'Saved you time? Support the project:',
   'ui.autor': 'Made by',
   'ui.selo': '🔒 Private · offline', 'ui.selo_titulo': 'All processing happens in your browser',
   'ui.aviso_arquivo': 'This page was opened straight from the file, and the browser blocks parts of the app that way. Use the <b>privadocpdf.com.br</b> site or serve the <b>app</b> folder over HTTP.',
@@ -168,9 +173,9 @@ DIC.en = {
   'ui.rodape2': 'OCR: Tesseract · PDF: pdf.js and pdf-lib · Open source (MIT)',
   'grupo.Converter': 'Convert', 'grupo.Organizar': 'Organize', 'grupo.Editar': 'Edit',
 
-  'hero.selo': '100% on your computer',
+  'hero.selo': '100% on your device', 'hero.porque': 'Why it is safe',
   'hero.tit': 'PDF tools that never expose your data',
-  'hero.sub': 'Convert, organize and edit PDFs right in your browser. Your files are never uploaded to the internet or stored on any server — everything happens here, on your machine.',
+  'hero.sub': 'Convert, organize and edit PDFs right in your browser. Your files never leave your device.',
   'hero.p1t': 'Nothing is uploaded', 'hero.p1': 'Files are processed in the browser’s memory. No upload, no server ever receives your documents.',
   'hero.p2t': 'Works offline', 'hero.p2': 'Once the page is open, you can turn off the internet. No feature depends on a connection.',
   'hero.p3t': 'Leaves no trace', 'hero.p3': 'When you close the tab, nothing remains — not on a server, not in the browser. No file history.',
@@ -179,7 +184,9 @@ DIC.en = {
 
   'of.arquivos': 'Choose the files', 'of.opcoes': 'Options', 'of.processar': 'Process',
   'of.processando': 'Processing…', 'of.falha': 'Could not finish. See the reason above.',
-  'sel.arraste': 'Drag your files here', 'sel.clique': 'or click to browse your computer',
+  'sel.arraste': 'Drag your files here', 'sel.clique': 'or click to browse',
+  'sel.toque_pdfs': 'Tap to choose the PDFs', 'sel.toque_pdf': 'Tap to choose the PDF', 'sel.toque_imgs': 'Tap to choose the images',
+  'sel.toque_ordem': 'then use ▲ ▼ to change the order', 'sel.toque_sub': 'the file stays on your device',
   'sel.arraste_pdfs': 'Drag the PDFs here', 'sel.clique_curto': 'or click to browse',
   'sel.ignorados': '{n} file(s) ignored for not being an accepted type.',
   'sel.subir': 'Move up', 'sel.descer': 'Move down', 'sel.remover': 'Remove',
@@ -195,7 +202,7 @@ DIC.en = {
 
   'tool.ocr.nome': 'Searchable PDF (OCR)', 'tool.ocr.resumo': 'Reads the text of scanned PDFs so you can search, select and copy it.',
   'tool.juntar.nome': 'Merge PDFs', 'tool.juntar.resumo': 'Combine several PDFs into one, in the order you choose.',
-  'tool.organizar.nome': 'Organize pages', 'tool.organizar.resumo': 'Reorder (by dragging), rotate or delete pages. Also splits and extracts.',
+  'tool.organizar.nome': 'Organize pages', 'tool.organizar.resumo': 'Reorder, rotate or delete pages. Also splits and extracts.',
   'tool.imagens-pdf.nome': 'Images → PDF', 'tool.imagens-pdf.resumo': 'Turn JPG, PNG and other images into a PDF, one per page.',
   'tool.pdf-imagens.nome': 'PDF → Images', 'tool.pdf-imagens.resumo': 'Export each page as PNG or JPG (download it all in a ZIP).',
   'tool.marca-dagua.nome': 'Watermark', 'tool.marca-dagua.resumo': 'Stamp text (e.g. CONFIDENTIAL) on every page.',
@@ -237,7 +244,8 @@ DIC.en = {
 
   'org.sel_t': 'Drag a PDF to organize', 'org.escolha': 'Choose the PDF', 'org.abrindo': 'Opening the PDF…',
   'org.falhou': 'Could not open this PDF.', 'org.organize': 'Organize the pages',
-  'org.dica': 'Drag to reorder. On each page: ⟲ ⟳ to rotate, ✕ to delete, ★ to mark (used in "extract").',
+  'org.antes': 'Move earlier', 'org.depois': 'Move later',
+  'org.dica': 'Drag or use ◀ ▶ to reorder. On each page: ⟲ ⟳ to rotate, ✕ to delete, ★ to mark (used in "extract").',
   'org.salvar': 'Save', 'org.salvar_org': 'Save organized PDF', 'org.extrair': 'Save only the marked pages (extract)',
   'org.minis': 'Generating thumbnails… {i}/{n}', 'org.girar_e': 'Rotate left', 'org.girar_d': 'Rotate right',
   'org.marcar': 'Mark page', 'org.excluir': 'Delete', 'org.pag': 'p. {n}', 'org.todas_excl': 'All pages were deleted.',
@@ -292,6 +300,7 @@ DIC.es = {
   'ui.rodape_barra': 'Todo se ejecuta en tu navegador.<br>Nada se envía.',
   'ui.menu': 'Abrir menú', 'ui.idioma': 'Idioma',
   'ui.apoio': 'Invítame un café', 'ui.apoio_t': 'Apoya el proyecto', 'ui.apoio_br': 'Brasil · Pix o tarjeta', 'ui.apoio_intl': 'Internacional · tarjeta',
+  'apoio.convite_br': '¿Te ahorró tiempo? Apoya el proyecto con Pix o tarjeta:', 'apoio.convite_intl': '¿Te ahorró tiempo? Apoya el proyecto:',
   'ui.autor': 'Hecho por',
   'ui.selo': '🔒 Privado · sin conexión', 'ui.selo_titulo': 'Todo el procesamiento ocurre en tu navegador',
   'ui.aviso_arquivo': 'Esta página se abrió directamente desde el archivo, y el navegador bloquea partes de la app así. Usa el sitio <b>privadocpdf.com.br</b> o sirve la carpeta <b>app</b> por HTTP.',
@@ -299,9 +308,9 @@ DIC.es = {
   'ui.rodape2': 'OCR: Tesseract · PDF: pdf.js y pdf-lib · Código abierto (MIT)',
   'grupo.Converter': 'Convertir', 'grupo.Organizar': 'Organizar', 'grupo.Editar': 'Editar',
 
-  'hero.selo': '100% en tu computadora',
+  'hero.selo': '100% en tu dispositivo', 'hero.porque': 'Por qué es seguro',
   'hero.tit': 'Herramientas de PDF que no exponen tus datos',
-  'hero.sub': 'Convierte, organiza y edita PDF directamente en el navegador. Tus archivos nunca se envían a internet ni se guardan en ningún servidor — todo ocurre aquí, en tu equipo.',
+  'hero.sub': 'Convierte, organiza y edita PDF directamente en el navegador. Tus archivos nunca salen de tu dispositivo.',
   'hero.p1t': 'Nada se envía', 'hero.p1': 'Los archivos se procesan en la memoria del navegador. Sin subidas, ningún servidor recibe tus documentos.',
   'hero.p2t': 'Funciona sin conexión', 'hero.p2': 'Una vez abierta la página, puedes apagar internet. Ninguna función depende de la conexión.',
   'hero.p3t': 'No deja rastro', 'hero.p3': 'Al cerrar la pestaña no queda nada — ni en el servidor ni en el navegador. Sin historial de archivos.',
@@ -310,7 +319,9 @@ DIC.es = {
 
   'of.arquivos': 'Elige los archivos', 'of.opcoes': 'Opciones', 'of.processar': 'Procesar',
   'of.processando': 'Procesando…', 'of.falha': 'No se pudo completar. Mira el motivo arriba.',
-  'sel.arraste': 'Arrastra tus archivos aquí', 'sel.clique': 'o haz clic para buscar en tu equipo',
+  'sel.arraste': 'Arrastra tus archivos aquí', 'sel.clique': 'o haz clic para buscar',
+  'sel.toque_pdfs': 'Toca para elegir los PDF', 'sel.toque_pdf': 'Toca para elegir el PDF', 'sel.toque_imgs': 'Toca para elegir las imágenes',
+  'sel.toque_ordem': 'luego usa ▲ ▼ para cambiar el orden', 'sel.toque_sub': 'el archivo se queda en tu dispositivo',
   'sel.arraste_pdfs': 'Arrastra los PDF', 'sel.clique_curto': 'o haz clic para buscar',
   'sel.ignorados': '{n} archivo(s) ignorado(s) por no ser del tipo aceptado.',
   'sel.subir': 'Subir', 'sel.descer': 'Bajar', 'sel.remover': 'Quitar',
@@ -326,7 +337,7 @@ DIC.es = {
 
   'tool.ocr.nome': 'PDF con búsqueda (OCR)', 'tool.ocr.resumo': 'Lee el texto de PDF escaneados para que puedas buscar, seleccionar y copiar.',
   'tool.juntar.nome': 'Unir PDF', 'tool.juntar.resumo': 'Combina varios PDF en uno, en el orden que elijas.',
-  'tool.organizar.nome': 'Organizar páginas', 'tool.organizar.resumo': 'Reordena (arrastrando), gira o elimina páginas. También divide y extrae.',
+  'tool.organizar.nome': 'Organizar páginas', 'tool.organizar.resumo': 'Reordena, gira o elimina páginas. También divide y extrae.',
   'tool.imagens-pdf.nome': 'Imágenes → PDF', 'tool.imagens-pdf.resumo': 'Convierte JPG, PNG y otras imágenes en un PDF, una por página.',
   'tool.pdf-imagens.nome': 'PDF → Imágenes', 'tool.pdf-imagens.resumo': 'Exporta cada página como PNG o JPG (todo en un ZIP).',
   'tool.marca-dagua.nome': 'Marca de agua', 'tool.marca-dagua.resumo': 'Estampa un texto (ej.: CONFIDENCIAL) en todas las páginas.',
@@ -368,7 +379,8 @@ DIC.es = {
 
   'org.sel_t': 'Arrastra un PDF para organizar', 'org.escolha': 'Elige el PDF', 'org.abrindo': 'Abriendo el PDF…',
   'org.falhou': 'No se pudo abrir este PDF.', 'org.organize': 'Organiza las páginas',
-  'org.dica': 'Arrastra para reordenar. En cada página: ⟲ ⟳ para girar, ✕ para eliminar, ★ para marcar (se usa en "extraer").',
+  'org.antes': 'Mover antes', 'org.depois': 'Mover después',
+  'org.dica': 'Arrastra o usa ◀ ▶ para reordenar. En cada página: ⟲ ⟳ para girar, ✕ para eliminar, ★ para marcar (se usa en "extraer").',
   'org.salvar': 'Guardar', 'org.salvar_org': 'Guardar PDF organizado', 'org.extrair': 'Guardar solo las páginas marcadas (extraer)',
   'org.minis': 'Generando miniaturas… {i}/{n}', 'org.girar_e': 'Girar a la izquierda', 'org.girar_d': 'Girar a la derecha',
   'org.marcar': 'Marcar página', 'org.excluir': 'Eliminar', 'org.pag': 'pág. {n}', 'org.todas_excl': 'Se eliminaron todas las páginas.',
@@ -421,7 +433,11 @@ let idiomaAtual = detectar();
 const ouvintes = [];
 
 function detectar() {
-  try { const s = localStorage.getItem(CHAVE); if (s && DIC[s]) return s; } catch {}
+  // Chosen before, or already in use in this tab (reloading a tool page keeps it).
+  for (const guarda of ['localStorage', 'sessionStorage']) {
+    try { const s = window[guarda].getItem(CHAVE); if (s && DIC[s]) return s; } catch {}
+  }
+  if (document.documentElement.dataset.pagina) return 'pt'; // the tool pages are in Portuguese
   const nav = (navigator.language || 'pt').slice(0, 2).toLowerCase();
   return DIC[nav] ? nav : 'pt';
 }
@@ -440,6 +456,7 @@ export function setIdioma(code) {
 function aplicarLang(code) {
   const info = IDIOMAS.find((i) => i.code === code);
   if (info) document.documentElement.lang = info.htmlLang;
+  try { sessionStorage.setItem(CHAVE, code); } catch {}
 }
 
 export function onMudanca(fn) { ouvintes.push(fn); }

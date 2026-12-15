@@ -41,10 +41,10 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 
 /** "3-5, 8, 10-" -> [2,3,4,7,9,...] (base 0). Vazio = todas. */
 export function interpretarPaginas(texto, total) {
-  const t = (texto || '').trim().toLowerCase();
-  if (!t || t === 'todas' || t === 'all') return [...Array(total).keys()];
+  const txt = (texto || '').trim().toLowerCase();
+  if (!txt || txt === 'todas' || txt === 'all') return [...Array(total).keys()];
   const res = new Set();
-  for (const parte of t.split(/[,;\s]+/).filter(Boolean)) {
+  for (const parte of txt.split(/[,;\s]+/).filter(Boolean)) {
     const m = parte.match(/^(\d*)\s*-\s*(\d*)$/);
     if (m) {
       const a = m[1] ? parseInt(m[1], 10) : 1;
@@ -124,6 +124,9 @@ export async function miniaturaDePagina(page, maxLado = 240) {
 }
 
 // ---------- Componente: seleção de arquivos ----------
+// Main pointer is a finger: the pickers say "tap" instead of "drag"/"click".
+const TOQUE = matchMedia('(pointer: coarse)').matches;
+
 function aceita(accept, file) {
   if (!accept || accept === '*') return true;
   const nome = file.name.toLowerCase(), tipo = (file.type || '').toLowerCase();
@@ -143,6 +146,10 @@ export function seletorArquivos({
   titulo = t('sel.arraste'), sub = t('sel.clique'),
   aoMudar,
 } = {}) {
+  if (TOQUE) {
+    titulo = t(accept.startsWith('image/') ? 'sel.toque_imgs' : multiple ? 'sel.toque_pdfs' : 'sel.toque_pdf');
+    sub = t(reordenar ? 'sel.toque_ordem' : 'sel.toque_sub');
+  }
   const arquivos = [];
   const input = el('input', { type: 'file', accept, multiple, hidden: true, onchange: (e) => { adicionar(e.target.files); e.target.value = ''; } });
   const zona = el('label', { class: 'zona', tabindex: '0' }, [
@@ -156,7 +163,7 @@ export function seletorArquivos({
   ['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('arrastando'); }));
   zona.addEventListener('drop', (e) => adicionar(e.dataTransfer.files));
 
-  const lista = el('ul', { class: 'lista' });
+  const lista = el('ul', { class: 'lista' + (reordenar ? ' ordenavel' : '') });
   const comp = { elemento: el('div', {}, [zona, lista]), arquivos, aoMudar, limpar };
 
   function adicionar(fl) {
@@ -214,16 +221,23 @@ export function painelProgresso() {
   };
 }
 
+// Optional element shown once, below the saved files (set by app.js).
+let criarRodape = null;
+export function definirRodapeSucesso(fn) { criarRodape = fn; }
+
 export function painelResultados() {
   const box = el('div', { class: 'resultados' });
+  let rodape = null;
   return {
     elemento: box,
-    limpar() { box.innerHTML = ''; },
+    limpar() { box.innerHTML = ''; rodape = null; },
     sucesso(nome, url) {
       box.appendChild(el('div', { class: 'resultado' }, [
         el('span', { html: t('res.salvo', { nome: esc(nome) }) }),
         el('a', { href: url, download: nome, text: t('res.baixar') }),
       ]));
+      rodape ||= criarRodape?.() || null;
+      if (rodape) box.appendChild(rodape); // re-appended, so it stays last
     },
     info(texto) { box.appendChild(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
     erro(texto) { box.appendChild(el('div', { class: 'resultado falha' }, [el('span', { text: '✖ ' + texto })])); },

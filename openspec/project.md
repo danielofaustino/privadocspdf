@@ -40,7 +40,10 @@ that block software installation.
 ## Code layout
 
 - `app/index.html` — page shell, SEO metadata, CSP meta.
-- `app/app.js` — hash router, home page, sidebar, language switcher, support button.
+- `app/<address>/index.html` — one page per tool, **generated**: edit `app/index.html`
+  or `scripts/guias.mjs` and run `node scripts/gerar-paginas.mjs`.
+- `app/js/paginas.js` — tool id → public address (do not rename addresses).
+- `app/app.js` — History API router, home page, sidebar, language switcher, support button.
 - `app/js/i18n.js` — dictionaries (pt/en/es) and `t()`.
 - `app/js/core.js` — utilities, PDF loading and UI components.
 - `app/js/ocr.js` — OCR tool + review.

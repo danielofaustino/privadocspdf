@@ -1,6 +1,7 @@
 // Router + home + sidebar navigation. Everything local, nothing is uploaded.
-import { $, el } from './js/core.js';
+import { $, el, definirRodapeSucesso } from './js/core.js';
 import { t, idioma, setIdioma, onMudanca, IDIOMAS } from './js/i18n.js';
+import { PAGINAS } from './js/paginas.js';
 import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
 import { ferramentasRapidas } from './js/tools2.js';
@@ -33,7 +34,47 @@ const btnMenu = $('#menu');
 // Opened straight from disk (file://): browsers block the OCR workers there.
 if (location.protocol === 'file:') $('#aviso-arquivo').hidden = false;
 
-function irPara(hash) { if (location.hash === hash) rotear(); else location.hash = hash; }
+// ---------- Addresses: one static page per tool, switched without reloading ----------
+const BASE = new URL('./', import.meta.url);
+const urlDe = (id) => new URL(id ? PAGINAS[id] + '/' : './', BASE).href;
+function rotaId() {
+  const pasta = location.pathname.slice(BASE.pathname.length).replace(/index\.html$/, '').replace(/\/$/, '');
+  return Object.keys(PAGINAS).find((id) => PAGINAS[id] === pasta) || '';
+}
+// Link handler. Ctrl/middle click and the like keep the browser's own behavior.
+const irPara = (id) => (e) => {
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (id !== rotaId()) history.pushState(null, '', urlDe(id));
+  rotear();
+  window.scrollTo(0, 0);
+};
+// Links from before the tool pages existed: #/t/<id>
+function converterHash() {
+  const m = location.hash.match(/^#\/(?:t\/([\w-]+))?$/);
+  if (m) history.replaceState(null, '', urlDe(PAGINAS[m[1]] ? m[1] : ''));
+}
+
+// ---------- Guides: they live in the tool pages, not in the JavaScript ----------
+const guias = new Map(); // id → { titulo, secao }
+const lerGuia = (doc) => ({ titulo: doc.title, secao: document.importNode(doc.getElementById('guia'), true) });
+if (document.getElementById('guia')) guias.set(rotaId(), lerGuia(document));
+async function guiaDe(id) {
+  if (!guias.has(id)) {
+    const r = await fetch(urlDe(id));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    guias.set(id, lerGuia(new DOMParser().parseFromString(await r.text(), 'text/html')));
+  }
+  return guias.get(id);
+}
+async function mostrarGuia(id, espaco) {
+  let g;
+  try { g = await guiaDe(id); } catch { return; } // offline: the tool works without it
+  if (!espaco.isConnected) return; // the user already moved on
+  for (const b of g.secao.querySelectorAll('[data-idioma]')) b.hidden = b.dataset.idioma !== idioma();
+  espaco.replaceChildren(g.secao);
+  if (idioma() === 'pt') document.title = g.titulo; // the page titles are in Portuguese
+}
 
 // ---------- Static chrome text (filled per language) ----------
 function aplicarEstaticos() {
@@ -92,6 +133,18 @@ function construirApoio() {
   }
 }
 
+// Asked only after a file is ready: a quiet line under the result, never a popup.
+function conviteApoio() {
+  const regiao = idioma() === 'pt' ? 'br' : 'intl';
+  const opcoes = APOIOS.filter((a) => a.url && a.regiao === regiao);
+  if (!opcoes.length) return null;
+  return el('div', { class: 'convite-apoio' }, [
+    el('span', { text: t('apoio.convite_' + regiao) }),
+    el('span', { class: 'convite-opcoes' }, opcoes.map((a) => el('a', { class: 'apoio-opt', href: a.url, target: '_blank', rel: 'noopener noreferrer', text: a.valor }))),
+  ]);
+}
+definirRodapeSucesso(conviteApoio);
+
 // ---------- Language switcher ----------
 function construirIdiomas() {
   const cont = $('#idiomas'); if (!cont) return;
@@ -116,8 +169,8 @@ function construirBarra() {
   const nav = el('nav', { class: 'nav', 'aria-label': 'PDF tools' });
 
   let i = 0;
-  const addItem = (id, hash, icone, nome, grupoEl, textoBusca) => {
-    const a = el('a', { class: 'nav-item', href: hash, style: { '--i': i++ }, onclick: () => fecharMobile() }, [
+  const addItem = (id, icone, nome, grupoEl, textoBusca) => {
+    const a = el('a', { class: 'nav-item', href: urlDe(id), style: { '--i': i++ }, onclick: irPara(id) }, [
       el('span', { class: 'ni-icone', html: icone }),
       el('span', { class: 'ni-nome', text: nome }),
     ]);
@@ -125,13 +178,13 @@ function construirBarra() {
     return a;
   };
 
-  nav.appendChild(addItem('', '#/', ICN_HOME, t('ui.inicio'), null));
+  nav.appendChild(addItem('', ICN_HOME, t('ui.inicio'), null));
   for (const g of GRUPOS) {
     const doGrupo = TODAS.filter((f) => f.grupo === g);
     if (!doGrupo.length) continue;
     const titulo = el('div', { class: 'nav-grupo', text: grupoLabel(g) });
     nav.appendChild(titulo);
-    for (const f of doGrupo) nav.appendChild(addItem(f.id, '#/t/' + f.id, f.icone, nomeDe(f), titulo, nomeDe(f) + ' ' + resumoDe(f)));
+    for (const f of doGrupo) nav.appendChild(addItem(f.id, f.icone, nomeDe(f), titulo, nomeDe(f) + ' ' + resumoDe(f)));
   }
   const semResultado = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
   nav.appendChild(semResultado);
@@ -169,16 +222,16 @@ backdrop.onclick = fecharMobile;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMobile(); });
 
 // ---------- Routes ----------
-function rotaId() { return (location.hash.match(/^#\/t\/([\w-]+)$/) || [])[1] || ''; }
+let rotaAtual = null;
 function rotear() {
-  const m = location.hash.match(/^#\/t\/([\w-]+)$/);
+  converterHash();
+  rotaAtual = rotaId();
   palco.innerHTML = '';
   fecharMobile();
-  if (m) {
-    const ferr = TODAS.find((f) => f.id === m[1]);
-    if (ferr) { marcarAtivo(ferr.id); return abrirFerramenta(ferr); }
-  }
-  marcarAtivo('');
+  document.body.classList.toggle('em-ferramenta', !!rotaAtual);
+  marcarAtivo(rotaAtual);
+  const ferr = TODAS.find((f) => f.id === rotaAtual);
+  if (ferr) return abrirFerramenta(ferr);
   telaInicial();
 }
 
@@ -193,10 +246,11 @@ function telaInicial() {
       el('div', { class: 'cartoes' }, doGrupo.map(cartaoFerramenta)),
     ]));
   }
+  palco.appendChild(beneficios());
 }
 
 function cartaoFerramenta(f) {
-  return el('button', { class: 'ferramenta', onclick: () => irPara('#/t/' + f.id) }, [
+  return el('a', { class: 'ferramenta', href: urlDe(f.id), onclick: irPara(f.id) }, [
     el('span', { class: 'f-icone', html: f.icone }),
     el('span', { class: 'f-txt' }, [el('b', { text: nomeDe(f) }), el('small', { text: resumoDe(f) })]),
     el('span', { class: 'f-seta', html: '→' }),
@@ -211,7 +265,9 @@ function abrirFerramenta(f) {
   ]));
   palco.appendChild(faixaPrivacidade());
   palco.appendChild(f.montar());
-  window.scrollTo(0, 0);
+  const espaco = el('div', { class: 'guia-espaco' });
+  palco.appendChild(espaco);
+  mostrarGuia(f.id, espaco);
 }
 
 function hero() {
@@ -219,6 +275,11 @@ function hero() {
     el('div', { class: 'hero-selo' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { text: t('hero.selo') })]),
     el('h1', { class: 'hero-tit', text: t('hero.tit') }),
     el('p', { class: 'hero-sub', text: t('hero.sub') }),
+  ]);
+}
+function beneficios() {
+  return el('section', { class: 'grupo' }, [
+    el('h2', { class: 'grupo-tit', text: t('hero.porque') }),
     el('div', { class: 'hero-pontos' }, [
       ponto(ICN_NUVEM, t('hero.p1t'), t('hero.p1')),
       ponto(ICN_RAIO, t('hero.p2t'), t('hero.p2')),
@@ -243,6 +304,8 @@ aplicarEstaticos();
 construirIdiomas();
 construirApoio();
 construirBarra();
-window.addEventListener('hashchange', rotear);
+$('.marca').onclick = irPara('');
+// Also fires for old #/t/ links typed in the address bar. Same tool: keep its files.
+window.addEventListener('popstate', () => { converterHash(); if (rotaId() !== rotaAtual) rotear(); });
 onMudanca(() => { aplicarEstaticos(); construirIdiomas(); construirApoio(); construirBarra(); marcarAtivo(rotaId()); rotear(); });
 rotear();

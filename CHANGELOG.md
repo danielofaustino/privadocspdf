@@ -5,6 +5,47 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-15
+
+### Added
+- One page per tool, with its own address, title, description and how-to guide
+  (pt/en/es): `/juntar-pdf/`, `/ocr-pdf/`, `/comprimir-pdf/` and 14 more.
+- `scripts/gerar-paginas.mjs` generates those pages and `sitemap.xml`;
+  `--check` fails when they are out of date.
+
+### Changed
+- Tools open at their own address, still without reloading and still offline.
+  Old `#/t/<id>` links are converted.
+- Home cards and menu items are real links (open in a new tab, crawlable).
+- The host can now see which tool page was opened, as with any page visit. Files
+  are still never uploaded.
+
+## [0.10.0] - 2026-12-15
+
+### Added
+- After a file is ready, a line under the result offers the support links
+  (Pix/card in Portuguese, GitHub Sponsors otherwise). It is never a popup.
+
+### Changed
+- On phones, the floating support button appears only on the home page, where it
+  does not cover the tool's controls.
+
+## [0.9.0] - 2026-12-15
+
+### Added
+- Organize pages: ◀ ▶ buttons to reorder, so it works by touch and keyboard.
+
+### Changed
+- Home page shows the tools first; the privacy benefits moved below them.
+  Compact two-column cards on phones.
+- File pickers say "tap to choose" on touch devices.
+- Larger touch targets, and 16 px fields so iOS does not zoom on focus.
+
+### Fixed
+- An invalid page range showed "t is not a function" instead of the reason.
+- The closed mobile menu cast a shadow on the left edge and could get focus.
+- Password tools no longer scroll sideways on narrow phones.
+
 ## [0.8.3] - 2026-12-11
 
 ### Fixed
@@ -146,6 +187,9 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.11.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.0
+[0.10.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.10.0
+[0.9.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.9.0
 [0.8.3]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.3
 [0.8.2]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.2
 [0.8.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.1
