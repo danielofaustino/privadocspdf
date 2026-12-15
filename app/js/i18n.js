@@ -25,7 +25,7 @@ const DIC = {
   // =================================================================== PT
   pt: {
     'ui.buscar': 'Buscar ferramenta…', 'ui.buscar_aria': 'Buscar ferramenta',
-    'ui.inicio': 'Início', 'ui.nenhuma': 'Nenhuma ferramenta encontrada.',
+    'ui.inicio': 'Início', 'ui.nenhuma': 'Nenhuma ferramenta encontrada.', 'ui.destaques': 'Mais procuradas',
     'ui.rodape_barra': 'Tudo roda no seu navegador.<br>Nada é enviado.',
     'ui.menu': 'Abrir menu', 'ui.idioma': 'Idioma',
     'ui.apoio': 'Pague-me um café', 'ui.apoio_t': 'Apoie o projeto', 'ui.apoio_br': 'Brasil · Pix ou cartão', 'ui.apoio_intl': 'Internacional · cartão',
@@ -72,7 +72,6 @@ const DIC = {
     'tool.marca-dagua.nome': "Marca d'água", 'tool.marca-dagua.resumo': 'Carimba um texto (ex.: CONFIDENCIAL) em todas as páginas.',
     'tool.numeros.nome': 'Números de página', 'tool.numeros.resumo': 'Adiciona numeração no rodapé ou topo, com vários formatos.',
     'tool.extrair-texto.nome': 'Extrair texto', 'tool.extrair-texto.resumo': 'Salva o texto de um PDF como arquivo .txt (para PDFs com texto).',
-    'tool.compactar.nome': 'Compactar PDF', 'tool.compactar.resumo': 'Reduz o tamanho do arquivo para caber em e-mail e anexos.',
     'tool.girar.nome': 'Girar PDF', 'tool.girar.resumo': 'Gira as páginas para a esquerda ou direita (90°, 180°).',
     'tool.dividir.nome': 'Dividir PDF', 'tool.dividir.resumo': 'Separa um PDF em vários: uma página por arquivo ou em blocos.',
     'tool.recortar.nome': 'Recortar PDF', 'tool.recortar.resumo': 'Corta as margens das páginas (útil para remover bordas em branco).',
@@ -137,10 +136,6 @@ const DIC = {
     'ex.acao': 'Extrair texto', 'ex.dica': 'Funciona com PDFs que já têm texto. Se o PDF for escaneado (só imagem), use antes a ferramenta <b>PDF pesquisável (OCR)</b>.',
     'ex.pag': 'Página {n}', 'ex.pouco': '{nome}: quase nenhum texto encontrado. Parece escaneado — use a ferramenta de OCR primeiro.',
 
-    'cp.nivel': 'Nível de compactação', 'cp.leve': 'Leve (150 DPI, melhor leitura)', 'cp.medio': 'Médio (120 DPI)', 'cp.forte': 'Forte (100 DPI, menor)',
-    'cp.acao': 'Compactar', 'cp.dica': 'A compactação converte as páginas em imagens, então o texto deixa de ser selecionável. Ótimo para documentos escaneados e envio por e-mail.',
-    'cp.pag': '{nome}: página {i}/{total}…', 'cp.reduziu': '{nome}: de {de} para {para} (−{pct}%).',
-    'cp.ja_otim': '{nome}: já estava otimizado ({de} → {para}). Tente um nível mais forte.',
 
     'gi.para': 'Girar para', 'gi.dir': 'Direita (90°)', 'gi.esq': 'Esquerda (90°)', 'gi.180': 'De cabeça para baixo (180°)', 'gi.acao': 'Girar',
     'di.como': 'Como dividir', 'di.cada': 'Uma página por arquivo', 'di.blocos': 'Em blocos de N páginas', 'di.por_bloco': 'Páginas por bloco',
@@ -161,7 +156,7 @@ const DIC = {
 
 DIC.en = {
   'ui.buscar': 'Search tools…', 'ui.buscar_aria': 'Search tools',
-  'ui.inicio': 'Home', 'ui.nenhuma': 'No tools found.',
+  'ui.inicio': 'Home', 'ui.nenhuma': 'No tools found.', 'ui.destaques': 'Most wanted',
   'ui.rodape_barra': 'Everything runs in your browser.<br>Nothing is uploaded.',
   'ui.menu': 'Open menu', 'ui.idioma': 'Language',
   'ui.apoio': 'Buy me a coffee', 'ui.apoio_t': 'Support the project', 'ui.apoio_br': 'Brazil · Pix or card', 'ui.apoio_intl': 'International · card',
@@ -208,7 +203,6 @@ DIC.en = {
   'tool.marca-dagua.nome': 'Watermark', 'tool.marca-dagua.resumo': 'Stamp text (e.g. CONFIDENTIAL) on every page.',
   'tool.numeros.nome': 'Page numbers', 'tool.numeros.resumo': 'Add numbering in the footer or header, with several formats.',
   'tool.extrair-texto.nome': 'Extract text', 'tool.extrair-texto.resumo': 'Save a PDF’s text as a .txt file (for PDFs that already have text).',
-  'tool.compactar.nome': 'Compress PDF', 'tool.compactar.resumo': 'Shrink the file so it fits in email and attachments.',
   'tool.girar.nome': 'Rotate PDF', 'tool.girar.resumo': 'Rotate pages left or right (90°, 180°).',
   'tool.dividir.nome': 'Split PDF', 'tool.dividir.resumo': 'Split a PDF into several: one page per file or in blocks.',
   'tool.recortar.nome': 'Crop PDF', 'tool.recortar.resumo': 'Trim the page margins (handy to remove white borders).',
@@ -273,10 +267,6 @@ DIC.en = {
   'ex.acao': 'Extract text', 'ex.dica': 'Works with PDFs that already have text. If the PDF is scanned (image only), run the <b>Searchable PDF (OCR)</b> tool first.',
   'ex.pag': 'Page {n}', 'ex.pouco': '{nome}: almost no text found. Looks scanned — use the OCR tool first.',
 
-  'cp.nivel': 'Compression level', 'cp.leve': 'Light (150 DPI, better reading)', 'cp.medio': 'Medium (120 DPI)', 'cp.forte': 'Strong (100 DPI, smaller)',
-  'cp.acao': 'Compress', 'cp.dica': 'Compression turns pages into images, so the text is no longer selectable. Great for scanned documents and email.',
-  'cp.pag': '{nome}: page {i}/{total}…', 'cp.reduziu': '{nome}: from {de} to {para} (−{pct}%).',
-  'cp.ja_otim': '{nome}: already optimized ({de} → {para}). Try a stronger level.',
 
   'gi.para': 'Rotate to', 'gi.dir': 'Right (90°)', 'gi.esq': 'Left (90°)', 'gi.180': 'Upside down (180°)', 'gi.acao': 'Rotate',
   'di.como': 'How to split', 'di.cada': 'One page per file', 'di.blocos': 'In blocks of N pages', 'di.por_bloco': 'Pages per block',
@@ -296,7 +286,7 @@ DIC.en = {
 
 DIC.es = {
   'ui.buscar': 'Buscar herramienta…', 'ui.buscar_aria': 'Buscar herramienta',
-  'ui.inicio': 'Inicio', 'ui.nenhuma': 'No se encontraron herramientas.',
+  'ui.inicio': 'Inicio', 'ui.nenhuma': 'No se encontraron herramientas.', 'ui.destaques': 'Más buscadas',
   'ui.rodape_barra': 'Todo se ejecuta en tu navegador.<br>Nada se envía.',
   'ui.menu': 'Abrir menú', 'ui.idioma': 'Idioma',
   'ui.apoio': 'Invítame un café', 'ui.apoio_t': 'Apoya el proyecto', 'ui.apoio_br': 'Brasil · Pix o tarjeta', 'ui.apoio_intl': 'Internacional · tarjeta',
@@ -343,7 +333,6 @@ DIC.es = {
   'tool.marca-dagua.nome': 'Marca de agua', 'tool.marca-dagua.resumo': 'Estampa un texto (ej.: CONFIDENCIAL) en todas las páginas.',
   'tool.numeros.nome': 'Números de página', 'tool.numeros.resumo': 'Agrega numeración en el pie o encabezado, con varios formatos.',
   'tool.extrair-texto.nome': 'Extraer texto', 'tool.extrair-texto.resumo': 'Guarda el texto de un PDF como archivo .txt (para PDF con texto).',
-  'tool.compactar.nome': 'Comprimir PDF', 'tool.compactar.resumo': 'Reduce el tamaño del archivo para que entre en el correo y adjuntos.',
   'tool.girar.nome': 'Girar PDF', 'tool.girar.resumo': 'Gira las páginas a la izquierda o derecha (90°, 180°).',
   'tool.dividir.nome': 'Dividir PDF', 'tool.dividir.resumo': 'Separa un PDF en varios: una página por archivo o en bloques.',
   'tool.recortar.nome': 'Recortar PDF', 'tool.recortar.resumo': 'Corta los márgenes de las páginas (útil para quitar bordes en blanco).',
@@ -408,10 +397,6 @@ DIC.es = {
   'ex.acao': 'Extraer texto', 'ex.dica': 'Funciona con PDF que ya tienen texto. Si el PDF está escaneado (solo imagen), usa antes la herramienta <b>PDF con búsqueda (OCR)</b>.',
   'ex.pag': 'Página {n}', 'ex.pouco': '{nome}: casi no se encontró texto. Parece escaneado — usa primero la herramienta de OCR.',
 
-  'cp.nivel': 'Nivel de compresión', 'cp.leve': 'Ligero (150 DPI, mejor lectura)', 'cp.medio': 'Medio (120 DPI)', 'cp.forte': 'Fuerte (100 DPI, menor)',
-  'cp.acao': 'Comprimir', 'cp.dica': 'La compresión convierte las páginas en imágenes, así que el texto deja de ser seleccionable. Ideal para documentos escaneados y correo.',
-  'cp.pag': '{nome}: página {i}/{total}…', 'cp.reduziu': '{nome}: de {de} a {para} (−{pct}%).',
-  'cp.ja_otim': '{nome}: ya estaba optimizado ({de} → {para}). Prueba un nivel más fuerte.',
 
   'gi.para': 'Girar a', 'gi.dir': 'Derecha (90°)', 'gi.esq': 'Izquierda (90°)', 'gi.180': 'Al revés (180°)', 'gi.acao': 'Girar',
   'di.como': 'Cómo dividir', 'di.cada': 'Una página por archivo', 'di.blocos': 'En bloques de N páginas', 'di.por_bloco': 'Páginas por bloque',
