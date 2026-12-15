@@ -221,16 +221,23 @@ export function painelProgresso() {
   };
 }
 
+// Optional element shown once, below the saved files (set by app.js).
+let criarRodape = null;
+export function definirRodapeSucesso(fn) { criarRodape = fn; }
+
 export function painelResultados() {
   const box = el('div', { class: 'resultados' });
+  let rodape = null;
   return {
     elemento: box,
-    limpar() { box.innerHTML = ''; },
+    limpar() { box.innerHTML = ''; rodape = null; },
     sucesso(nome, url) {
       box.appendChild(el('div', { class: 'resultado' }, [
         el('span', { html: t('res.salvo', { nome: esc(nome) }) }),
         el('a', { href: url, download: nome, text: t('res.baixar') }),
       ]));
+      rodape ||= criarRodape?.() || null;
+      if (rodape) box.appendChild(rodape); // re-appended, so it stays last
     },
     info(texto) { box.appendChild(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
     erro(texto) { box.appendChild(el('div', { class: 'resultado falha' }, [el('span', { text: '✖ ' + texto })])); },

@@ -1,5 +1,5 @@
 // Router + home + sidebar navigation. Everything local, nothing is uploaded.
-import { $, el } from './js/core.js';
+import { $, el, definirRodapeSucesso } from './js/core.js';
 import { t, idioma, setIdioma, onMudanca, IDIOMAS } from './js/i18n.js';
 import { ferramentaOCR } from './js/ocr.js';
 import { ferramentas } from './js/tools.js';
@@ -92,6 +92,18 @@ function construirApoio() {
   }
 }
 
+// Asked only after a file is ready: a quiet line under the result, never a popup.
+function conviteApoio() {
+  const regiao = idioma() === 'pt' ? 'br' : 'intl';
+  const opcoes = APOIOS.filter((a) => a.url && a.regiao === regiao);
+  if (!opcoes.length) return null;
+  return el('div', { class: 'convite-apoio' }, [
+    el('span', { text: t('apoio.convite_' + regiao) }),
+    el('span', { class: 'convite-opcoes' }, opcoes.map((a) => el('a', { class: 'apoio-opt', href: a.url, target: '_blank', rel: 'noopener noreferrer', text: a.valor }))),
+  ]);
+}
+definirRodapeSucesso(conviteApoio);
+
 // ---------- Language switcher ----------
 function construirIdiomas() {
   const cont = $('#idiomas'); if (!cont) return;
@@ -174,6 +186,7 @@ function rotear() {
   const m = location.hash.match(/^#\/t\/([\w-]+)$/);
   palco.innerHTML = '';
   fecharMobile();
+  document.body.classList.toggle('em-ferramenta', !!rotaId());
   if (m) {
     const ferr = TODAS.find((f) => f.id === m[1]);
     if (ferr) { marcarAtivo(ferr.id); return abrirFerramenta(ferr); }

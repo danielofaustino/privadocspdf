@@ -387,3 +387,11 @@ p { margin: 0; }
   .rd-x, .as-x { width: 32px; height: 32px; top: -16px; right: -16px; font-size: 18px; line-height: 32px; }
   .as-alca { width: 28px; height: 28px; right: -14px; bottom: -14px; }
 }
+
+/* ---- Support line under a finished result ---- */
+.convite-apoio { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 6px; padding: 10px 14px; font-size: 14px; color: var(--suave); border: 1px solid var(--borda); border-radius: 9px; }
+.convite-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.convite-apoio .apoio-opt { min-width: 0; display: inline-grid; place-items: center; }
+@media (pointer: coarse) { .convite-apoio .apoio-opt { min-height: 44px; } }
+/* On phones the floating button would cover the tool's own controls. */
+@media (max-width: 560px) { .em-ferramenta .apoio-wrap { display: none; } }
