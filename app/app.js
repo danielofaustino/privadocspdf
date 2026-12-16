@@ -8,6 +8,7 @@ import { ferramentasRapidas } from './js/tools2.js';
 import { ferramentasSeguranca } from './js/tools3.js';
 import { ferramentasDocumento } from './js/tools4.js';
 import { compactar } from './js/compactar.js';
+import { criarGaveta } from './js/gaveta.js';
 
 const TODAS = [...ferramentasDocumento, compactar, ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
 // Shown first on the home page: the tasks people search for the most.
@@ -143,7 +144,7 @@ function continuarCom(saidas) {
   return el('div', { class: 'continuar' }, [el('span', { text: t(saidas.length > 1 ? 'res.continuar_n' : 'res.continuar') }), atalhos(ids, saidas)]);
 }
 const atalhos = (ids, arquivos) => el('div', { class: 'atalhos' }, ids.map((id) =>
-  el('a', { class: 'atalho', href: urlDe(id), onclick: irPara(id, arquivos) }, [el('span', { class: 'ni-icone', html: porId(id).icone }), nomeDe(porId(id))])));
+  el('a', { class: 'atalho', 'data-grupo': porId(id).grupo, href: urlDe(id), onclick: irPara(id, arquivos) }, [el('span', { class: 'ni-icone', html: porId(id).icone }), nomeDe(porId(id))])));
 
 // `titulo`: what fits the moment (after a result, or at the end of the home page).
 function conviteApoio(titulo = t('apoio.tit_resultado')) {
@@ -180,7 +181,7 @@ function construirBarra() {
   const nav = el('nav', { class: 'nav', 'aria-label': 'PDF tools' });
 
   const addItem = (id, icone, nome, grupoEl, textoBusca) => {
-    const a = el('a', { class: 'nav-item', href: urlDe(id), onclick: irPara(id) }, [
+    const a = el('a', { class: 'nav-item', 'data-grupo': porId(id)?.grupo, href: urlDe(id), onclick: irPara(id) }, [
       el('span', { class: 'ni-icone', html: icone }),
       el('span', { class: 'ni-nome', text: nome }),
     ]);
@@ -229,11 +230,22 @@ function marcarAtivo(id) {
   for (const it of itensNav) it.el.classList.toggle('ativo', it.id === id);
 }
 
-function abrirMobile() { sidebar.classList.add('aberta'); backdrop.classList.add('ativo'); btnMenu.setAttribute('aria-expanded', 'true'); }
-function fecharMobile() { sidebar.classList.remove('aberta'); backdrop.classList.remove('ativo'); btnMenu.setAttribute('aria-expanded', 'false'); }
-btnMenu.onclick = () => (sidebar.classList.contains('aberta') ? fecharMobile() : abrirMobile());
-backdrop.onclick = fecharMobile;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharMobile(); });
+const gaveta = criarGaveta({ painel: sidebar, fundo: backdrop, aoMudar: (aberta) => btnMenu.setAttribute('aria-expanded', String(aberta)) });
+btnMenu.onclick = () => (gaveta.aberta ? gaveta.fechar() : gaveta.abrir());
+backdrop.onclick = gaveta.fechar;
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  gaveta.fechar();
+  const apoio = $('#apoio');
+  if (apoio.open) { apoio.open = false; $('summary', apoio).focus(); }
+});
+
+// The line under the header shows only while the page passes beneath it.
+const topo = $('.topo');
+const marcarRolagem = () => topo.classList.toggle('rolou', window.scrollY > 4);
+window.addEventListener('scroll', marcarRolagem, { passive: true });
+marcarRolagem();
+document.addEventListener('touchstart', () => {}, { passive: true }); // iOS only applies :active with a listener
 
 // ---------- Routes ----------
 let rotaAtual = null;
@@ -244,7 +256,7 @@ function rotear(arquivos) {
   converterHash();
   rotaAtual = rotaId();
   palco.innerHTML = '';
-  fecharMobile();
+  gaveta.fechar();
   document.body.classList.toggle('em-ferramenta', !!rotaAtual);
   marcarAtivo(rotaAtual);
   const ferr = porId(rotaAtual);
@@ -289,9 +301,9 @@ function heroi() {
       el('div', { class: 'hero-txt' }, [
         el('h1', { text: t('hero.tit') }),
         el('p', { text: t('hero.sub') }),
-        el('ul', { class: 'fatos' }, [fato(t('home.f1')), fato(t('home.f2')), fato(t('home.f3'))]),
       ]),
       el('div', { class: 'hero-zona' }, [seletor.elemento, opcoes]),
+      el('ul', { class: 'fatos' }, [fato(t('home.f1')), fato(t('home.f2')), fato(t('home.f3'))]),
     ])]),
   };
 }
@@ -300,7 +312,7 @@ function heroi() {
 function todasFerramentas(levar) {
   const vazio = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
   const itens = [];
-  const colunas = GRUPOS.map((g) => el('div', {}, [
+  const colunas = GRUPOS.map((g) => el('div', { 'data-grupo': g }, [
     el('h3', { text: grupoLabel(g) }),
     el('ul', {}, TODAS.filter((f) => f.grupo === g).map((f) => {
       const li = el('li', {}, [el('a', { class: 'nav-item', href: urlDe(f.id), title: resumoDe(f), onclick: irPara(f.id, levar) }, [el('span', { class: 'ni-icone', html: f.icone }), nomeDe(f)])]);
@@ -324,7 +336,7 @@ function todasFerramentas(levar) {
 }
 
 function cartaoFerramenta(f, levar) {
-  return el('a', { class: 'ferramenta', href: urlDe(f.id), onclick: irPara(f.id, levar) }, [
+  return el('a', { class: 'ferramenta', 'data-grupo': f.grupo, href: urlDe(f.id), onclick: irPara(f.id, levar) }, [
     el('span', { class: 'f-icone', html: f.icone }),
     el('span', { class: 'f-txt' }, [el('b', { text: nomeDe(f) }), el('small', { text: resumoDe(f) })]),
   ]);
@@ -332,7 +344,7 @@ function cartaoFerramenta(f, levar) {
 
 function abrirFerramenta(f) {
   document.title = `${nomeDe(f)} — PrivaDocPDF`;
-  palco.appendChild(el('div', { class: 'cabecalho-ferramenta' }, [
+  palco.appendChild(el('div', { class: 'cabecalho-ferramenta', 'data-grupo': f.grupo }, [
     el('span', { class: 'f-icone grande', html: f.icone }),
     el('div', {}, [el('h1', { text: nomeDe(f) }), el('p', { class: 'sub', text: resumoDe(f) })]),
   ]));
@@ -356,10 +368,8 @@ function confianca() {
       ]),
     ]),
     el('div', { class: 'conferir' }, [
-      el('h2', { text: t('conf.tit') }),
+      el('div', {}, [el('h2', { text: t('conf.tit') }), el('p', { text: t('conf.ver') }), linkFora(REPO, t('conf.codigo'), 'btn fantasma')]),
       el('ol', {}, ['conf.1', 'conf.2', 'conf.3'].map((k) => el('li', { text: t(k) }))),
-      el('p', { text: t('conf.ver') }),
-      linkFora(REPO, t('conf.codigo'), 'btn fantasma'),
     ]),
   ])]);
 }
