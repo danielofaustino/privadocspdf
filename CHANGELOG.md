@@ -5,6 +5,27 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- On phones the tool menu follows the finger: it can be dragged closed, flicked
+  or reversed halfway.
+- Support for the system settings for less transparency and more contrast.
+
+### Changed
+- New look, following the `apple-design` skill: system typeface (Public Sans was
+  removed), translucent header, larger titles and the drop area as the center of
+  the home page.
+- Each family of tools has its own color, the same on the home page, in the menu
+  and inside the tool.
+- Buttons respond on press. On/off options are switches.
+- New style for the support button and invitation and for the language flags; the
+  links and the options are the same.
+
+### Fixed
+- On phones the tool menu was taller than the screen and did not scroll, so the
+  last tools could not be reached.
+
 ## [0.13.0] - 2026-12-15
 
 ### Added
