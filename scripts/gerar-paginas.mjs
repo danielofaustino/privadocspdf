@@ -73,7 +73,6 @@ function pagina(id, pasta) {
   h = trocar(h, 'href="style.css"', 'href="../style.css"');
   h = trocar(h, 'src="app.js"', 'src="../app.js"');
   h = trocar(h, '<body>', '<body class="em-ferramenta">');
-  h = trocar(h, 'href="lib/', 'href="../lib/');
   return h.replaceAll('src="lib/', 'src="../lib/');
 }
 
