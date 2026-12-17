@@ -40,9 +40,9 @@ export const GUIAS = {
   'juntar': {
     tipo: 'pdfs', h1: 'Juntar PDFs', titulo: 'Juntar PDF grátis e sem enviar arquivos',
     desc: 'Junte vários PDFs em um só arquivo, na ordem que quiser, direto no navegador. Grátis, sem cadastro e sem enviar os documentos para a internet.',
-    pt: ['Como juntar PDFs', 'Coloque os arquivos na ordem desejada, arrastando ou com ▲ ▼.', 'Para mudar páginas de lugar depois de juntar, abra o resultado em Organizar páginas.'],
-    en: ['How to merge PDFs', 'Put the files in the order you want, by dragging or with ▲ ▼.', 'To move single pages after merging, open the result in Organize pages.'],
-    es: ['Cómo unir PDF', 'Pon los archivos en el orden deseado, arrastrando o con ▲ ▼.', 'Para mover páginas después de unir, abre el resultado en Organizar páginas.'],
+    pt: ['Como juntar PDFs', 'Veja a primeira página de cada arquivo e coloque na ordem desejada, arrastando ou com ◀ ▶.', 'Para mudar páginas de lugar depois de juntar, abra o resultado em Organizar páginas.'],
+    en: ['How to merge PDFs', 'See the first page of each file and put them in the order you want, by dragging or with ◀ ▶.', 'To move single pages after merging, open the result in Organize pages.'],
+    es: ['Cómo unir PDF', 'Mira la primera página de cada archivo y ponlos en el orden deseado, arrastrando o con ◀ ▶.', 'Para mover páginas después de unir, abre el resultado en Organizar páginas.'],
   },
   'organizar': {
     h1: 'Organizar páginas', titulo: 'Organizar páginas de PDF: reordenar e excluir',

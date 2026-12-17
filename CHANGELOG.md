@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- The chosen files appear as cards with their first page, name and number of
+  pages, on the home page and in every tool that takes more than one file.
+- Merge PDFs, Images → PDF and Photo → PDF: numbered cards that can be dragged
+  (hold first on a touch screen), moved with ◀ ▶ or sorted by name.
+- Merge PDFs: a file can be turned on its card, and is saved that way.
+- Click a page to enlarge it and leaf through the PDF. Also in Organize pages.
 - On phones the tool menu follows the finger: it can be dragged closed, flicked
   or reversed halfway.
 - Support for the system settings for less transparency and more contrast.
@@ -23,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   links and the options are the same.
 
 ### Fixed
+- Merge PDFs: a password-protected file came out as blank pages. It now says which
+  file is protected.
+- Photo → PDF: choosing several images at once added only the first one.
+- Images → PDF: photos taken with the phone upright came out sideways.
+- Organize pages: dragging did not work on touch screens.
 - On phones the tool menu was taller than the screen and did not scroll, so the
   last tools could not be reached.
 

@@ -6,6 +6,9 @@ import {
 } from './core.js';
 import { t } from './i18n.js';
 import { montarZip } from './zip.js';
+import { giroDe } from './cartoes.js';
+import { ampliar } from './previa.js';
+import { ordenavel, levarPara, deslizar } from './ordenar.js';
 
 const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
 
@@ -33,7 +36,7 @@ const juntar = {
   resumo: 'Combina vários PDFs em um só, na ordem que você escolher.',
   icone: ic('<path d="M7 3h7l4 4v4"/><path d="M14 3v4h4"/><rect x="3" y="11" width="12" height="10" rx="1.5"/>'),
   montar() {
-    const seletor = seletorArquivos({ reordenar: true, titulo: t('juntar.sel_t'), sub: t('juntar.sel_s') });
+    const seletor = seletorArquivos({ reordenar: true, girar: true, titulo: t('juntar.sel_t'), sub: t('juntar.sel_s') });
     return oficina({
       seletor, rotuloAcao: t('juntar.acao'), dica: t('juntar.dica'),
       async aoExecutar({ arquivos, prog, res }) {
@@ -42,8 +45,10 @@ const juntar = {
         for (let i = 0; i < arquivos.length; i++) {
           prog.set(i / arquivos.length, t('juntar.juntando', { nome: arquivos[i].name }));
           const src = await carregarPdfLib(await bytesDe(arquivos[i]));
+          if (src.isEncrypted) throw new Error(t('cp.protegido', { nome: arquivos[i].name })); // its pages would come out blank
           const ps = await out.copyPages(src, src.getPageIndices());
-          ps.forEach((p) => out.addPage(p));
+          const giro = giroDe(arquivos[i]); // turned on its card
+          ps.forEach((p) => { if (giro) p.setRotation(degrees((p.getRotation().angle + giro) % 360)); out.addPage(p); });
         }
         prog.set(0.97, t('proc.salvando'));
         const nome = t('nome.unido');
@@ -101,52 +106,60 @@ const organizar = {
       }
       prog.esconder();
 
-      let arrastando = -1;
-      // Swaps a page with its nearest visible neighbour (d: -1 or 1) and keeps
-      // the focus on the same button, so it can be pressed repeatedly.
+      const visiveis = () => itens.filter((x) => !x.removido);
+      const card = new Map(); // item → its card, in `grade` in the same order as `visiveis()`
+      // Moves a page one place (d: -1 or 1) and keeps the focus on the same button,
+      // so it can be pressed repeatedly.
       function mover(it, d) {
-        const visiveis = itens.filter((x) => !x.removido);
-        const outro = visiveis[visiveis.indexOf(it) + d];
-        if (!outro) return;
-        const a = itens.indexOf(it), b = itens.indexOf(outro);
-        [itens[a], itens[b]] = [itens[b], itens[a]];
-        render();
-        const card = grade.children[visiveis.indexOf(outro)];
-        const [antes, depois] = card.querySelectorAll('.org-mover button');
+        const lista = visiveis(), j = lista.indexOf(it) + d;
+        if (!lista[j]) return;
+        deslizar(grade, () => levarPara(grade, card.get(it), j));
+        aplicarOrdem();
+        const [antes, depois] = card.get(it).querySelectorAll('.org-mover button');
         const alvo = d < 0 ? antes : depois;
         (alvo.disabled ? (d < 0 ? depois : antes) : alvo).focus();
       }
-      function render() {
-        grade.innerHTML = '';
-        const visiveis = itens.filter((x) => !x.removido);
-        itens.forEach((it, pos) => {
-          if (it.removido) return;
-          const img = el('img', { src: thumbs[it.orig].url, alt: t('rev.pagina', { n: it.orig + 1 }), style: { transform: `rotate(${it.rot}deg)` } });
-          const card = el('div', {
-            class: 'org-card', draggable: 'true',
-            ondragstart: () => { arrastando = pos; card.classList.add('arrasta'); },
-            ondragend: () => { arrastando = -1; card.classList.remove('arrasta'); },
-            ondragover: (e) => { e.preventDefault(); card.classList.add('alvo'); },
-            ondragleave: () => card.classList.remove('alvo'),
-            ondrop: (e) => { e.preventDefault(); card.classList.remove('alvo'); if (arrastando > -1 && arrastando !== pos) { const [m] = itens.splice(arrastando, 1); itens.splice(pos, 0, m); render(); } },
-          }, [
-            el('div', { class: 'org-thumb' }, [img]),
-            el('div', { class: 'org-mover' }, [
-              el('button', { title: t('org.antes'), 'aria-label': t('org.antes') + ' · ' + t('org.pag', { n: it.orig + 1 }), disabled: it === visiveis[0], html: '◀', onclick: () => mover(it, -1) }),
-              el('button', { title: t('org.depois'), 'aria-label': t('org.depois') + ' · ' + t('org.pag', { n: it.orig + 1 }), disabled: it === visiveis[visiveis.length - 1], html: '▶', onclick: () => mover(it, 1) }),
-            ]),
-            el('div', { class: 'org-rot' }, [
-              el('button', { title: t('org.girar_e'), html: '⟲', onclick: () => { it.rot = (it.rot + 270) % 360; render(); } }),
-              el('button', { class: it.marcada ? 'marcada' : '', title: t('org.marcar'), html: '★', onclick: () => { it.marcada = !it.marcada; render(); } }),
-              el('button', { title: t('org.girar_d'), html: '⟳', onclick: () => { it.rot = (it.rot + 90) % 360; render(); } }),
-            ]),
-            el('div', { class: 'org-rod' }, [el('span', { text: t('org.pag', { n: it.orig + 1 }) }), el('button', { class: 'excluir', title: t('org.excluir'), html: '✕', onclick: () => { it.removido = true; render(); } })]),
-          ]);
-          grade.appendChild(card);
-        });
-        if (!itens.some((it) => !it.removido)) grade.appendChild(el('p', { class: 'vazio', text: t('org.todas_excl') }));
+      function aplicarOrdem() {
+        const lugar = new Map([...grade.children].map((c, i) => [c, i]));
+        itens.sort((a, b) => (lugar.get(card.get(a)) ?? Infinity) - (lugar.get(card.get(b)) ?? Infinity) || 0);
+        pontas();
       }
-      render();
+      function pontas() {
+        const lista = visiveis();
+        lista.forEach((it, i) => {
+          const [antes, depois] = card.get(it).querySelectorAll('.org-mover button');
+          antes.disabled = i === 0; depois.disabled = i === lista.length - 1;
+        });
+      }
+      function criarCard(it) {
+        const n = it.orig + 1, pag = t('org.pag', { n });
+        const img = el('img', { src: thumbs[it.orig].url, alt: '', draggable: 'false' });
+        const girarPag = (d) => { it.rot += d; img.style.transform = `rotate(${it.rot}deg)`; };
+        const folha = el('button', { type: 'button', class: 'org-thumb', 'data-arrasta': true, 'aria-label': t('pv.ver', { nome: pag }), onclick: () => ampliar(file, { origem: folha, pagina: n, giro: (it.rot % 360 + 360) % 360 }) }, [img]);
+        const estrela = el('button', { title: t('org.marcar'), 'aria-label': t('org.marcar') + ' · ' + pag, 'aria-pressed': 'false', html: '★', onclick: () => { it.marcada = !it.marcada; estrela.classList.toggle('marcada', it.marcada); estrela.ariaPressed = String(it.marcada); } });
+        return el('div', { class: 'org-card' }, [
+          folha,
+          el('div', { class: 'org-mover' }, [
+            el('button', { title: t('org.antes'), 'aria-label': t('org.antes') + ' · ' + pag, html: '◀', onclick: () => mover(it, -1) }),
+            el('button', { title: t('org.depois'), 'aria-label': t('org.depois') + ' · ' + pag, html: '▶', onclick: () => mover(it, 1) }),
+          ]),
+          el('div', { class: 'org-rot' }, [
+            el('button', { title: t('org.girar_e'), 'aria-label': t('org.girar_e') + ' · ' + pag, html: '⟲', onclick: () => girarPag(-90) }),
+            estrela,
+            el('button', { title: t('org.girar_d'), 'aria-label': t('org.girar_d') + ' · ' + pag, html: '⟳', onclick: () => girarPag(90) }),
+          ]),
+          el('div', { class: 'org-rod' }, [el('span', { text: pag }), el('button', { class: 'excluir', title: t('org.excluir'), 'aria-label': t('org.excluir') + ' · ' + pag, html: '✕', onclick: () => excluir(it) })]),
+        ]);
+      }
+      function excluir(it) {
+        it.removido = true;
+        deslizar(grade, () => card.get(it).remove());
+        pontas();
+        if (!visiveis().length) grade.before(el('p', { class: 'vazio', text: t('org.todas_excl') }));
+      }
+      for (const it of itens) { card.set(it, criarCard(it)); grade.append(card.get(it)); }
+      pontas();
+      ordenavel(grade, aplicarOrdem);
 
       async function salvar(soMarcadas) {
         res.limpar();
@@ -156,7 +169,7 @@ const organizar = {
         if (soMarcadas) ordem = ordem.filter((it) => it.marcada);
         if (!ordem.length) { res.erro(soMarcadas ? t('org.marque') : t('org.sem_pag')); return; }
         const copias = await out.copyPages(src, ordem.map((it) => it.orig));
-        copias.forEach((pg, i) => { pg.setRotation(degrees((pg.getRotation().angle + ordem[i].rot) % 360)); out.addPage(pg); });
+        copias.forEach((pg, i) => { pg.setRotation(degrees(((pg.getRotation().angle + ordem[i].rot) % 360 + 360) % 360)); out.addPage(pg); });
         const nome = `${nomeBase(file.name)}_${soMarcadas ? t('suf.extraido') : t('suf.organizado')}.pdf`;
         res.sucesso(nome, baixar(await out.save(), nome));
       }
@@ -209,11 +222,28 @@ const imagensPdf = {
 };
 async function embutirImagem(out, file) {
   const bytes = await bytesDe(file), nome = file.name.toLowerCase(), tipo = (file.type || '').toLowerCase();
-  if (tipo === 'image/jpeg' || /\.jpe?g$/.test(nome)) return out.embedJpg(bytes);
+  const jpg = tipo === 'image/jpeg' || /\.jpe?g$/.test(nome);
+  if (jpg && orientacaoJpg(bytes) === 1) return out.embedJpg(bytes);
   if (tipo === 'image/png' || nome.endsWith('.png')) return out.embedPng(bytes);
   const bmp = await createImageBitmap(new Blob([bytes]));
   const c = el('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
-  return out.embedPng(await canvasParaBytes(c, 'image/png'));
+  return jpg ? out.embedJpg(await canvasParaBytes(c, 'image/jpeg', 0.92)) : out.embedPng(await canvasParaBytes(c, 'image/png'));
+}
+// Phones store the photo as the sensor saw it plus a note on how to turn it (EXIF tag
+// 0x0112). A PDF ignores the note, so those photos are redrawn upright. 1 = nothing to do.
+function orientacaoJpg(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  try {
+    for (let p = 2; v.getUint8(p) === 0xFF && v.getUint8(p + 1) !== 0xDA; p += 2 + v.getUint16(p + 2)) {
+      if (v.getUint8(p + 1) !== 0xE1 || v.getUint32(p + 4) !== 0x45786966) continue; // APP1 "Exif"
+      const tiff = p + 10, le = v.getUint16(tiff) === 0x4949, ifd = tiff + v.getUint32(tiff + 4, le);
+      for (let i = 0, n = v.getUint16(ifd, le); i < n; i++) {
+        const e = ifd + 2 + i * 12;
+        if (v.getUint16(e, le) === 0x0112) return v.getUint16(e + 8, le) || 1;
+      }
+    }
+  } catch { /* cut short: treat it as a photo without the note */ }
+  return 1;
 }
 
 // =======================================================================
