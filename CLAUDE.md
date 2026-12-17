@@ -7,7 +7,8 @@ Read `openspec/project.md` first: stack, conventions, code layout and release st
 - **English in the repository:** identifiers, file names, CSS classes, translation keys,
   comments, commits, OpenSpec and changelog. Only text people read is translated
   (pt/en/es, always the three), and the public addresses stay in Portuguese.
-- **Commits:** Conventional Commits, in English.
+- **Commits:** Conventional Commits, in English, always as
+  `Daniel Faustino <danielofaustino@proton.me>`, never a work email.
 - **Every feature or fix is a release:** OpenSpec change, version in `app/js/version.js`,
   `CHANGELOG.md`, regenerated pages, commit, push and pull request. Steps in "Releasing",
   in `openspec/project.md`.

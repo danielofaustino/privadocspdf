@@ -1,0 +1,4 @@
+- [x] 1. File with 18 kinds of hidden content, through every tool
+- [x] 2. Password: nothing readable, files of four encryption types unlocked
+- [x] 3. Same pages after protect and unlock, with PDFs of seven programs
+- [x] 4. Notice for files protected before

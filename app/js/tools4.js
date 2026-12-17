@@ -5,6 +5,7 @@ import {
 } from './core.js';
 import { t, lang, registerStrings } from './i18n.js';
 import { readPage, buildDocx } from './docx.js';
+import { deliver, removeHiddenFields } from './hidden-data.js';
 import { pageViewer, openPdfOrWarn, capturePointer, clamp } from './tools3.js';
 
 const { StandardFonts, rgb, degrees, LineCapStyle, PDFName } = PDFLib;
@@ -169,7 +170,7 @@ const fill = {
         if (!filled.length) { res.error(t('fill.nothing')); return; }
         btn.disabled = true;
         try {
-          const out = await openForWriting(bytes, file.name);
+          const { doc: out, hidden } = await openForWriting(bytes, file.name);
           const font = await out.embedFont(StandardFonts.Helvetica);
           const unsupported = new Set();
           for (const it of filled) {
@@ -189,7 +190,8 @@ const fill = {
             }
           }
           const name = `${baseName(file.name)}_${t('suffix.filled')}.pdf`;
-          res.success(name, download(await out.save(), name));
+          await deliver(res, out, name);
+          if (hidden) res.info(t('fill.hidden'));
           if (unsupported.size) res.error(t('fill.no_glyph', { c: [...unsupported].join(' ') }));
         } catch (e) { console.error(e); res.error(e.message || String(e)); }
         btn.disabled = false;
@@ -215,8 +217,9 @@ const fill = {
 // them, so they are merged into the page first (their current values are kept).
 async function openForWriting(bytes, name) {
   const doc = await loadPdfLib(bytes, name);
-  if (!doc.catalog.has(PDFName.of('AcroForm'))) return doc;
-  try { doc.getForm().flatten(); return doc; } catch (e) { console.warn(e); return loadPdfLib(bytes, name); }
+  if (!doc.catalog.has(PDFName.of('AcroForm'))) return { doc, hidden: 0 };
+  // Becoming part of the page would show what the form keeps hidden.
+  try { const hidden = removeHiddenFields(doc); doc.getForm().flatten(); return { doc, hidden }; } catch (e) { console.warn(e); return { doc: await loadPdfLib(bytes, name), hidden: 0 }; }
 }
 
 registerStrings({
@@ -229,6 +232,7 @@ registerStrings({
     'to_word.partial': '{n} página(s) sem texto entraram como imagem. Para editar o texto delas, use antes a ferramenta de OCR.',
     'tool.fill.name': 'Preencher PDF', 'tool.fill.summary': 'Escreva em formulários e contratos: textos, ✓, X e data.',
     'fill.sel_t': 'Arraste o PDF a preencher', 'fill.write': 'Escreva nas páginas',
+    'fill.hidden': 'Os campos ocultos do formulário foram retirados do arquivo.',
     'fill.hint': 'Toque na página onde quer escrever e digite no campo Texto. Arraste um item para mover; toque nele para editar ou remover.',
     'fill.m_text': 'Texto', 'fill.m_check': '✓ Certo', 'fill.m_cross': '✗ X', 'fill.m_date': 'Data de hoje',
     'fill.text': 'Texto', 'fill.text_ph': 'Toque na página e digite aqui', 'fill.empty': 'Digite…', 'fill.size': 'Tamanho',
@@ -245,6 +249,7 @@ registerStrings({
     'to_word.partial': '{n} page(s) without text were added as images. To edit their text, use the OCR tool first.',
     'tool.fill.name': 'Fill PDF', 'tool.fill.summary': 'Write on forms and contracts: text, ✓, X and date.',
     'fill.sel_t': 'Drag the PDF to fill in', 'fill.write': 'Write on the pages',
+    'fill.hidden': 'The hidden fields of the form were taken out of the file.',
     'fill.hint': 'Tap the page where you want to write, then type in the Text field. Drag an item to move it; tap it to edit or remove.',
     'fill.m_text': 'Text', 'fill.m_check': '✓ Check', 'fill.m_cross': '✗ X', 'fill.m_date': "Today's date",
     'fill.text': 'Text', 'fill.text_ph': 'Tap the page and type here', 'fill.empty': 'Type…', 'fill.size': 'Size',
@@ -261,6 +266,7 @@ registerStrings({
     'to_word.partial': '{n} página(s) sin texto se añadieron como imagen. Para editar su texto, usa antes la herramienta de OCR.',
     'tool.fill.name': 'Rellenar PDF', 'tool.fill.summary': 'Escribe en formularios y contratos: textos, ✓, X y fecha.',
     'fill.sel_t': 'Arrastra el PDF a rellenar', 'fill.write': 'Escribe en las páginas',
+    'fill.hidden': 'Los campos ocultos del formulario se quitaron del archivo.',
     'fill.hint': 'Toca la página donde quieras escribir y teclea en el campo Texto. Arrastra un elemento para moverlo; tócalo para editarlo o quitarlo.',
     'fill.m_text': 'Texto', 'fill.m_check': '✓ Correcto', 'fill.m_cross': '✗ X', 'fill.m_date': 'Fecha de hoy',
     'fill.text': 'Texto', 'fill.text_ph': 'Toca la página y escribe aquí', 'fill.empty': 'Escribe…', 'fill.size': 'Tamaño',

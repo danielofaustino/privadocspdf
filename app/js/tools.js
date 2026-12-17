@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { buildZip } from './zip.js';
 import { rotationOf } from './cards.js';
 import { copyPages } from './copy-pages.js';
+import { deliver } from './hidden-data.js';
 import { enlarge } from './preview.js';
 import { sortable, moveTo, slide } from './sortable.js';
 
@@ -45,13 +46,13 @@ const merge = {
         for (let i = 0; i < files.length; i++) {
           prog.set(i / files.length, t('merge.merging', { name: files[i].name }));
           const src = await loadPdfLib(await bytesOf(files[i]), files[i].name);
-          const ps = await out.copyPages(src, src.getPageIndices());
+          const ps = await copyPages(out, src, src.getPageIndices());
           const rotation = rotationOf(files[i]); // turned on its card
           ps.forEach((p) => { if (rotation) p.setRotation(degrees((p.getRotation().angle + rotation) % 360)); out.addPage(p); });
         }
         prog.set(0.97, t('progress.saving'));
         const name = t('filename.merged');
-        res.success(name, download(await out.save(), name));
+        await deliver(res, out, name);
         prog.set(1, t('merge.pages', { n: out.getPageCount() }));
       },
     });
@@ -168,7 +169,7 @@ const organize = {
         const copies = await copyPages(out, src, order.map((it) => it.orig));
         copies.forEach((pg, i) => { pg.setRotation(degrees(((pg.getRotation().angle + order[i].rotation) % 360 + 360) % 360)); out.addPage(pg); });
         const name = `${baseName(file.name)}_${onlyMarked ? t('suffix.extracted') : t('suffix.organized')}.pdf`;
-        res.success(name, download(await out.save(), name));
+        await deliver(res, out, name);
       }
       saveBtn.onclick = () => save(false);
       extractBtn.onclick = () => save(true);
@@ -348,7 +349,7 @@ const watermark = {
             }
           }
           const name = `${baseName(files[a].name)}_${t('suffix.watermark')}.pdf`;
-          res.success(name, download(await doc.save(), name));
+          await deliver(res, doc, name);
         }
         prog.set(1, t('progress.done'));
       },
@@ -389,7 +390,7 @@ const pageNumbers = {
             page.drawText(tx, { x, y, size: fontSize, font, color: rgb(0.2, 0.2, 0.2) });
           });
           const name = `${baseName(files[a].name)}_${t('suffix.numbered')}.pdf`;
-          res.success(name, download(await doc.save(), name));
+          await deliver(res, doc, name);
         }
         prog.set(1, t('progress.done'));
       },
