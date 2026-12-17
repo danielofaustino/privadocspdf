@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.1] - 2026-12-17
+
+### Security
+- Redact, Organize and Split: pages left out, or painted black, could stay hidden inside
+  the new PDF when another page had a link to them, shared a form with them or used the
+  same list of images. Nothing of them is copied now. **Files with internal links that
+  were redacted with an earlier version should be redacted again from the original.**
+- Images → PDF: the PDF no longer carries the place, the date and the phone recorded in
+  the photo, nor the short video some phones store after it. The image is not changed.
+
+### Changed
+- Crop: the hint says that the part left out stays in the file, and to use Redact to
+  erase it.
+
 ## [0.17.0] - 2026-12-17
 
 ### Added
@@ -305,6 +319,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.17.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.1
 [0.17.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.0
 [0.16.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.16.0
 [0.15.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.15.0
