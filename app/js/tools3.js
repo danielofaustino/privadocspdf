@@ -6,6 +6,7 @@ import {
   progressPanel, resultsPanel,
 } from './core.js';
 import { t, lang, registerStrings } from './i18n.js';
+import { copyPages } from './copy-pages.js';
 
 const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
 // Where a legally binding (certified) signature can be made, by region.
@@ -229,11 +230,13 @@ const redact = {
           const src = await loadPdfLib(bytes);
           const out = await PDFDocument.create();
           const d = parseInt(dpi.value, 10);
-          const redacted = [];
+          const redacted = [...marks].filter(([, ms]) => ms.length).map(([i]) => i);
+          const untouched = Array.from({ length: doc.numPages }, (_, i) => i).filter((i) => !redacted.includes(i));
+          const copies = new Map((await copyPages(out, src, untouched)).map((p, k) => [untouched[k], p]));
           for (let i = 0; i < doc.numPages; i++) {
             prog.set(i / doc.numPages, t('redact.progress', { n: i + 1, t: doc.numPages }));
             const ms = marks.get(i);
-            if (!ms || !ms.length) { const [p] = await out.copyPages(src, [i]); out.addPage(p); continue; }
+            if (copies.has(i)) { out.addPage(copies.get(i)); continue; }
             const pg = await doc.getPage(i + 1);
             const vp = pg.getViewport({ scale: 1 });
             const canvas = await renderPageToCanvas(pg, d);
@@ -247,7 +250,6 @@ const redact = {
             const img = await out.embedJpg(await canvasBytes(canvas, 'image/jpeg', 0.92));
             canvas.width = canvas.height = 0;
             out.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
-            redacted.push(i);
           }
           out.setProducer('PrivaDocPDF'); out.setCreator('PrivaDocPDF');
           const output = await out.save();
