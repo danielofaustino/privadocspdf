@@ -142,4 +142,9 @@ export const GUIDES = {
     en: ['How to remove a PDF password', 'Type the current password of the file.', 'The tool does not crack passwords: you need to know the open password.'],
     es: ['Cómo quitar la contraseña de un PDF', 'Escribe la contraseña actual del archivo.', 'La herramienta no descubre contraseñas: debes conocer la de apertura.'],
   },
+  // A page of its own, without steps: its text is in app/js/security.js.
+  'security': {
+    h1: 'Segurança', title: 'Segurança: como seus PDFs ficam protegidos',
+    desc: 'O documento não sai do seu aparelho: veja as proteções do PrivaDocPDF e da Cloudflare, o que passa pela internet, e faça o teste você mesmo.',
+  },
 };

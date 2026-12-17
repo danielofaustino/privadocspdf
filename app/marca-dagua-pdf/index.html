@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Security: the browser blocks any connection outside this site.
      The user's files cannot be sent anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Colocar marca d'água em PDF grátis | PrivaDocPDF</title>
 <meta name="description" content="Coloque marca d'água em texto, como CONFIDENCIAL, em todas as páginas do PDF, direto no navegador. Grátis e sem enviar o arquivo para a internet.">
 <meta name="robots" content="index, follow">
@@ -61,7 +61,7 @@
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
     <span class="brand-text">Priva<b>Doc</b>PDF</span>
   </a>
-  <span class="header-badge" title="Todo o processamento é feito no seu navegador">Nada é enviado</span>
+  <a class="header-badge" href="../seguranca/" title="Todo o processamento é feito no seu navegador">Nada é enviado</a>
   <details id="support" class="support"></details>
   <div id="languages" class="languages" role="group" aria-label="Idioma"></div>
 </header>
