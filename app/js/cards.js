@@ -13,10 +13,11 @@ export const rotationOf = (file) => (rotations.get(file) || 0) % 360;
 
 /**
  * Grid of files. `reorder`: drag, ◀ ▶ and A–Z. `rotate`: a button that turns the file.
+ * `onOpen(file)`: what a click on the page does, instead of enlarging it.
  * `onChange(files)` runs after the person reorders, turns or removes.
- * Returns { element, add(files), clear(), files() }.
+ * Returns { element, add(files), replace(file, newFile), clear(), files() }.
  */
-export function fileGrid({ reorder = false, rotate = false, onChange }) {
+export function fileGrid({ reorder = false, rotate = false, onOpen, onChange }) {
   const items = []; // { file, card, before, after }, in the order on screen
   const grid = el('ul', { class: 'docs' });
   const summaryLabel = el('span');
@@ -29,7 +30,7 @@ export function fileGrid({ reorder = false, rotate = false, onChange }) {
 
   function create(file) {
     const it = { file };
-    const sheet = el('button', { type: 'button', class: 'doc-sheet', 'data-drag': true, 'aria-disabled': 'true', 'aria-label': t('preview.enlarge', { name: file.name }), onclick: () => { if (sheet.ariaDisabled !== 'true') enlarge(file, { origin: sheet, rotation: rotationOf(file) }); } });
+    const sheet = el('button', { type: 'button', class: 'doc-sheet', 'data-drag': true, 'aria-disabled': 'true', 'aria-label': t(onOpen ? 'cards.adjust' : 'preview.enlarge', { name: file.name }), onclick: () => { if (sheet.ariaDisabled === 'true') return; if (onOpen) onOpen(file); else enlarge(file, { origin: sheet, rotation: rotationOf(file) }); } });
     const info = el('small', { text: formatSize(file.size) });
     const mini = (extraClass, label, html, onclick) => el('button', { type: 'button', class: 'doc-btn ' + extraClass, title: label, 'aria-label': `${label} · ${file.name}`, html, onclick });
     it.before = reorder && mini('', t('organize.before'), '◀', () => move(it, -1));
@@ -48,7 +49,7 @@ export function fileGrid({ reorder = false, rotate = false, onChange }) {
     previewOf(file, () => items.includes(it)).then((p) => {
       if (p.url) {
         sheet.ariaDisabled = 'false';
-        sheet.append(el('img', { src: p.url, alt: '', draggable: 'false' }), el('span', { class: 'doc-zoom', 'aria-hidden': 'true', html: ZOOM_ICON }));
+        sheet.append(el('img', { src: p.url, alt: '', draggable: 'false' }), el('span', { class: 'doc-zoom', 'aria-hidden': 'true', html: onOpen ? ADJUST_ICON : ZOOM_ICON }));
         applyRotation();
         if (p.pages) {
           const pages = t(p.pages === 1 ? 'cards.page' : 'cards.pages', { n: p.pages });
@@ -103,6 +104,14 @@ export function fileGrid({ reorder = false, rotate = false, onChange }) {
       descending = false;
       update();
     },
+    replace(file, newFile) {
+      const i = items.findIndex((it) => it.file === file);
+      if (i < 0) return;
+      const it = create(newFile), old = items[i].card, focused = old.contains(document.activeElement);
+      items[i] = it; old.replaceWith(it.card);
+      if (focused) it.card.querySelector('.doc-sheet').focus({ preventScroll: true });
+      changed();
+    },
     clear() { items.length = 0; grid.replaceChildren(); update(); },
     files: () => items.map((it) => it.file),
   };
@@ -110,6 +119,7 @@ export function fileGrid({ reorder = false, rotate = false, onChange }) {
 
 const svg = (d, n) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ZOOM_ICON = svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3M11 8.5v5M8.5 11h5"/>', 16);
+const ADJUST_ICON = svg('<path d="M7 3v14h14"/><path d="M3 7h14v14"/>', 16);
 const ROTATE_ICON = svg('<path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 3.5v4h-4"/>', 16);
 const LOCK_ICON = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', 28);
 const SHEET_ICON = svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>', 28);
@@ -118,16 +128,16 @@ registerStrings({
   pt: {
     'cards.page': '1 página', 'cards.pages': '{n} páginas', 'cards.az': 'Ordenar de A a Z', 'cards.za': 'Ordenar de Z a A',
     'cards.order': '{n} arquivos. Arraste para mudar a ordem.', 'cards.order_tap': '{n} arquivos. Segure e arraste para mudar a ordem.',
-    'cards.position': '{name}: posição {n} de {total}',
+    'cards.position': '{name}: posição {n} de {total}', 'cards.adjust': 'Ajustar {name}',
   },
   en: {
     'cards.page': '1 page', 'cards.pages': '{n} pages', 'cards.az': 'Sort A to Z', 'cards.za': 'Sort Z to A',
     'cards.order': '{n} files. Drag to change the order.', 'cards.order_tap': '{n} files. Hold and drag to change the order.',
-    'cards.position': '{name}: position {n} of {total}',
+    'cards.position': '{name}: position {n} of {total}', 'cards.adjust': 'Adjust {name}',
   },
   es: {
     'cards.page': '1 página', 'cards.pages': '{n} páginas', 'cards.az': 'Ordenar de A a Z', 'cards.za': 'Ordenar de Z a A',
     'cards.order': '{n} archivos. Arrastra para cambiar el orden.', 'cards.order_tap': '{n} archivos. Mantén pulsado y arrastra para cambiar el orden.',
-    'cards.position': '{name}: posición {n} de {total}',
+    'cards.position': '{name}: posición {n} de {total}', 'cards.adjust': 'Ajustar {name}',
   },
 });

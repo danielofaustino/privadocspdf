@@ -33,6 +33,7 @@ Converta, organize e edite PDFs no dia a dia do escritório, direto no navegador
 - **Dividir PDF:** separa em vários arquivos — uma página por arquivo ou em blocos de N páginas (sai em ZIP).
 - **Recortar PDF:** corta as margens das páginas, com pré-visualização do que vai sobrar.
 - **Foto → PDF:** fotografe documentos com a câmera do celular (ou escolha imagens) e gere um PDF.
+- **Digitalizar documento:** fotografe papéis (ou traga as fotos) e gere um PDF limpo: acha a folha, endireita, permite ajustar as bordas e aplicar preto e branco, cinza ou cores sem sombra.
 - **Ocultar dados (redação):** apaga de verdade CPF, nomes, e-mails ou qualquer área marcada — o conteúdo é removido, não só coberto.
 - **Assinar PDF:** desenhe, digite ou envie sua assinatura e posicione nas páginas (assinatura visual; a ferramenta indica onde fazer a assinatura com validade jurídica no Brasil, em Portugal, na UE e em outros países).
 - **Proteger com senha:** criptografa o PDF com AES-256 (com restrições opcionais de impressão, cópia e edição).
@@ -117,6 +118,7 @@ Great for locked-down corporate PCs that block software installation: just open 
 - **Split PDF:** separate into several files — one page per file or in blocks of N pages (delivered as a ZIP).
 - **Crop PDF:** trim page margins, with a live preview of what will remain.
 - **Photo → PDF:** snap documents with your phone camera (or pick images) and build a PDF.
+- **Scan document:** take photos of papers (or bring them) and get a clean PDF: finds the sheet, straightens it, lets you adjust the edges and apply black and white, gray or shadow-free color.
 - **Redact PDF:** truly removes IDs, names, e-mails or any marked area — the content is erased, not just covered.
 - **Sign PDF:** draw, type or upload your signature and place it on the pages (visual signature; the tool points to where a legally binding signature can be made in Brazil, Portugal, the EU and other countries).
 - **Protect with password:** encrypts the PDF with AES-256 (optional printing, copying and editing restrictions).

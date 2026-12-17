@@ -37,6 +37,13 @@ export const GUIDES = {
     en: ['How to turn a photo into a PDF', 'Check the photos, remove the bad ones and choose the page size.', 'Use good light and fit the whole sheet in the frame. To search the text, run the PDF through OCR afterwards.'],
     es: ['Cómo convertir una foto en PDF', 'Revisa las fotos, quita las que no sirvan y elige el tamaño de página.', 'Usa buena luz y encuadra la hoja completa. Para buscar en el texto, pasa después el PDF por el OCR.'],
   },
+  'scan': {
+    type: 'photo', h1: 'Digitalizar documento', title: 'Digitalizar documento pelo celular e gerar PDF grátis',
+    desc: 'Scanner de documentos no navegador: fotografe, ajuste as bordas, deixe em preto e branco e gere o PDF. Grátis, sem instalar aplicativo e sem enviar as fotos para a internet.',
+    pt: ['Como digitalizar um documento', 'Ajuste as bordas da folha, escolha o efeito (cores, preto e branco ou cinza) e toque em “Gerar PDF”.', 'Coloque o papel sobre uma superfície de cor diferente, com boa luz. Para buscar e copiar o texto, passe o PDF pelo OCR depois.'],
+    en: ['How to scan a document', 'Adjust the edges of the sheet, pick the effect (color, black and white or gray) and press “Create PDF”.', 'Place the paper on a surface of another color, in good light. To search and copy the text, run the PDF through OCR afterwards.'],
+    es: ['Cómo escanear un documento', 'Ajusta los bordes de la hoja, elige el efecto (color, blanco y negro o gris) y pulsa “Crear PDF”.', 'Coloca el papel sobre una superficie de otro color, con buena luz. Para buscar y copiar el texto, pasa después el PDF por el OCR.'],
+  },
   'merge': {
     type: 'pdfs', h1: 'Juntar PDFs', title: 'Juntar PDF grátis e sem enviar arquivos',
     desc: 'Junte vários PDFs em um só arquivo, na ordem que quiser, direto no navegador. Grátis, sem cadastro e sem enviar os documentos para a internet.',
