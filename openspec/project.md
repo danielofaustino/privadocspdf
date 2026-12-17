@@ -76,5 +76,6 @@ Every feature or fix ships as one version. In the same pull request:
 - `app/js/scan.js` — scan documents: camera, page editor, PDF.
 - `app/js/scan-image.js` — finds the sheet in a photo, straightens it, applies the effects.
 - `app/js/copy-pages.js` — copies pages without anything from the pages left behind.
+- `app/js/security.js` — the security page and its test. Claims must match the site.
 - `app/js/zip.js` — ZIP writer (store method).
 - `netlify.toml` — publish folder, security headers, content types, caching.

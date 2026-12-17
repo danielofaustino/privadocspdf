@@ -21,6 +21,7 @@ export const PAGES = {
   'sign': 'assinar-pdf',
   'protect': 'proteger-pdf',
   'unlock': 'desbloquear-pdf',
+  'security': 'seguranca', // not a tool: js/security.js
 };
 
 // Ids used by the old #/t/<id> links, from before the tool pages existed → current id.

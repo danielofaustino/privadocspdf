@@ -2,8 +2,10 @@
 // app/index.html. Run after changing index.html, pages.js or guides.mjs:
 //   node scripts/generate-pages.mjs           writes the files
 //   node scripts/generate-pages.mjs --check   fails if they are out of date, or if the
-//                                             version and the changelog disagree
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+//                                             version and the changelog disagree, or if a
+//                                             file in app/lib/ is not the one we verified
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { PAGES } from '../app/js/pages.js';
 import { VERSION } from '../app/js/version.js';
 import { GUIDES } from './guides.mjs';
@@ -55,9 +57,9 @@ function page(id, folder) {
   if (!g) throw new Error(`No guide for "${id}" in scripts/guides.mjs`);
   const url = SITE + folder + '/', title = esc(`${g.title} | ${BRAND}`), desc = esc(g.desc);
   const data = JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'WebApplication', name: `${g.h1} — ${BRAND}`, url, description: g.desc,
-    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', inLanguage: ['pt-BR', 'en', 'es'],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    '@context': 'https://schema.org', '@type': g.pt ? 'WebApplication' : 'WebPage', name: `${g.h1} — ${BRAND}`, url, description: g.desc,
+    ...(g.pt && { applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web' }), inLanguage: ['pt-BR', 'en', 'es'],
+    ...(g.pt && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' } }),
   }, null, 2).replace(/</g, '\\u003c');
 
   let h = base;
@@ -70,8 +72,9 @@ function page(id, folder) {
   h = replaceOnce(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
   h = replaceOnce(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${data}\n</script>`);
   h = replaceOnce(h, /<noscript>[\s\S]*?<\/noscript>/, '<noscript><p class="notice">Ative o JavaScript para usar a ferramenta. / Enable JavaScript to use the tool. / Activa JavaScript para usar la herramienta.</p></noscript>');
-  h = replaceOnce(h, '<main id="stage" class="stage"></main>', `<main id="stage" class="stage">\n  <h1>${esc(g.h1)}</h1>\n  <p class="sub">${desc}</p>\n${guide(g)}\n  </main>`);
+  h = replaceOnce(h, '<main id="stage" class="stage"></main>', `<main id="stage" class="stage">\n  <h1>${esc(g.h1)}</h1>\n  <p class="sub">${desc}</p>\n${g.pt ? guide(g) + '\n' : ''}  </main>`);
   h = replaceOnce(h, 'class="brand" href="./"', 'class="brand" href="../"');
+  h = replaceOnce(h, 'class="header-badge" href="seguranca/"', 'class="header-badge" href="../seguranca/"');
   h = replaceOnce(h, 'href="style.css"', 'href="../style.css"');
   h = replaceOnce(h, 'src="app.js"', 'src="../app.js"');
   h = replaceOnce(h, '<body>', '<body class="in-tool">');
@@ -88,9 +91,19 @@ ${['', ...Object.values(PAGES).map((p) => p + '/')].map((p) => `  <url><loc>${SI
 `);
 
 const outdated = [...outputs].filter(([file, txt]) => { const u = new URL(file, APP); return !existsSync(u) || readFileSync(u, 'utf8') !== txt; });
+// The security policy is written in three places; the headers add who may frame the page.
+const policies = ['app/_headers', 'netlify.toml'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8').match(/Content-Security-Policy(?:: | = ")([^"\n]*)/)[1]);
+const inPage = base.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
+if (policies.some((p) => p !== `${inPage}; frame-ancestors 'none'`)) { console.error('The Content-Security-Policy differs between app/index.html, app/_headers and netlify.toml.'); process.exit(1); }
+
 if (process.argv.includes('--check')) {
   const released = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8').match(/^## \[(\d[^\]]*)\]/m)?.[1];
   if (released !== VERSION) { console.error(`app/js/version.js says ${VERSION}, the newest entry of CHANGELOG.md says ${released}.`); process.exit(1); }
+  // After updating a library on purpose: cd app/lib && find . -type f | LC_ALL=C sort | xargs sha256sum > ../../scripts/lib-hashes.txt
+  const lib = new URL('lib/', APP), known = new Map(readFileSync(new URL('lib-hashes.txt', import.meta.url), 'utf8').trim().split('\n').map((l) => [l.slice(68), l.slice(0, 64)]));
+  const found = readdirSync(lib, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.split('/app/lib/')[1].replace(/^\//, ''));
+  const changed = [...new Set([...known.keys(), ...found])].filter((f) => !found.includes(f) || createHash('sha256').update(readFileSync(new URL(f, lib))).digest('hex') !== known.get(f));
+  if (changed.length) { console.error('Not the verified library files:\n' + changed.map((f) => '  app/lib/' + f).join('\n')); process.exit(1); }
   if (outdated.length) { console.error('Out of date:\n' + outdated.map(([a]) => '  app/' + a).join('\n') + '\nRun: node scripts/generate-pages.mjs'); process.exit(1); }
   console.log(`${outputs.size} files up to date.`);
 } else {
