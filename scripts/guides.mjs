@@ -147,4 +147,9 @@ export const GUIDES = {
     h1: 'Segurança', title: 'Segurança: como seus PDFs ficam protegidos',
     desc: 'O documento não sai do seu aparelho: veja as proteções do PrivaDocPDF e da Cloudflare, o que passa pela internet, e faça o teste você mesmo.',
   },
+  // Same here: its text is in app/js/install-page.js.
+  'install': {
+    h1: 'Instalar o aplicativo', title: 'Instalar o app de PDF no iPhone, Android e computador',
+    desc: 'Passo a passo para instalar o PrivaDocPDF no iPhone, no Android e no computador. Grátis, funciona sem internet e não envia seus documentos.',
+  },
 };

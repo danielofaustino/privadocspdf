@@ -93,9 +93,10 @@ ${['', ...Object.values(PAGES).map((p) => p + '/')].map((p) => `  <url><loc>${SI
 `);
 
 // What the service worker (app/sw.js) stores, with the hash of each file: last, since it
-// depends on the pages above. OCR is heavy and most visits do not use it: on first use.
+// depends on the pages above. OCR and the animations of the install page are heavy and most
+// visits do not use them: on first use.
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
-const ON_FIRST_USE = /^lib\/(lang|tesseract-core)\/|^lib\/tesseract\/worker/;
+const ON_FIRST_USE = /^img\/|^lib\/(lang|tesseract-core)\/|^lib\/tesseract\/worker/;
 const NOT_STORED = /^(_headers|sw\.js|files\.js|og\.png|robots\.txt|sitemap\.xml)$|^\.|\/LICENSE|\.md$/;
 const every = readdirSync(APP, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.split('/app/').pop().replace(/^\//, ''));
 const stored = [...new Set([...every, ...outputs.keys()])].filter((f) => !NOT_STORED.test(f)).sort()
