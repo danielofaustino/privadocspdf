@@ -1,0 +1,5 @@
+- [x] 1. One place to open PDFs, with clear refusals
+- [x] 2. Tools that read and tools that change
+- [x] 3. Notice in Redact
+- [x] 4. Tests: 15 tools with a password, with restrictions and damaged
+- [ ] 5. Remove the notice in Redact after some months
