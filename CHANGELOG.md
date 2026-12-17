@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-17
+
+### Added
+- The site can be installed as an app on Android, iPhone, iPad and computers, with its own
+  icon. An invitation appears after saving a file, with the steps on iPhone.
+- It opens and works without a connection after the first visit. Only the files of the site
+  are kept on the device, never the documents. OCR needs a connection on first use.
+- Installed on iPhone and iPad, results are saved through the Share menu.
+
+### Changed
+- Search engines are asked not to quote the message shown when the app does not start.
+
+### Security
+- Each stored file is checked against its hash, and a version is used only when complete.
+
 ## [0.18.2] - 2026-12-17
 
 ### Fixed
@@ -359,6 +374,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.19.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.19.0
 [0.18.2]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.2
 [0.18.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.1
 [0.18.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.0

@@ -21,6 +21,12 @@
 /lib/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The worker that keeps the site offline, and its list: always the newest.
+/sw.js
+  Cache-Control: no-cache
+/files.js
+  Cache-Control: no-cache
+
 # The page itself: always revalidate.
 /
   Cache-Control: no-cache

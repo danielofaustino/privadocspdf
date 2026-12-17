@@ -462,6 +462,25 @@ button, summary, label, a { touch-action: manipulation; }
 .cam-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
 .cam-area + .hint, .cam-area ~ .docs-box { margin-top: .875rem; }
 
+/* ---- Install as an app ---- */
+.install-invite { display: flex; align-items: center; gap: .875rem; margin-top: 1rem; padding: .875rem 1rem; border-radius: var(--radius); background: var(--well); }
+.install-icon { flex: none; display: grid; color: var(--primary); }
+.install-invite .invite-text { flex: 1; min-width: 0; }
+.install-invite .invite-text p { margin: .125rem 0 0; font-size: .9375rem; color: var(--muted); line-height: 1.4; }
+.install-invite .btn { flex: none; background: #fff; }
+.install-invite .lightbox-btn { background: none; color: var(--muted); }
+.footer-link { padding: .25rem 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.footer-link:hover { color: var(--text); text-decoration: underline; }
+.install-steps { width: min(24rem, calc(100vw - 2rem)); margin: auto; padding: 1.5rem; border: 0; border-radius: var(--radius); background: #fff; color: var(--text); box-shadow: var(--shadow-high); }
+.install-steps::backdrop { background: rgba(0,0,0,.5); animation: fade-in .2s ease-out; }
+.install-steps h2 { font-size: 1.375rem; letter-spacing: -.02em; }
+.install-steps ol { margin: 1rem 0; padding-left: 1.375rem; font-size: 1.0625rem; line-height: 1.4; }
+.install-steps li { padding: .4375rem 0; }
+.install-steps li::marker { font-weight: 700; color: var(--primary); }
+.share-sign { display: inline-grid; vertical-align: -.3125rem; color: var(--primary); }
+.install-steps .btn { width: 100%; margin-top: 1rem; }
+@media (max-width: 480px) { .install-invite { flex-wrap: wrap; } .install-invite .invite-text { flex-basis: calc(100% - 8rem); } .install-invite .btn { order: 1; flex: 1 1 100%; } }
+
 /* ---- Security page ---- */
 .header-badge { text-decoration: none; border-radius: var(--radius-s); }
 .header-badge:hover, .strip-link:hover { text-decoration: underline; }
@@ -678,7 +697,7 @@ button, summary, label, a { touch-action: manipulation; }
   .languages { padding: 0 .1875rem; }
   .languages button { height: 38px; min-width: 36px; margin: 3px 0; position: relative; }
   .languages button::after { content: ""; position: absolute; inset: -3px 0; } /* 44px to the finger */
-  .footer li a { padding: .625rem 0; }
+  .footer li a, .footer-link { padding: .625rem 0; }
   .nav-item { min-height: 44px; }
   .btn, .tab, .support-option { min-height: 44px; }
   .field input:not([type="checkbox"], [type="range"], [type="color"]), .field select, .nav-search, .search input, .password-row input, .guide-row select { font-size: 1rem; min-height: 44px; }

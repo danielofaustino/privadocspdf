@@ -25,8 +25,12 @@ The system SHALL NOT store the content of user files between sessions (no
 - **THEN** no file or processed content SHALL remain stored
 
 ### Requirement: Works offline
-Once the page is loaded, the tools SHALL work without a connection. OCR SHALL need a
-connection only on first use, and the site SHALL say so.
+After the first visit, the site SHALL open and the tools SHALL work without a connection.
+OCR SHALL need a connection only on first use, and the site SHALL say so.
+
+#### Scenario: Opening without a connection
+- **WHEN** the user visited the site once and opens it again with the connection off
+- **THEN** the home page and the tools SHALL open and work
 
 #### Scenario: Connection off on the home page
 - **WHEN** the user opens the home page, waits for it to load and turns the
@@ -57,3 +61,11 @@ information the user cannot see and was not told about.
 #### Scenario: Cropping
 - **WHEN** the user crops a PDF
 - **THEN** the system SHALL say that the part left out stays in the file
+
+### Requirement: Only the site is stored
+The offline copy SHALL contain only files published with the site, each checked against its
+expected hash. User files and results SHALL NOT pass through it.
+
+#### Scenario: A file changed on the way
+- **WHEN** a downloaded file does not match its hash
+- **THEN** that version SHALL be refused and the previous one SHALL stay in use
