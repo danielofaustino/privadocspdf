@@ -7,6 +7,7 @@ import {
 import { t } from './i18n.js';
 import { buildZip } from './zip.js';
 import { rotationOf } from './cards.js';
+import { copyPages } from './copy-pages.js';
 import { enlarge } from './preview.js';
 import { sortable, moveTo, slide } from './sortable.js';
 
@@ -166,7 +167,7 @@ const organize = {
         let order = items.filter((it) => !it.removed);
         if (onlyMarked) order = order.filter((it) => it.marked);
         if (!order.length) { res.error(onlyMarked ? t('organize.mark_one') : t('organize.no_page')); return; }
-        const copies = await out.copyPages(src, order.map((it) => it.orig));
+        const copies = await copyPages(out, src, order.map((it) => it.orig));
         copies.forEach((pg, i) => { pg.setRotation(degrees(((pg.getRotation().angle + order[i].rotation) % 360 + 360) % 360)); out.addPage(pg); });
         const name = `${baseName(file.name)}_${onlyMarked ? t('suffix.extracted') : t('suffix.organized')}.pdf`;
         res.success(name, download(await out.save(), name));
@@ -220,11 +221,40 @@ const imagesToPdf = {
 async function embedImage(out, file) {
   const bytes = await bytesOf(file), name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
   const jpg = type === 'image/jpeg' || /\.jpe?g$/.test(name);
-  if (jpg && jpegOrientation(bytes) === 1) return out.embedJpg(bytes);
+  // The PDF would carry the notes of the photo: the place, the date, the phone.
+  const clean = jpg && jpegOrientation(bytes) === 1 && withoutPhotoData(bytes);
+  if (clean) return out.embedJpg(clean);
   if (type === 'image/png' || name.endsWith('.png')) return out.embedPng(bytes);
   const bmp = await createImageBitmap(new Blob([bytes]));
   const c = el('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
   return jpg ? out.embedJpg(await canvasToBytes(c, 'image/jpeg', 0.92)) : out.embedPng(await canvasToBytes(c, 'image/png'));
+}
+/**
+ * The same JPEG, pixel by pixel, without what is not image: notes (EXIF with the place,
+ * XMP, comments) and whatever comes after its end, where phones keep a short video.
+ * Null when the file cannot be followed: then it is redrawn.
+ */
+export function withoutPhotoData(b) {
+  const parts = [b.subarray(0, 2)];
+  let p = 2;
+  while (p + 3 < b.length && b[p] === 0xFF) {
+    const kind = b[p + 1];
+    if (kind === 0xFF) { p++; continue; } // padding
+    if (kind === 0xD9) { parts.push(b.subarray(p, p + 2)); return joined(parts); }
+    let end = p + 2 + (b[p + 2] << 8 | b[p + 3]);
+    const needed = kind < 0xE0 || kind === 0xE0 || kind === 0xEE; // 0xEE: how the colors are stored
+    if (kind === 0xDA) while (end < b.length && !(b[end] === 0xFF && b[end + 1] !== 0 && (b[end + 1] < 0xD0 || b[end + 1] > 0xD7))) end++;
+    if (needed) parts.push(b.subarray(p, Math.min(end, b.length)));
+    p = end;
+  }
+  if (p < b.length || parts.length < 3) return null;
+  return joined([...parts, new Uint8Array([0xFF, 0xD9])]); // cut short: what there is, closed
+}
+function joined(parts) {
+  const all = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
+  let at = 0;
+  for (const x of parts) { all.set(x, at); at += x.length; }
+  return all;
 }
 // Phones store the photo as the sensor saw it plus a note on how to turn it (EXIF tag
 // 0x0112). A PDF ignores the note, so those photos are redrawn upright. 1 = nothing to do.

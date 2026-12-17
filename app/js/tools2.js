@@ -7,6 +7,7 @@ import {
 import { t } from './i18n.js';
 import { buildZip } from './zip.js';
 import { fileGrid } from './cards.js';
+import { copyPages } from './copy-pages.js';
 
 const { PDFDocument, degrees } = PDFLib;
 const mm = (v) => v * 72 / 25.4;
@@ -69,7 +70,7 @@ const split = {
           for (let start = 0; start < total; start += size) {
             const end = Math.min(start + size, total);
             const out = await PDFDocument.create();
-            const copies = await out.copyPages(src, Array.from({ length: end - start }, (_, k) => start + k));
+            const copies = await copyPages(out, src, Array.from({ length: end - start }, (_, k) => start + k));
             copies.forEach((p) => out.addPage(p));
             const suffix = end - start === 1 ? `${start + 1}` : `${start + 1}-${end}`;
             parts.push({ name: `${baseName(f.name)}_${suffix}.pdf`, data: await out.save() });
