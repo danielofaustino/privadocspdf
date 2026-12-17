@@ -77,7 +77,7 @@ Para desenvolver localmente, sirva a pasta `app` por HTTP (abrir o `index.html` 
 python3 -m http.server 8080 -d app
 ```
 
-As páginas de cada ferramenta (`app/juntar-pdf/` etc.) e o `sitemap.xml` são gerados e versionados. Depois de mudar `app/index.html`, `app/js/paginas.js` ou `scripts/guias.mjs`, rode `node scripts/gerar-paginas.mjs`.
+As páginas de cada ferramenta (`app/juntar-pdf/` etc.) e o `sitemap.xml` são gerados e versionados. Depois de mudar `app/index.html`, `app/js/pages.js` ou `scripts/guides.mjs`, rode `node scripts/generate-pages.mjs`.
 
 ### Como funciona
 
@@ -103,7 +103,7 @@ Great for locked-down corporate PCs that block software installation: just open 
 ### Tools
 
 - **Searchable PDF (OCR):** keeps each page's image and adds an invisible text layer you can search (Ctrl+F), select and copy. Includes a **review** step for low-confidence words (ideal for lot numbers and dates) and stroke **thickening** for faxes and poor copies.
-- **Merge PDFs:** combine several PDFs into one, in the order you choose (by dragging).
+- **Merge PDFs:** combine several PDFs into one, in the order you choose. Shows the first page of each file; drag to reorder.
 - **Organize pages:** reorder by dragging, **rotate**, **delete**, **split** and **extract** marked pages.
 - **Images → PDF:** turn JPG, PNG and other images into a PDF, one per page (image size or A4).
 - **PDF → Images:** export each page as PNG or JPG and download them all in a ZIP.
@@ -161,7 +161,7 @@ For local development, serve the `app` folder over HTTP (opening `index.html` st
 python3 -m http.server 8080 -d app
 ```
 
-The tool pages (`app/juntar-pdf/` and so on) and `sitemap.xml` are generated and committed. After changing `app/index.html`, `app/js/paginas.js` or `scripts/guias.mjs`, run `node scripts/gerar-paginas.mjs`.
+The tool pages (`app/juntar-pdf/` and so on) and `sitemap.xml` are generated and committed. After changing `app/index.html`, `app/js/pages.js` or `scripts/guides.mjs`, run `node scripts/generate-pages.mjs`.
 
 ### How it works
 

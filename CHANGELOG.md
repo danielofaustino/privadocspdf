@@ -5,7 +5,23 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.16.0] - 2026-12-17
+
+### Added
+- The footer shows the version of the site, linked to this changelog.
+- `node scripts/generate-pages.mjs --check` also fails when the version and this
+  changelog disagree.
+
+### Changed
+- The whole codebase is in English: identifiers, file names, CSS classes,
+  translation keys and comments. The site looks and works the same, the addresses
+  did not change, and old `#/t/<id>` links still open the right tool.
+- `scripts/gerar-paginas.mjs` is now `scripts/generate-pages.mjs`, and
+  `scripts/guias.mjs` is `scripts/guides.mjs`.
+- OpenSpec: the specs are in English and up to date with every shipped change; the
+  finished changes were archived.
+
+## [0.15.0] - 2026-12-17
 
 ### Added
 - The chosen files appear as cards with their first page, name and number of
@@ -14,6 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (hold first on a touch screen), moved with ◀ ▶ or sorted by name.
 - Merge PDFs: a file can be turned on its card, and is saved that way.
 - Click a page to enlarge it and leaf through the PDF. Also in Organize pages.
+
+### Fixed
+- Merge PDFs: a password-protected file came out as blank pages. It now says which
+  file is protected.
+- Photo → PDF: choosing several images at once added only the first one.
+- Images → PDF: photos taken with the phone upright came out sideways.
+- Organize pages: dragging did not work on touch screens.
+
+## [0.14.0] - 2026-12-16
+
+### Added
 - On phones the tool menu follows the finger: it can be dragged closed, flicked
   or reversed halfway.
 - Support for the system settings for less transparency and more contrast.
@@ -29,11 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   links and the options are the same.
 
 ### Fixed
-- Merge PDFs: a password-protected file came out as blank pages. It now says which
-  file is protected.
-- Photo → PDF: choosing several images at once added only the first one.
-- Images → PDF: photos taken with the phone upright came out sideways.
-- Organize pages: dragging did not work on touch screens.
 - On phones the tool menu was taller than the screen and did not scroll, so the
   last tools could not be reached.
 
@@ -269,21 +291,25 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
-[0.12.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.12.0
-[0.11.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.1
-[0.11.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.11.0
-[0.10.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.10.0
-[0.9.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.9.0
-[0.8.3]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.3
-[0.8.2]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.2
-[0.8.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.1
-[0.8.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.8.0
-[0.7.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.7.0
-[0.6.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.6.0
-[0.5.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.5.0
-[0.4.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.1
-[0.4.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.4.0
-[0.3.1]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.3.1
-[0.3.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.3.0
-[0.2.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.2.0
-[0.1.0]: https://github.com/danielofaustino/pdf-ocr-portable/releases/tag/v0.1.0
+[0.16.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.16.0
+[0.15.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.15.0
+[0.14.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.14.0
+[0.13.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.13.0
+[0.12.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.12.0
+[0.11.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.11.1
+[0.11.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.11.0
+[0.10.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.10.0
+[0.9.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.9.0
+[0.8.3]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.8.3
+[0.8.2]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.8.2
+[0.8.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.8.1
+[0.8.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.8.0
+[0.7.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.7.0
+[0.6.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.6.0
+[0.5.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.5.0
+[0.4.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.4.1
+[0.4.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.4.0
+[0.3.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.3.1
+[0.3.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.3.0
+[0.2.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.2.0
+[0.1.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.1.0

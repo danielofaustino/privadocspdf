@@ -1,10 +1,10 @@
-// Núcleo compartilhado — utilidades, carregamento de PDF e componentes de UI.
-// Tudo roda no navegador; nenhuma destas funções faz requisição de rede externa.
+// Shared core: utilities, PDF loading and UI components.
+// Everything runs in the browser; none of these functions makes an external request.
 import * as pdfjsLib from '../lib/pdfjs/pdf.min.mjs';
 import { t } from './i18n.js';
-import { gradeDeArquivos } from './cartoes.js';
+import { fileGrid } from './cards.js';
 
-const BASE = new URL('../', import.meta.url); // pasta app/
+const BASE = new URL('../', import.meta.url); // the app/ folder
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs/pdf.worker.min.mjs', BASE).href;
 
 export { pdfjsLib };
@@ -12,8 +12,8 @@ export const PDFLib = window.PDFLib;
 export const appUrl = (p) => new URL(p, BASE).href;
 
 // ---------- DOM ----------
-export const $ = (sel, raiz = document) => raiz.querySelector(sel);
-export const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 export function el(tag, props = {}, kids = []) {
   const e = document.createElement(tag);
@@ -31,85 +31,85 @@ export function el(tag, props = {}, kids = []) {
   return e;
 }
 
-// ---------- Texto / formato ----------
-export function fmtTamanho(b) {
+// ---------- Text / format ----------
+export function formatSize(b) {
   if (b < 1024) return b + ' B';
   if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' KB';
   return (b / 1024 / 1024).toFixed(1) + ' MB';
 }
-export const nomeBase = (n) => n.replace(/\.[^.]+$/, '');
+export const baseName = (n) => n.replace(/\.[^.]+$/, '');
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/** "3-5, 8, 10-" -> [2,3,4,7,9,...] (base 0). Vazio = todas. */
-export function interpretarPaginas(texto, total) {
-  const txt = (texto || '').trim().toLowerCase();
+/** "3-5, 8, 10-" -> [2,3,4,7,9,...] (0-based). Empty = all. */
+export function parsePages(text, total) {
+  const txt = (text || '').trim().toLowerCase();
   if (!txt || txt === 'todas' || txt === 'all') return [...Array(total).keys()];
   const res = new Set();
-  for (const parte of txt.split(/[,;\s]+/).filter(Boolean)) {
-    const m = parte.match(/^(\d*)\s*-\s*(\d*)$/);
+  for (const part of txt.split(/[,;\s]+/).filter(Boolean)) {
+    const m = part.match(/^(\d*)\s*-\s*(\d*)$/);
     if (m) {
       const a = m[1] ? parseInt(m[1], 10) : 1;
       const b = m[2] ? parseInt(m[2], 10) : total;
-      if (a < 1 || b < a) throw new Error(t('err.intervalo', { p: parte }));
+      if (a < 1 || b < a) throw new Error(t('err.range', { p: part }));
       for (let i = a; i <= Math.min(b, total); i++) res.add(i - 1);
-    } else if (/^\d+$/.test(parte)) {
-      const n = parseInt(parte, 10);
-      if (n < 1 || n > total) throw new Error(t('err.pagina', { n, total }));
+    } else if (/^\d+$/.test(part)) {
+      const n = parseInt(part, 10);
+      if (n < 1 || n > total) throw new Error(t('err.page', { n, total }));
       res.add(n - 1);
-    } else throw new Error(t('err.nao_entendi', { p: parte }));
+    } else throw new Error(t('err.not_understood', { p: part }));
   }
-  if (!res.size) throw new Error(t('err.nenhuma_pagina'));
+  if (!res.size) throw new Error(t('err.no_page'));
   return [...res].sort((x, y) => x - y);
 }
 
-export function rotuloPaginas(idx) {
-  const partes = [];
+export function pagesLabel(idx) {
+  const parts = [];
   for (let i = 0; i < idx.length; i++) {
     let j = i;
     while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
-    partes.push(i === j ? `${idx[i] + 1}` : `${idx[i] + 1}-${idx[j] + 1}`);
+    parts.push(i === j ? `${idx[i] + 1}` : `${idx[i] + 1}-${idx[j] + 1}`);
     i = j;
   }
-  const s = partes.join('_');
+  const s = parts.join('_');
   return s.length > 40 ? 'selecao' : s;
 }
 
 // ---------- Download ----------
-export function baixar(bytes, nome, tipo = 'application/pdf') {
-  const arquivo = new File([bytes], nome, { type: tipo });
-  const url = URL.createObjectURL(arquivo);
-  saidas.set(url, arquivo);
-  const a = el('a', { href: url, download: nome });
+export function download(bytes, name, type = 'application/pdf') {
+  const file = new File([bytes], name, { type });
+  const url = URL.createObjectURL(file);
+  outputs.set(url, file);
+  const a = el('a', { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   return url;
 }
 
 // Saved files stay available ("download again", "continue with this file") until
 // the result is cleared or the user leaves the tool.
-const saidas = new Map(); // url → File
-export const arquivoDe = (url) => saidas.get(url);
-export function liberarSaidas(urls = [...saidas.keys()]) {
+const outputs = new Map(); // url → File
+export const fileOf = (url) => outputs.get(url);
+export function releaseOutputs(urls = [...outputs.keys()]) {
   for (const url of urls) {
-    saidas.delete(url);
+    outputs.delete(url);
     setTimeout(() => URL.revokeObjectURL(url), 60000); // a download may still be starting
   }
 }
 
 // ---------- PDF ----------
-export async function bytesDe(file) { return new Uint8Array(await file.arrayBuffer()); }
+export async function bytesOf(file) { return new Uint8Array(await file.arrayBuffer()); }
 
-export async function carregarPdfLib(bytes) {
+export async function loadPdfLib(bytes) {
   try {
     return await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
   } catch (e) {
-    throw new Error(t('err.abrir'));
+    throw new Error(t('err.open'));
   }
 }
-export function carregarPdfjs(bytes, opcoes = {}) {
-  return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, ...opcoes });
+export function loadPdfjs(bytes, options = {}) {
+  return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, ...options });
 }
 
-export async function renderPaginaCanvas(page, dpi) {
+export async function renderPageToCanvas(page, dpi) {
   const vp = page.getViewport({ scale: dpi / 72 });
   const canvas = el('canvas');
   canvas.width = Math.max(1, Math.floor(vp.width));
@@ -119,15 +119,15 @@ export async function renderPaginaCanvas(page, dpi) {
   await page.render({ canvas, canvasContext: ctx, viewport: vp, background: 'rgb(255,255,255)' }).promise;
   return canvas;
 }
-export function canvasBytes(canvas, tipo = 'image/jpeg', q = 0.85) {
-  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error(t('err.imagem'))), tipo, q));
+export function canvasBytes(canvas, type = 'image/jpeg', q = 0.85) {
+  return new Promise((ok, fail) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : fail(new Error(t('err.image'))), type, q));
 }
 
-// The page fitted in `maxLado` pixels. `giro`: extra rotation, in degrees.
-export async function desenharPagina(page, maxLado, giro = 0) {
-  const rotation = (page.rotate + giro) % 360;
+// The page fitted in `maxSide` pixels. `extraRotation`: extra rotation, in degrees.
+export async function drawPage(page, maxSide, extraRotation = 0) {
+  const rotation = (page.rotate + extraRotation) % 360;
   const vp1 = page.getViewport({ scale: 1, rotation });
-  const vp = page.getViewport({ scale: maxLado / Math.max(vp1.width, vp1.height), rotation });
+  const vp = page.getViewport({ scale: maxSide / Math.max(vp1.width, vp1.height), rotation });
   const canvas = el('canvas');
   canvas.width = Math.max(1, Math.ceil(vp.width));
   canvas.height = Math.max(1, Math.ceil(vp.height));
@@ -136,195 +136,195 @@ export async function desenharPagina(page, maxLado, giro = 0) {
   await page.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
   return canvas;
 }
-export async function miniaturaDePagina(page, maxLado = 240) {
-  const canvas = await desenharPagina(page, maxLado);
+export async function pageThumbnail(page, maxSide = 240) {
+  const canvas = await drawPage(page, maxSide);
   return { url: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
 }
 
-// ---------- Componente: seleção de arquivos ----------
+// ---------- Component: file picker ----------
 // Main pointer is a finger: the pickers say "tap" instead of "drag"/"click".
-const TOQUE = matchMedia('(pointer: coarse)').matches;
-const MENOS_MOVIMENTO = matchMedia('(prefers-reduced-motion: reduce)');
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 
-function aceita(accept, file) {
+function accepts(accept, file) {
   if (!accept || accept === '*') return true;
-  const nome = file.name.toLowerCase(), tipo = (file.type || '').toLowerCase();
-  return accept.split(',').map((s) => s.trim().toLowerCase()).some((regra) => {
-    if (regra.endsWith('/*')) return tipo.startsWith(regra.slice(0, -1));
-    if (regra.startsWith('.')) return nome.endsWith(regra);
-    return tipo === regra;
+  const name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
+  return accept.split(',').map((s) => s.trim().toLowerCase()).some((rule) => {
+    if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
+    if (rule.startsWith('.')) return name.endsWith(rule);
+    return type === rule;
   });
 }
 
 // The picker on screen, so the page can hand files to it (drop anywhere, files
 // chosen on the home page, the result of another tool).
-let seletorAtual = null;
-export const seletorNaTela = () => seletorAtual;
-export function esquecerSeletor() { seletorAtual = null; }
+let currentPicker = null;
+export const activePicker = () => currentPicker;
+export function forgetPicker() { currentPicker = null; }
 
 /**
- * Seletor com arrastar-e-soltar. Vários arquivos aparecem como cartões com a primeira
- * página (ver cartoes.js), que podem ser removidos e, opcionalmente, reordenados e girados.
- * Com `multiple: false`, um arquivo novo substitui o anterior e aparece em uma linha:
- * essas ferramentas já mostram a página logo abaixo.
- * Retorna { elemento, arquivos, aoMudar, limpar, adicionar }.
+ * Drag-and-drop file picker. Several files appear as cards with the first page (see
+ * cards.js), which can be removed and, optionally, reordered and rotated.
+ * With `multiple: false`, a new file replaces the previous one and appears on one line:
+ * those tools already show the page right below.
+ * Returns { element, files, onChange, clear, add }.
  */
-export function seletorArquivos({
-  accept = 'application/pdf,.pdf', multiple = true, reordenar = false, girar = false,
-  titulo = t('sel.arraste'), sub = t('sel.clique'), tituloToque, subToque,
-  aoMudar,
+export function filePicker({
+  accept = 'application/pdf,.pdf', multiple = true, reorder = false, rotate = false,
+  title = t('picker.drag'), sub = t('picker.click'), touchTitle, touchSub,
+  onChange,
 } = {}) {
-  if (TOQUE) {
-    titulo = tituloToque || t(accept.startsWith('image/') ? 'sel.toque_imgs' : multiple ? 'sel.toque_pdfs' : 'sel.toque_pdf');
-    sub = subToque || t(reordenar ? 'sel.toque_ordem' : 'sel.toque_sub');
+  if (IS_TOUCH) {
+    title = touchTitle || t(accept.startsWith('image/') ? 'picker.tap_images' : multiple ? 'picker.tap_pdfs' : 'picker.tap_pdf');
+    sub = touchSub || t(reorder ? 'picker.tap_order' : 'picker.tap_sub');
   }
-  const arquivos = [];
-  const input = el('input', { type: 'file', accept, multiple, hidden: true, onchange: (e) => { adicionar(e.target.files); e.target.value = ''; } });
-  const zTitulo = el('span', { class: 'zona-titulo', text: titulo });
-  const zona = el('label', { class: 'zona', tabindex: '0', role: 'button' }, [
+  const files = [];
+  const input = el('input', { type: 'file', accept, multiple, hidden: true, onchange: (e) => { add(e.target.files); e.target.value = ''; } });
+  const zoneTitle = el('span', { class: 'zone-title', text: title });
+  const zone = el('label', { class: 'zone', tabindex: '0', role: 'button' }, [
     input,
-    el('span', { class: 'zona-icone', 'aria-hidden': 'true', html: ICONE_SOLTAR }),
-    zTitulo,
-    el('span', { class: 'zona-sub', text: sub }),
+    el('span', { class: 'zone-icon', 'aria-hidden': 'true', html: DROP_ICON }),
+    zoneTitle,
+    el('span', { class: 'zone-sub', text: sub }),
   ]);
-  zona.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-  ['dragenter', 'dragover'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.add('arrastando'); }));
-  ['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('arrastando'); }));
-  zona.addEventListener('drop', (e) => adicionar(e.dataTransfer.files));
+  zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('dragging'); }));
+  ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('dragging'); }));
+  zone.addEventListener('drop', (e) => add(e.dataTransfer.files));
 
-  const lista = el('ul', { class: 'lista' });
-  const grade = multiple ? gradeDeArquivos({ reordenar, girar, aoMudar: (novos) => { arquivos.splice(0, arquivos.length, ...novos); render(); } }) : null;
-  const aviso = el('p', { class: 'aviso-mini', role: 'status', hidden: true });
-  const comp = { elemento: el('div', { class: 'seletor' }, [grade ? grade.elemento : lista, aviso, zona]), arquivos, aoMudar, limpar, adicionar };
-  seletorAtual = comp;
+  const list = el('ul', { class: 'file-list' });
+  const grid = multiple ? fileGrid({ reorder, rotate, onChange: (added) => { files.splice(0, files.length, ...added); render(); } }) : null;
+  const notice = el('p', { class: 'mini-notice', role: 'status', hidden: true });
+  const picker = { element: el('div', { class: 'picker' }, [grid ? grid.element : list, notice, zone]), files, onChange, clear, add };
+  currentPicker = picker;
 
-  function adicionar(fl) {
-    let ignorados = 0;
-    const aceitos = [];
-    for (const f of fl) { if (aceita(accept, f)) aceitos.push(f); else ignorados++; }
-    if (grade) { arquivos.push(...aceitos); grade.adicionar(aceitos); }
-    else if (aceitos.length) arquivos.splice(0, arquivos.length, aceitos[0]);
-    render(ignorados, aceitos.length > 0);
+  function add(fl) {
+    let ignored = 0;
+    const accepted = [];
+    for (const f of fl) { if (accepts(accept, f)) accepted.push(f); else ignored++; }
+    if (grid) { files.push(...accepted); grid.add(accepted); }
+    else if (accepted.length) files.splice(0, files.length, accepted[0]);
+    render(ignored, accepted.length > 0);
   }
-  function limpar() { arquivos.length = 0; grade?.limpar(); render(); }
+  function clear() { files.length = 0; grid?.clear(); render(); }
 
-  function render(ignorados = 0, mudou = true) {
+  function render(ignored = 0, changed = true) {
     // With a file chosen, the drop area shrinks to a line and gives room to the next step.
-    zona.classList.toggle('compacta', arquivos.length > 0);
-    zTitulo.textContent = arquivos.length ? t(multiple ? 'sel.mais' : 'sel.trocar') : titulo;
-    if (!grade) {
-      lista.replaceChildren(...arquivos.map((f) => el('li', {}, [
-        el('span', { class: 'li-icone', 'aria-hidden': 'true', html: ICONE_ARQUIVO }),
-        el('span', { class: 'nome', title: f.name, text: f.name }),
-        el('span', { class: 'info', text: fmtTamanho(f.size) }),
-        el('button', { class: 'remover', title: t('sel.remover'), 'aria-label': t('sel.remover') + ' ' + f.name, onclick: limpar, html: '×' }),
+    zone.classList.toggle('compact', files.length > 0);
+    zoneTitle.textContent = files.length ? t(multiple ? 'picker.more' : 'picker.change') : title;
+    if (!grid) {
+      list.replaceChildren(...files.map((f) => el('li', {}, [
+        el('span', { class: 'li-icon', 'aria-hidden': 'true', html: FILE_ICON }),
+        el('span', { class: 'name', title: f.name, text: f.name }),
+        el('span', { class: 'info', text: formatSize(f.size) }),
+        el('button', { class: 'remove', title: t('picker.remove'), 'aria-label': t('picker.remove') + ' ' + f.name, onclick: clear, html: '×' }),
       ])));
     }
-    aviso.hidden = !ignorados;
-    if (ignorados) aviso.textContent = t('sel.ignorados', { n: ignorados });
-    if (mudou) comp.aoMudar?.(arquivos); // only ignored files: keep the work in progress
+    notice.hidden = !ignored;
+    if (ignored) notice.textContent = t('picker.ignored', { n: ignored });
+    if (changed) picker.onChange?.(files); // only ignored files: keep the work in progress
   }
 
-  return comp;
+  return picker;
 }
 
-const ICONE_ARQUIVO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
-const ICONE_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>';
-const ICONE_SOLTAR = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>';
+const FILE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const OK_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>';
+const DROP_ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>';
 
-// ---------- Componente: barra de progresso + resultados ----------
-export function painelProgresso() {
-  const barra = el('div', { class: 'barra-int' });
+// ---------- Component: progress bar + results ----------
+export function progressPanel() {
+  const bar = el('div', { class: 'bar-fill' });
   const status = el('p', { class: 'status', 'aria-live': 'polite' });
-  const wrap = el('div', { class: 'progresso', hidden: true }, [el('div', { class: 'barra' }, [barra]), status]);
+  const wrap = el('div', { class: 'progress', hidden: true }, [el('div', { class: 'bar' }, [bar]), status]);
   return {
-    elemento: wrap,
-    set(frac, texto) { wrap.hidden = false; barra.style.width = Math.round(frac * 100) + '%'; barra.parentElement.hidden = frac >= 1; if (texto != null) status.textContent = texto; },
-    esconder() { wrap.hidden = true; },
+    element: wrap,
+    set(frac, text) { wrap.hidden = false; bar.style.width = Math.round(frac * 100) + '%'; bar.parentElement.hidden = frac >= 1; if (text != null) status.textContent = text; },
+    hide() { wrap.hidden = true; },
   };
 }
 
 // Optional element shown below the saved files (set by app.js). Gets the saved files.
-let criarRodape = null;
-export function definirRodapeSucesso(fn) { criarRodape = fn; }
+let createFooter = null;
+export function setSuccessFooter(fn) { createFooter = fn; }
 
-export function painelResultados() {
-  const box = el('div', { class: 'resultados' });
-  let rodape = null, urls = [];
-  const incluir = (e) => box.insertBefore(e, rodape); // the footer stays last
+export function resultsPanel() {
+  const box = el('div', { class: 'results' });
+  let footer = null, urls = [];
+  const include = (e) => box.insertBefore(e, footer); // the footer stays last
   return {
-    elemento: box,
-    limpar() { box.innerHTML = ''; rodape = null; liberarSaidas(urls); urls = []; },
-    sucesso(nome, url) {
+    element: box,
+    clear() { box.innerHTML = ''; footer = null; releaseOutputs(urls); urls = []; },
+    success(name, url) {
       urls.push(url);
-      const arq = arquivoDe(url);
-      box.appendChild(el('div', { class: 'resultado' }, [
-        el('span', { class: 'res-icone', 'aria-hidden': 'true', html: ICONE_OK }),
-        el('span', { class: 'res-txt' }, [el('b', { text: nome }), el('small', { text: (arq ? fmtTamanho(arq.size) + ' · ' : '') + t('res.salvo') })]),
-        el('a', { class: 'btn fantasma', href: url, download: nome, text: t('res.baixar') }),
+      const file = fileOf(url);
+      box.appendChild(el('div', { class: 'result' }, [
+        el('span', { class: 'result-icon', 'aria-hidden': 'true', html: OK_ICON }),
+        el('span', { class: 'result-text' }, [el('b', { text: name }), el('small', { text: (file ? formatSize(file.size) + ' · ' : '') + t('result.saved') })]),
+        el('a', { class: 'btn ghost', href: url, download: name, text: t('result.download') }),
       ]));
-      rodape?.remove();
-      rodape = criarRodape?.(urls.map(arquivoDe).filter(Boolean)) || null;
-      if (rodape) box.appendChild(rodape); // rebuilt, so it stays last and knows every file
-      if (urls.length === 1) requestAnimationFrame(() => box.scrollIntoView({ block: 'nearest', behavior: MENOS_MOVIMENTO.matches ? 'auto' : 'smooth' }));
+      footer?.remove();
+      footer = createFooter?.(urls.map(fileOf).filter(Boolean)) || null;
+      if (footer) box.appendChild(footer); // rebuilt, so it stays last and knows every file
+      if (urls.length === 1) requestAnimationFrame(() => box.scrollIntoView({ block: 'nearest', behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' }));
     },
-    info(texto) { incluir(el('div', { class: 'resultado' }, [el('span', { text: texto })])); },
-    erro(texto) { incluir(el('div', { class: 'resultado falha' }, [el('span', { text: '✖ ' + texto })])); },
+    info(text) { include(el('div', { class: 'result' }, [el('span', { text })])); },
+    error(text) { include(el('div', { class: 'result failed' }, [el('span', { text: '✖ ' + text })])); },
   };
 }
 
-// ---------- Oficina: layout padrão de uma ferramenta ----------
-export function oficina({ seletor, opcoes = [], rotuloAcao, aoExecutar, dica }) {
-  const prog = painelProgresso();
-  const res = painelResultados();
-  const btn = el('button', { class: 'btn primario grande', disabled: true, text: rotuloAcao });
+// ---------- Tool layout: the standard screen of a tool ----------
+export function toolLayout({ picker, options = [], actionLabel, onRun, hint }) {
+  const prog = progressPanel();
+  const res = resultsPanel();
+  const btn = el('button', { class: 'btn primary large', disabled: true, text: actionLabel });
 
-  const corpoOpcoes = opcoes.length ? el('div', { class: 'grade' }, opcoes) : null;
+  const optionsGrid = options.length ? el('div', { class: 'grid' }, options) : null;
 
   // One thing at a time: the options and the button appear once there is a file.
-  const depois = el('section', { class: 'cartao', hidden: true }, [
-    corpoOpcoes ? el('h2', {}, [passo(2), t('of.opcoes')]) : null,
-    corpoOpcoes, dica ? el('p', { class: 'dica', html: dica }) : null,
-    el('div', { class: 'acao' }, [btn, prog.elemento, res.elemento]),
+  const after = el('section', { class: 'card', hidden: true }, [
+    optionsGrid ? el('h2', {}, [step(2), t('form.options')]) : null,
+    optionsGrid, hint ? el('p', { class: 'hint', html: hint }) : null,
+    el('div', { class: 'action' }, [btn, prog.element, res.element]),
   ]);
 
-  seletor.aoMudar = (arqs) => {
-    btn.disabled = !arqs.length || btn.dataset.ocupado === '1';
-    if (btn.dataset.ocupado === '1') return;
-    depois.hidden = !arqs.length;
+  picker.onChange = (files) => {
+    btn.disabled = !files.length || btn.dataset.busy === '1';
+    if (btn.dataset.busy === '1') return;
+    after.hidden = !files.length;
     // The result on screen belongs to the previous files.
-    res.limpar(); prog.esconder();
+    res.clear(); prog.hide();
   };
 
   btn.onclick = async () => {
-    if (!seletor.arquivos.length || btn.dataset.ocupado === '1') return;
-    btn.dataset.ocupado = '1'; btn.disabled = true;
-    const txt = btn.textContent; btn.textContent = t('of.processando');
-    res.limpar();
+    if (!picker.files.length || btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1'; btn.disabled = true;
+    const txt = btn.textContent; btn.textContent = t('form.running');
+    res.clear();
     try {
-      await aoExecutar({ arquivos: [...seletor.arquivos], prog, res });
+      await onRun({ files: [...picker.files], prog, res });
     } catch (e) {
       console.error(e);
-      res.erro(e.message || String(e));
-      prog.set(1, t('of.falha'));
+      res.error(e.message || String(e));
+      prog.set(1, t('form.failed'));
     }
-    btn.dataset.ocupado = '0'; btn.textContent = txt; btn.disabled = !seletor.arquivos.length;
+    btn.dataset.busy = '0'; btn.textContent = txt; btn.disabled = !picker.files.length;
   };
 
-  return el('div', { class: 'oficina' }, [
-    el('section', { class: 'cartao' }, [el('h2', {}, [passo(1), t('of.arquivos')]), seletor.elemento]),
-    depois,
+  return el('div', { class: 'tool-layout' }, [
+    el('section', { class: 'card' }, [el('h2', {}, [step(1), t('form.files')]), picker.element]),
+    after,
   ]);
 }
 
-function passo(n) { return el('span', { class: 'num', text: n }); }
+function step(n) { return el('span', { class: 'num', text: n }); }
 
-// Campo rotulado (select ou input) para a grade de opções.
-export function campo(rotulo, controle, ajuda) {
-  return el('label', { class: 'campo' }, [el('span', { text: rotulo }), controle, ajuda ? el('small', { text: ajuda }) : null]);
+// Labelled field (select or input) for the options grid.
+export function field(label, control, help) {
+  return el('label', { class: 'field' }, [el('span', { text: label }), control, help ? el('small', { text: help }) : null]);
 }
-export function selecao(opcoes, valorInicial) {
-  const s = el('select', {}, opcoes.map(([v, t]) => el('option', { value: v, selected: v === valorInicial }, [t])));
+export function selectBox(options, initialValue) {
+  const s = el('select', {}, options.map(([v, t]) => el('option', { value: v, selected: v === initialValue }, [t])));
   return s;
 }
-export function entrada(props = {}) { return el('input', { type: 'text', autocomplete: 'off', ...props }); }
+export function textInput(props = {}) { return el('input', { type: 'text', autocomplete: 'off', ...props }); }

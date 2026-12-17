@@ -1,0 +1,6 @@
+- [x] 1. Rename identifiers, files, classes and keys; translate comments
+- [x] 2. Map the old tool ids so `#/t/<id>` links keep working
+- [x] 3. Version constant, footer and consistency check
+- [x] 4. Changelog split by release; repository links fixed
+- [x] 5. Specs in English, finished changes merged and archived
+- [x] 6. Compare old and new: screens in three languages and saved files
