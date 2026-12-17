@@ -1,7 +1,7 @@
 // Tool: make a searchable PDF (OCR), with optional review.
 import {
   pdfjsLib, PDFLib, appUrl, el, esc, baseName, parsePages, pagesLabel,
-  download, bytesOf, loadPdfjs, toolLayout, field, selectBox, textInput,
+  download, openOrReport, openPdf, toolLayout, field, selectBox, textInput,
 } from './core.js';
 import { t } from './i18n.js';
 
@@ -78,10 +78,8 @@ function extractWords(data) {
   return words;
 }
 
-async function processOcr(file, op, label, hasMore, prog) {
+async function processOcr(file, doc, op, label, hasMore, prog) {
   prog.set(0.02, t('ocr.opening', { r: label }));
-  const pdfTask = loadPdfjs(await bytesOf(file));
-  const doc = await pdfTask.promise;
   const idx = parsePages(op.pages, doc.numPages);
   const sch = await getScheduler(op.lang, (t) => prog.set(0.03, t));
 
@@ -108,7 +106,7 @@ async function processOcr(file, op, label, hasMore, prog) {
     if (running.size >= limit) await Promise.race(running);
   }
   await Promise.all(running);
-  await pdfTask.destroy();
+  await doc.loadingTask.destroy();
 
   const output = `${baseName(file.name)}${op.pages.trim() ? '_paginas_' + pagesLabel(idx) : ''}_OCR.pdf`;
   if (op.review) { if (await review(file.name, pages, hasMore) === 'skip') return null; }
@@ -277,8 +275,10 @@ export const ocrTool = {
         let failures = 0;
         for (let i = 0; i < files.length; i++) {
           const f = files[i], label = files.length > 1 ? `[${i + 1}/${files.length}] ${f.name}` : f.name;
+          const doc = await openOrReport(f, res, openPdf);
+          if (!doc) { failures++; continue; }
           try {
-            const r = await processOcr(f, o, label, i < files.length - 1, prog);
+            const r = await processOcr(f, doc, o, label, i < files.length - 1, prog);
             if (r) res.success(r.output, r.url); else res.info(t('ocr.skipped', { name: f.name }));
           } catch (e) { console.error(e); failures++; res.error(`${f.name}: ${e.message || e}`); }
         }

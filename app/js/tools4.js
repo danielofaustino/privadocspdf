@@ -1,6 +1,6 @@
 // PDF → Word and Fill PDF. All local, like every other tool.
 import {
-  PDFLib, el, baseName, download, bytesOf, loadPdfLib, loadPdfjs,
+  PDFLib, el, baseName, download, bytesOf, loadPdfLib, openOrReport, openPdf,
   filePicker, toolLayout, field, selectBox, textInput, resultsPanel,
 } from './core.js';
 import { t, lang, registerStrings } from './i18n.js';
@@ -28,9 +28,9 @@ const pdfToWord = {
           const f = files[a];
           prog.set(a / files.length, `${f.name}…`);
           // Without this option pdf.js hides the font names, so bold and italic would be lost.
-          const task = loadPdfjs(await bytesOf(f), { fontExtraProperties: true });
+          const doc = await openOrReport(f, res, (bytes, name) => openPdf(bytes, name, { fontExtraProperties: true }));
+          if (!doc) continue;
           try {
-            const doc = await task.promise.catch(() => { throw new Error(t('err.open')); });
             const pages = [];
             for (let i = 1; i <= doc.numPages; i++) {
               prog.set((a + (i - 1) / doc.numPages) / files.length, t('to_word.page', { name: f.name, i, total: doc.numPages }));
@@ -43,7 +43,7 @@ const pdfToWord = {
             const name = `${baseName(f.name)}.docx`;
             res.success(name, download(buildDocx(pages), name, DOCX));
             if (withoutText) res.info(t('to_word.partial', { n: withoutText }));
-          } catch (e) { console.error(e); res.error(`${f.name}: ${e.message || e}`); } finally { await task.destroy(); }
+          } catch (e) { console.error(e); res.error(`${f.name}: ${e.message || e}`); } finally { await doc.loadingTask.destroy(); }
         }
         prog.set(1, t('progress.done'));
       },
@@ -75,7 +75,7 @@ const fill = {
     async function open(file) {
       area.innerHTML = '';
       const bytes = await bytesOf(file);
-      const doc = await openPdfOrWarn(area, bytes);
+      const doc = await openPdfOrWarn(area, bytes, file.name);
       if (!doc) return;
 
       const items = []; // { page, type: 'text'|'check'|'cross', txt, size, color, x, y } — x, y: top left, 0..1
@@ -169,7 +169,7 @@ const fill = {
         if (!filled.length) { res.error(t('fill.nothing')); return; }
         btn.disabled = true;
         try {
-          const out = await openForWriting(bytes);
+          const out = await openForWriting(bytes, file.name);
           const font = await out.embedFont(StandardFonts.Helvetica);
           const unsupported = new Set();
           for (const it of filled) {
@@ -213,11 +213,10 @@ const fill = {
 
 // Form fields are painted above the page content and would hide what is written over
 // them, so they are merged into the page first (their current values are kept).
-async function openForWriting(bytes) {
-  const doc = await loadPdfLib(bytes);
-  if (doc.isEncrypted) throw new Error(t('fill.protected'));
+async function openForWriting(bytes, name) {
+  const doc = await loadPdfLib(bytes, name);
   if (!doc.catalog.has(PDFName.of('AcroForm'))) return doc;
-  try { doc.getForm().flatten(); return doc; } catch (e) { console.warn(e); return loadPdfLib(bytes); }
+  try { doc.getForm().flatten(); return doc; } catch (e) { console.warn(e); return loadPdfLib(bytes, name); }
 }
 
 registerStrings({
@@ -235,7 +234,7 @@ registerStrings({
     'fill.text': 'Texto', 'fill.text_ph': 'Toque na página e digite aqui', 'fill.empty': 'Digite…', 'fill.size': 'Tamanho',
     'fill.total': '{n} item(ns)', 'fill.action': 'Salvar PDF preenchido', 'fill.nothing': 'Escreva ou marque algo na página antes de salvar.',
     'fill.no_glyph': 'Estes caracteres não puderam ser escritos e ficaram de fora: {c}',
-    'fill.protected': 'Este PDF está protegido. Use antes a ferramenta Desbloquear PDF.', 'suffix.filled': 'preenchido',
+    'suffix.filled': 'preenchido',
   },
   en: {
     'tool.pdf-to-word.name': 'PDF → Word', 'tool.pdf-to-word.summary': 'Turns the PDF into a .docx document you can edit.',
@@ -251,7 +250,7 @@ registerStrings({
     'fill.text': 'Text', 'fill.text_ph': 'Tap the page and type here', 'fill.empty': 'Type…', 'fill.size': 'Size',
     'fill.total': '{n} item(s)', 'fill.action': 'Save filled PDF', 'fill.nothing': 'Write or mark something on the page before saving.',
     'fill.no_glyph': 'These characters could not be written and were left out: {c}',
-    'fill.protected': 'This PDF is protected. Run it through Unlock PDF first.', 'suffix.filled': 'filled',
+    'suffix.filled': 'filled',
   },
   es: {
     'tool.pdf-to-word.name': 'PDF → Word', 'tool.pdf-to-word.summary': 'Convierte el PDF en un documento .docx que puedes editar.',
@@ -267,7 +266,7 @@ registerStrings({
     'fill.text': 'Texto', 'fill.text_ph': 'Toca la página y escribe aquí', 'fill.empty': 'Escribe…', 'fill.size': 'Tamaño',
     'fill.total': '{n} elemento(s)', 'fill.action': 'Guardar PDF rellenado', 'fill.nothing': 'Escribe o marca algo en la página antes de guardar.',
     'fill.no_glyph': 'Estos caracteres no se pudieron escribir y quedaron fuera: {c}',
-    'fill.protected': 'Este PDF está protegido. Usa antes la herramienta Desbloquear PDF.', 'suffix.filled': 'rellenado',
+    'suffix.filled': 'rellenado',
   },
 });
 

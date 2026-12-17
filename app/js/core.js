@@ -98,12 +98,38 @@ export function releaseOutputs(urls = [...outputs.keys()]) {
 // ---------- PDF ----------
 export async function bytesOf(file) { return new Uint8Array(await file.arrayBuffer()); }
 
-export async function loadPdfLib(bytes) {
+/**
+ * Opens a PDF to change it. A protected one is refused: its content is encrypted, and
+ * pdf-lib would save it with blank pages. `name` is shown in the message.
+ */
+export async function loadPdfLib(bytes, name) {
+  let doc;
   try {
-    return await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-  } catch (e) {
-    throw new Error(t('err.open'));
+    doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    doc.getPageCount(); // a damaged file may only fail here
+  } catch { throw new Error(`${name}: ${t('err.open')}`); }
+  if (!doc.isEncrypted) return doc;
+  await openToEdit(bytes, name); // refuses, saying which protection it is
+  throw new Error(t('err.restricted', { name }));
+}
+/** Opens a PDF with pdf.js, to read it. */
+export async function openPdf(bytes, name, options) {
+  const task = loadPdfjs(bytes.slice(), options); // pdf.js neuters the array it receives
+  try { return await task.promise; } catch (e) {
+    task.destroy();
+    throw new Error(e?.name === 'PasswordException' ? t('err.locked', { name }) : `${name}: ${t('err.open')}`);
   }
+}
+/** The same, for the tools that show the pages before changing them. */
+export async function openToEdit(bytes, name) {
+  const doc = await openPdf(bytes, name);
+  if (!(await doc.getMetadata()).info.EncryptFilterName) return doc;
+  doc.loadingTask.destroy();
+  throw new Error(t('err.restricted', { name })); // opens without a password, but may not be changed
+}
+/** For several files: one that cannot be opened is reported, and the others go on. */
+export async function openOrReport(file, res, open = loadPdfLib) {
+  try { return await open(await bytesOf(file), file.name); } catch (e) { res.error(e.message); return null; }
 }
 export function loadPdfjs(bytes, options = {}) {
   return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false, ...options });
