@@ -71,8 +71,7 @@ function page(id, folder) {
   }
   h = replaceOnce(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
   h = replaceOnce(h, /<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${data}\n</script>`);
-  h = replaceOnce(h, /<noscript>[\s\S]*?<\/noscript>/, '<noscript><p class="notice">Ative o JavaScript para usar a ferramenta. / Enable JavaScript to use the tool. / Activa JavaScript para usar la herramienta.</p></noscript>');
-  h = replaceOnce(h, '<main id="stage" class="stage"></main>', `<main id="stage" class="stage">\n  <h1>${esc(g.h1)}</h1>\n  <p class="sub">${desc}</p>\n${g.pt ? guide(g) + '\n' : ''}  </main>`);
+  h = replaceOnce(h, /  <div class="not-loaded content">[\s\S]*?<\/main>/, `  <h1>${esc(g.h1)}</h1>\n  <p class="sub">${desc}</p>\n${g.pt ? guide(g) + '\n' : ''}  </main>`);
   h = replaceOnce(h, 'class="brand" href="./"', 'class="brand" href="../"');
   h = replaceOnce(h, 'class="header-badge" href="seguranca/"', 'class="header-badge" href="../seguranca/"');
   h = replaceOnce(h, 'href="style.css"', 'href="../style.css"');

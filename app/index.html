@@ -84,10 +84,22 @@
   Esta página foi aberta direto do arquivo. Use o site <b>privadocpdf.com.br</b> ou sirva a pasta <b>app</b> por HTTP.
 </div>
 
-<noscript>
-  <div style="max-width:820px;margin:2rem auto;padding:0 1.2rem;font:16px/1.6 system-ui,sans-serif">
-    <h1>PrivaDocPDF — ferramentas de PDF 100% no navegador</h1>
-    <p>Converta, organize e edite PDFs sem enviar nada para a internet. Ative o JavaScript para usar o app. / Enable JavaScript to use the app. / Activa JavaScript para usar la app.</p>
+<noscript><p class="notice">Ative o JavaScript para usar as ferramentas. / Enable JavaScript to use the tools. / Activa JavaScript para usar las herramientas.</p></noscript>
+
+<div class="shell">
+  <aside id="sidebar" class="sidebar" aria-label="Navegação"></aside>
+  <div id="backdrop" class="backdrop"></div>
+  <main id="stage" class="stage">
+  <!-- Replaced when the app starts. Shown after a few seconds when it does not, e.g.
+       behind a company filter that blocks part of the site. -->
+  <div class="not-loaded">
+    <p class="notice error">As ferramentas não carregaram. Atualize a página. Em computador de empresa, o filtro de internet pode ter bloqueado parte do site: só a equipe de TI pode liberar.</p>
+    <p class="notice error" lang="en">The tools did not load. Refresh the page. On a company computer, the web filter may have blocked part of the site: only the IT team can allow it.</p>
+    <p class="notice error" lang="es">Las herramientas no se cargaron. Actualiza la página. En un ordenador de empresa, el filtro de internet puede haber bloqueado parte del sitio: solo el equipo de TI puede permitirlo.</p>
+  </div>
+  <div class="not-loaded content">
+    <h1>PrivaDocPDF: ferramentas de PDF 100% no navegador</h1>
+    <p>Converta, organize e edite PDFs sem enviar nada para a internet.</p>
     <ul>
       <li><a href="ocr-pdf/">PDF pesquisável (OCR) / Searchable PDF / PDF con búsqueda</a></li>
       <li><a href="juntar-pdf/">Juntar PDFs / Merge PDFs / Unir PDF</a></li>
@@ -112,12 +124,7 @@
       <li><a href="seguranca/">Segurança / Security / Seguridad</a></li>
     </ul>
   </div>
-</noscript>
-
-<div class="shell">
-  <aside id="sidebar" class="sidebar" aria-label="Navegação"></aside>
-  <div id="backdrop" class="backdrop"></div>
-  <main id="stage" class="stage"></main>
+  </main>
 </div>
 
 <footer class="footer">
