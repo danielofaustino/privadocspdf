@@ -44,8 +44,8 @@ A interface está disponível em **português, inglês e espanhol** (troque pelo
 ### Segurança e privacidade
 
 - **Nada é enviado:** os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.
-- **Não deixa rastro:** ao fechar a aba, nada permanece — nem no servidor, nem no navegador (não há histórico nem armazenamento de arquivos).
-- **Funciona offline:** depois de abrir a página, dá para desligar a internet.
+- **Não deixa rastro:** ao fechar a aba, seus arquivos somem. O navegador guarda só o próprio site e suas preferências.
+- **Funciona offline:** depois da primeira visita, o site abre e funciona sem internet, e pode ser instalado como aplicativo. O OCR precisa de conexão no primeiro uso.
 - **Código aberto (MIT):** sua equipe de TI pode auditar exatamente o que o programa faz.
 
 ### Por que é seguro usar online
@@ -129,8 +129,8 @@ The interface is available in **Portuguese, English and Spanish** (switch with t
 ### Security & privacy
 
 - **Nothing is uploaded:** files are processed in the browser's memory. No upload, no server receives your documents.
-- **No traces left:** when you close the tab, nothing remains — not on a server, not in the browser (no history or file storage).
-- **Works offline:** once the page is open, you can disconnect from the internet.
+- **No traces left:** when you close the tab, your files are gone. The browser keeps only the site itself and your preferences.
+- **Works offline:** after the first visit, the site opens and works without internet, and can be installed as an app. OCR needs a connection on first use.
 - **Open source (MIT):** your IT team can audit exactly what it does.
 
 ### Why it is safe to use online

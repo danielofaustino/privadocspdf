@@ -49,7 +49,8 @@ Every feature or fix ships as one version. In the same pull request:
 2. Version: pick the [SemVer](https://semver.org/) number (while below 1.0.0: new
    feature → minor, fix → patch) and set it in `app/js/version.js`. The footer shows it.
 3. `CHANGELOG.md`: a section with that number and date, plus its link at the end.
-4. `node scripts/generate-pages.mjs`, then `--check`: it fails if a page is out of date
+4. `node scripts/generate-pages.mjs`, then `--check`: it fails if a page or the offline
+   list is out of date (any change in `app/` changes the list, so this step comes last)
    or if the version and the changelog disagree.
 5. Commit, push, open the pull request and, after the merge, tag `v<version>`.
 
@@ -77,5 +78,9 @@ Every feature or fix ships as one version. In the same pull request:
 - `app/js/scan-image.js` — finds the sheet in a photo, straightens it, applies the effects.
 - `app/js/copy-pages.js` — copies pages without anything from the pages left behind.
 - `app/js/security.js` — the security page and its test. Claims must match the site.
+- `app/js/install.js` — installing as an app: invitation, iPhone steps, version updates.
+- `app/sw.js` — service worker: keeps the site (never user files) for offline use.
+- `app/files.js` — **generated** list of those files with their hashes.
+- `app/manifest.webmanifest`, `app/icons/` — name and icons of the installed app.
 - `app/js/zip.js` — ZIP writer (store method).
 - `netlify.toml` — publish folder, security headers, content types, caching.
