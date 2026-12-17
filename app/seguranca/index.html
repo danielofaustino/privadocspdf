@@ -63,12 +63,19 @@
   Esta página foi aberta direto do arquivo. Use o site <b>privadocpdf.com.br</b> ou sirva a pasta <b>app</b> por HTTP.
 </div>
 
-<noscript><p class="notice">Ative o JavaScript para usar a ferramenta. / Enable JavaScript to use the tool. / Activa JavaScript para usar la herramienta.</p></noscript>
+<noscript><p class="notice">Ative o JavaScript para usar as ferramentas. / Enable JavaScript to use the tools. / Activa JavaScript para usar las herramientas.</p></noscript>
 
 <div class="shell">
   <aside id="sidebar" class="sidebar" aria-label="Navegação"></aside>
   <div id="backdrop" class="backdrop"></div>
   <main id="stage" class="stage">
+  <!-- Replaced when the app starts. Shown after a few seconds when it does not, e.g.
+       behind a company filter that blocks part of the site. -->
+  <div class="not-loaded">
+    <p class="notice error">As ferramentas não carregaram. Atualize a página. Em computador de empresa, o filtro de internet pode ter bloqueado parte do site: só a equipe de TI pode liberar.</p>
+    <p class="notice error" lang="en">The tools did not load. Refresh the page. On a company computer, the web filter may have blocked part of the site: only the IT team can allow it.</p>
+    <p class="notice error" lang="es">Las herramientas no se cargaron. Actualiza la página. En un ordenador de empresa, el filtro de internet puede haber bloqueado parte del sitio: solo el equipo de TI puede permitirlo.</p>
+  </div>
   <h1>Segurança</h1>
   <p class="sub">O documento não sai do seu aparelho: veja as proteções do PrivaDocPDF e da Cloudflare, o que passa pela internet, e faça o teste você mesmo.</p>
   </main>
