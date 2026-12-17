@@ -46,6 +46,9 @@ that block software installation.
 - `app/app.js` — History API router, home page, sidebar, language switcher, support button.
 - `app/js/i18n.js` — dictionaries (pt/en/es) and `t()`.
 - `app/js/core.js` — utilities, PDF loading and UI components.
+- `app/js/cartoes.js` — chosen files as cards (preview, order, rotate, remove).
+- `app/js/previa.js` — file thumbnails and the enlarged view.
+- `app/js/ordenar.js` — drag to reorder a grid (mouse, touch).
 - `app/js/ocr.js` — OCR tool + review.
 - `app/js/tools.js` — merge, organize, images, extract text, watermark, numbers, compress.
 - `app/js/tools2.js` — rotate, split, crop, photo → PDF.
