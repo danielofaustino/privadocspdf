@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { buildZip } from './zip.js';
 import { fileGrid } from './cards.js';
 import { copyPages } from './copy-pages.js';
+import { save, tell, deliver } from './hidden-data.js';
 
 const { PDFDocument, degrees } = PDFLib;
 const mm = (v) => v * 72 / 25.4;
@@ -37,7 +38,7 @@ const rotate = {
           const pgs = doc.getPages();
           idx.forEach((i) => pgs[i].setRotation(degrees((pgs[i].getRotation().angle + ang) % 360)));
           const name = `${baseName(files[a].name)}_${t('suffix.rotated')}.pdf`;
-          res.success(name, download(await doc.save(), name));
+          await deliver(res, doc, name);
         }
         prog.set(1, t('progress.done'));
       },
@@ -68,17 +69,24 @@ const split = {
           const src = await openOrReport(f, res);
           if (!src) continue;
           const total = src.getPageCount();
-          const parts = [];
+          const parts = []; // { name, doc }
           for (let start = 0; start < total; start += size) {
             const end = Math.min(start + size, total);
             const out = await PDFDocument.create();
             const copies = await copyPages(out, src, Array.from({ length: end - start }, (_, k) => start + k));
             copies.forEach((p) => out.addPage(p));
             const suffix = end - start === 1 ? `${start + 1}` : `${start + 1}-${end}`;
-            parts.push({ name: `${baseName(f.name)}_${suffix}.pdf`, data: await out.save() });
+            parts.push({ name: `${baseName(f.name)}_${suffix}.pdf`, doc: out });
           }
-          if (parts.length === 1) { res.success(parts[0].name, download(parts[0].data, parts[0].name)); }
-          else { const name = `${baseName(f.name)}_${t('suffix.split')}.zip`; res.success(name, download(buildZip(parts), name, 'application/zip')); res.info(t('split.created', { name: f.name, n: parts.length })); }
+          if (parts.length === 1) await deliver(res, parts[0].doc, parts[0].name);
+          else {
+            const name = `${baseName(f.name)}_${t('suffix.split')}.zip`, type = 'application/zip';
+            const write = async () => { const list = []; for (const p of parts) list.push({ name: p.name, data: await save(p.doc) }); return buildZip(list); };
+            const url = download(await write(), name, type);
+            res.success(name, url);
+            tell(res, parts.map((p) => p.doc), { name, url, type, write });
+            res.info(t('split.created', { name: f.name, n: parts.length }));
+          }
         }
         prog.set(1, t('progress.done'));
       },
@@ -141,7 +149,7 @@ const crop = {
           page.setCropBox(l, b, nw, nh);
         }
         const name = `${baseName(file.name)}_${t('suffix.cropped')}.pdf`;
-        res.success(name, download(await out.save(), name));
+        await deliver(res, out, name);
       };
 
       area.append(

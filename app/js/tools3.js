@@ -7,6 +7,7 @@ import {
 } from './core.js';
 import { t, lang, registerStrings } from './i18n.js';
 import { copyPages } from './copy-pages.js';
+import { save, tell, deliver, readyToEncrypt } from './hidden-data.js';
 
 const { PDFDocument, degrees, rgb, StandardFonts } = PDFLib;
 // Where a legally binding (certified) signature can be made, by region.
@@ -254,7 +255,7 @@ const redact = {
             out.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
           }
           out.setProducer('PrivaDocPDF'); out.setCreator('PrivaDocPDF');
-          const output = await out.save();
+          const output = await save(out);
 
           // Double-check the result: redacted pages must carry no text, and
           // the last searched term should not remain anywhere.
@@ -272,7 +273,9 @@ const redact = {
           task.destroy();
           prog.set(1, t('progress.done'));
           const name = `${baseName(file.name)}_${t('suffix.redacted')}.pdf`;
-          res.success(name, download(output, name));
+          const url = download(output, name);
+          res.success(name, url);
+          tell(res, [out], { name, url, write: ([pdf]) => save(pdf) });
           if (!textInRedacted) res.info('✔ ' + t('redact.ok', { n: redacted.length }));
           if (remaining) res.error(t('redact.remaining', { term: lastSearch.term, n: remaining }));
         } catch (e) {
@@ -582,7 +585,7 @@ const sign = {
             }
           }
           const fileName = `${baseName(file.name)}_${t('suffix.signed')}.pdf`;
-          res.success(fileName, download(await out.save(), fileName));
+          await deliver(res, out, fileName);
         } catch (e) { console.error(e); res.error(e.message || String(e)); }
         btn.disabled = false;
       };
@@ -614,7 +617,17 @@ const sign = {
 // loaded on demand only by these two tools. AES-256 by default.
 // =======================================================================
 let cryptoLib = null;
-const loadCrypto = () => (cryptoLib ||= import('../lib/cantoo-pdf-lib/pdf-lib.esm.min.js'));
+const loadCrypto = () => (cryptoLib ||= import('../lib/cantoo-pdf-lib/pdf-lib.esm.min.js').then(keepBackslashes));
+// The library decrypts a text and then reads it as if it were still written in the file, so
+// its backslashes would be lost. In hexadecimal there is nothing to misread.
+function keepBackslashes(lib) {
+  const parser = lib.PDFObjectParser.prototype, { parseString } = parser;
+  parser.parseString = function (ref) {
+    const text = parseString.call(this, ref);
+    return this.cryptoFactory && ref ? lib.PDFHexString.of([...text.value].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')) : text;
+  };
+  return lib;
+}
 const randomPassword = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 function passwordField(label, help) {
@@ -657,9 +670,10 @@ const protect = {
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
           try {
-            const doc = await Doc.load(await bytesOf(files[a]), { ignoreEncryption: true, updateMetadata: false });
+            const doc = await PDFDocument.load(await bytesOf(files[a]), { ignoreEncryption: true, updateMetadata: false });
             if (doc.isEncrypted) { res.error(t('password.already_protected', { name: files[a].name })); continue; }
-            doc.encrypt({
+            const { signed, archive } = readyToEncrypt(doc);
+            const options = {
               userPassword: password,
               ownerPassword: owner.input.value || randomPassword(),
               permissions: {
@@ -671,9 +685,15 @@ const protect = {
                 fillingForms: !editing.input.checked,
                 documentAssembly: !editing.input.checked,
               },
-            });
+            };
             const name = `${baseName(files[a].name)}_${t('suffix.protected')}.pdf`;
-            res.success(name, download(await doc.save(), name));
+            await deliver(res, doc, name, async (bytes) => {
+              const locked = await Doc.load(bytes, { updateMetadata: false });
+              locked.encrypt(options);
+              return locked.save({ useObjectStreams: true }); // readyToEncrypt() counts on it
+            });
+            if (signed) res.info(t('password.signature'));
+            if (archive) res.info(t('password.archive'));
           } catch (e) { console.error(e); res.error(`${files[a].name}: ${t('err.open')}`); }
         }
         prog.set(1, t('progress.done'));
@@ -684,6 +704,7 @@ const protect = {
         el('h2', {}, [num(2), t('password.set')]),
         el('div', { class: 'grid' }, [s1.element, s2.element]),
         el('p', { class: 'legal-notice', text: t('password.keep_warning') }),
+        el('p', { class: 'legal-notice redo', text: t('password.redo') }),
         el('details', { class: 'pw-advanced' }, [
           el('summary', { text: t('password.restrictions') }),
           el('p', { class: 'hint', text: t('password.restrictions_hint') }),
@@ -716,7 +737,7 @@ const unlock = {
       if (!s.input.value) { res.error(t('unlock.no_password')); s.input.focus(); return; }
       btn.disabled = true;
       try {
-        const { PDFDocument: Doc } = await loadCrypto();
+        const { PDFDocument: Doc, PDFName } = await loadCrypto();
         const files = [...picker.files];
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
@@ -730,21 +751,13 @@ const unlock = {
           if (opensWithoutPassword) { res.info(t('unlock.only_restrictions', { name: files[a].name })); continue; }
           let doc;
           try { doc = await Doc.load(bytes, { password: s.input.value, updateMetadata: false }); } catch { res.error(t('unlock.wrong_password', { name: files[a].name })); continue; }
-          // Copy the decrypted pages into a fresh, unencrypted document.
-          const out = await Doc.create();
-          (await out.copyPages(doc, doc.getPageIndices())).forEach((p) => out.addPage(p));
-          // Metadata: read through pdf.js (it decrypts the Info strings reliably).
-          try {
-            const task = pdfjsLib.getDocument({ data: bytes.slice(), password: s.input.value, isEvalSupported: false });
-            const { info } = await (await task.promise).getMetadata();
-            task.destroy();
-            if (info.Title) out.setTitle(info.Title);
-            if (info.Author) out.setAuthor(info.Author);
-            if (info.Subject) out.setSubject(info.Subject);
-            if (info.Keywords) out.setKeywords([info.Keywords]);
-          } catch { /* metadata is optional */ }
+          // Saved again without the password, with its form, attachments and bookmarks.
+          doc.context.trailerInfo.Info ??= probe.context.trailerInfo.Info; // author and title: lost when the index of the file is a stream
+          const out = await PDFDocument.load(await doc.save(), { updateMetadata: false });
+          // This record may be the one part that was never encrypted: decrypted, it is noise.
+          if (String(probe.context.lookup(probe.context.trailerInfo.Encrypt)?.get(PDFName.of('EncryptMetadata'))) === 'false') out.catalog.delete(PDFLib.PDFName.of('Metadata'));
           const name = `${baseName(files[a].name)}_${t('suffix.unlocked')}.pdf`;
-          res.success(name, download(await out.save(), name));
+          await deliver(res, out, name);
         }
         prog.set(1, t('progress.done'));
       } catch (e) { console.error(e); res.error(e.message || String(e)); prog.set(1, t('form.failed')); }
@@ -783,7 +796,10 @@ registerStrings({
     'unlock.no_password': 'Digite a senha do PDF.', 'unlock.wrong_password': '{name}: senha incorreta.',
     'unlock.no_protection': '{name} não tem senha — nada a fazer.',
     'unlock.only_restrictions': '{name} não tem senha de abertura, só restrições de uso. Esta ferramenta remove apenas senhas que você conhece.',
-    'unlock.hint': 'Funciona só com a senha correta: não quebramos senhas. O arquivo sai sem criptografia; favoritos e campos de formulário podem não ser mantidos.',
+    'unlock.hint': 'Funciona só com a senha correta: não quebramos senhas. O arquivo sai sem criptografia, com formulário, anexos e favoritos.',
+    'password.redo': 'Protegeu um PDF aqui até 17/12/2026? Se ele tinha links, comentários ou formulário, proteja de novo a partir do original: o endereço dos links e esses textos podiam ser lidos sem a senha. O texto das páginas estava protegido. Isso já foi corrigido.',
+    'password.archive': 'O original era PDF/A, o padrão para arquivamento, que não permite senha: este arquivo deixa de ser PDF/A. Guarde o original.',
+    'password.signature': 'A assinatura digital do original foi retirada: ela deixa de valer em um arquivo com senha e mostraria quem assinou.',
     'suffix.protected': 'protegido', 'suffix.unlocked': 'desbloqueado',
   },
   en: {
@@ -804,7 +820,10 @@ registerStrings({
     'unlock.no_password': 'Type the PDF password.', 'unlock.wrong_password': '{name}: wrong password.',
     'unlock.no_protection': '{name} has no password — nothing to do.',
     'unlock.only_restrictions': '{name} has no open password, only usage restrictions. This tool only removes passwords you know.',
-    'unlock.hint': 'Works only with the correct password: we do not crack passwords. The file is saved unencrypted; bookmarks and form fields may not be kept.',
+    'unlock.hint': 'Works only with the correct password: we do not crack passwords. The file is saved unencrypted, with its form, attachments and bookmarks.',
+    'password.redo': 'Protected a PDF here up to December 17, 2026? If it had links, comments or a form, protect it again from the original: the link addresses and those texts could be read without the password. The text of the pages was protected. This is now fixed.',
+    'password.archive': 'The original was PDF/A, the archiving standard, which does not allow passwords: this file is no longer PDF/A. Keep the original.',
+    'password.signature': 'The digital signature of the original was taken out: it is not valid in a file with a password and would show who signed.',
     'suffix.protected': 'protected', 'suffix.unlocked': 'unlocked',
   },
   es: {
@@ -825,7 +844,10 @@ registerStrings({
     'unlock.no_password': 'Escribe la contraseña del PDF.', 'unlock.wrong_password': '{name}: contraseña incorrecta.',
     'unlock.no_protection': '{name} no tiene contraseña: no hay nada que hacer.',
     'unlock.only_restrictions': '{name} no tiene contraseña de apertura, solo restricciones de uso. Esta herramienta solo quita contraseñas que conoces.',
-    'unlock.hint': 'Solo funciona con la contraseña correcta: no rompemos contraseñas. El archivo se guarda sin cifrado; los marcadores y campos de formulario pueden no conservarse.',
+    'unlock.hint': 'Solo funciona con la contraseña correcta: no rompemos contraseñas. El archivo se guarda sin cifrado, con formulario, adjuntos y marcadores.',
+    'password.redo': '¿Protegiste un PDF aquí hasta el 17/12/2026? Si tenía enlaces, comentarios o formulario, protégelo de nuevo desde el original: las direcciones de los enlaces y esos textos se podían leer sin la contraseña. El texto de las páginas estaba protegido. Ya está corregido.',
+    'password.archive': 'El original era PDF/A, el estándar de archivo, que no permite contraseña: este archivo deja de ser PDF/A. Guarda el original.',
+    'password.signature': 'La firma digital del original se quitó: deja de valer en un archivo con contraseña y mostraría quién firmó.',
     'suffix.protected': 'protegido', 'suffix.unlocked': 'desbloqueado',
   },
 });

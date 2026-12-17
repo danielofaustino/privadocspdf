@@ -5,6 +5,7 @@ import {
   filePicker, toolLayout, field, selectBox,
 } from './core.js';
 import { t, registerStrings } from './i18n.js';
+import { save, tell } from './hidden-data.js';
 
 const { PDFDocument, PDFRawStream, PDFName, PDFNumber, PDFArray, PDFDict, decodePDFRawStream } = PDFLib;
 const N = (s) => PDFName.of(s);
@@ -104,7 +105,7 @@ async function reduceImages(bytes, { side, q }, advance) {
     }
     c.width = c.height = 0;
   }
-  return doc.save();
+  return save(doc);
 }
 
 /** Every page becomes a JPEG. Smaller for some files, but the text is lost. */
@@ -176,8 +177,10 @@ export const compress = {
             const suggestion = image.checked || from < 3e5 ? '' : ' ' + t('compress.try_images');
             if (pct < 1) { res.info(t('compress.already_small', { name: f.name, from: formatSize(from) }) + suggestion); continue; }
             const name = `${baseName(f.name)}_${t('suffix.compressed')}.pdf`;
-            res.success(name, download(r.bytes, name));
+            const url = download(r.bytes, name);
+            res.success(name, url);
             res.info(t('compress.reduced', { name: f.name, from: formatSize(from), to: formatSize(r.bytes.length), pct }) + ' ' + t(r.asImage ? 'compress.text_lost' : 'compress.text_kept'));
+            if (!r.asImage) tell(res, [await PDFDocument.load(r.bytes, { updateMetadata: false })], { name, url, write: ([doc]) => save(doc) });
             if (limit && r.bytes.length > limit) res.error(t('compress.did_not_fit', { name: f.name }) + (suggestion || ' ' + t('compress.split')));
           } catch (e) { console.error(e); res.error(`${f.name}: ${e.message || e}`); }
         }

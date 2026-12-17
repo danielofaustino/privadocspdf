@@ -77,6 +77,9 @@ Every feature or fix ships as one version. In the same pull request:
 - `app/js/scan.js` — scan documents: camera, page editor, PDF.
 - `app/js/scan-image.js` — finds the sheet in a photo, straightens it, applies the effects.
 - `app/js/copy-pages.js` — copies pages without anything from the pages left behind.
+- `app/js/hidden-data.js` — saves every edited PDF: leaves out what no page uses, tells what
+  the PDF carries without showing, and prepares it for a password. Never call `doc.save()`
+  directly on a PDF of the user.
 - `app/js/security.js` — the security page and its test. Claims must match the site.
 - `app/js/install.js` — installing as an app: invitation, iPhone steps, version updates.
 - `app/js/install-page.js` — the page that teaches how to install. Must match the app.

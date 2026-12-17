@@ -3,7 +3,8 @@
 // pdf-lib copies everything a page refers to. A link to page 2 brings the whole of page 2
 // along, invisible but readable by whoever opens the file with the right program. The same
 // goes for form fields and for image lists shared by every page. Use this whenever the
-// result must not contain some of the pages: redact, delete, extract, split.
+// result must not contain some of the pages: redact, delete, extract, split. Merge uses it
+// too, since it also keeps hidden layers hidden.
 import { PDFLib } from './core.js';
 
 const { PDFName, PDFDict, PDFArray, PDFRef, PDFNull, PDFRawStream, decodePDFRawStream } = PDFLib;
@@ -29,7 +30,40 @@ export async function copyPages(out, src, indices) {
   trimFields(indices.map((i) => pages[i].node), undo);
   for (const p of pages) if (!chosen.has(p.ref)) for (const ref of annotations(p.node)) if (ref instanceof PDFRef && ctx.lookup(ref)) hide(ref, ctx.lookup(ref));
   for (const [ref, object] of structureOf(src)) if (!chosen.has(ref)) hide(ref, object);
-  try { return await out.copyPages(src, indices); } finally { undo.reverse().forEach((fn) => fn()); }
+  markLayers(src, undo);
+  try {
+    const copies = await out.copyPages(src, indices);
+    keepLayers(out);
+    return copies;
+  } finally { undo.reverse().forEach((fn) => fn()); }
+}
+
+// Which layers are off is written in the catalog, not in the pages. Without it, what was
+// hidden would show in the copy. Each layer carries its state along, in a mark of ours.
+const MARK = name('PrivaDocLayer');
+const list = (dict, key) => { const a = dict?.lookup(name(key)); return a instanceof PDFArray ? a.asArray() : []; };
+const dictAt = (dict, key) => { const d = dict?.lookup(name(key)); return d instanceof PDFDict ? d : undefined; };
+function markLayers(src, undo) {
+  const all = dictAt(src.catalog, 'OCProperties'), state = dictAt(all, 'D');
+  const off = new Set(list(state, 'OFF')), on = new Set(list(state, 'ON')), startsOff = state?.lookup(name('BaseState')) === name('OFF');
+  for (const ref of list(all, 'OCGs')) {
+    const layer = src.context.lookup(ref);
+    if (!(layer instanceof PDFDict)) continue;
+    layer.set(MARK, name(off.has(ref) || (startsOff && !on.has(ref)) ? 'OFF' : 'ON'));
+    undo.push(() => layer.delete(MARK));
+  }
+}
+function keepLayers(out) {
+  const { context, catalog } = out;
+  const marked = context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFDict && o.has(MARK));
+  if (!marked.length) return;
+  const old = dictAt(catalog, 'OCProperties'), layers = list(old, 'OCGs'), off = list(dictAt(old, 'D'), 'OFF');
+  for (const [ref, layer] of marked) {
+    layers.push(ref);
+    if (layer.get(MARK) === name('OFF')) off.push(ref);
+    layer.delete(MARK);
+  }
+  catalog.set(name('OCProperties'), context.obj({ OCGs: layers, D: { Order: layers, OFF: off } }));
 }
 
 const annotations = (node) => { const list = node.lookup(name('Annots')); return list instanceof PDFArray ? list.asArray() : []; };
