@@ -73,5 +73,7 @@ Every feature or fix ships as one version. In the same pull request:
 - `app/js/tools2.js` — rotate, split, crop, photo → PDF.
 - `app/js/tools3.js` — security: redact, sign, password protect, unlock.
 - `app/js/tools4.js` + `docx.js` — PDF → Word and fill PDF.
+- `app/js/scan.js` — scan documents: camera, page editor, PDF.
+- `app/js/scan-image.js` — finds the sheet in a photo, straightens it, applies the effects.
 - `app/js/zip.js` — ZIP writer (store method).
 - `netlify.toml` — publish folder, security headers, content types, caching.

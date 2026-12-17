@@ -9,11 +9,12 @@ import { quickTools } from './js/tools2.js';
 import { securityTools } from './js/tools3.js';
 import { documentTools } from './js/tools4.js';
 import { compress } from './js/compress.js';
+import { scanTools } from './js/scan.js';
 import { createDrawer } from './js/drawer.js';
 
-const ALL_TOOLS = [...documentTools, compress, ocrTool, ...tools, ...quickTools, ...securityTools];
+const ALL_TOOLS = [...documentTools, compress, ocrTool, ...scanTools, ...tools, ...quickTools, ...securityTools];
 // Shown first on the home page: the tasks people search for the most.
-const FEATURED = ['merge', 'compress', 'pdf-to-word', 'images-to-pdf', 'fill', 'sign'];
+const FEATURED = ['merge', 'compress', 'pdf-to-word', 'scan', 'fill', 'sign'];
 // Offered for a file dropped on the home page, and after a result ("continue with").
 const FOR_ONE = ['compress', 'pdf-to-word', 'sign', 'fill', 'organize', 'split', 'protect', 'redact'];
 const FOR_MANY = ['merge', 'compress', 'pdf-to-word', 'protect', 'watermark', 'page-numbers'];
@@ -143,7 +144,7 @@ function afterSuccess(outputs) {
 // The saved PDFs go straight to the next tool, without looking for them in Downloads.
 function continueWith(outputs) {
   if (!outputs.length || currentRoute === 'protect' || outputs.some((f) => f.type !== 'application/pdf')) return null;
-  const ids = (outputs.length > 1 ? FOR_MANY : ['compress', 'sign', 'protect', 'pdf-to-word', 'merge']).filter((id) => id !== currentRoute).slice(0, 4);
+  const ids = (outputs.length > 1 ? FOR_MANY : currentRoute === 'scan' ? ['ocr', 'sign', 'protect', 'merge'] : ['compress', 'sign', 'protect', 'pdf-to-word', 'merge']).filter((id) => id !== currentRoute).slice(0, 4);
   return el('div', { class: 'continue' }, [el('span', { text: t(outputs.length > 1 ? 'result.continue_many' : 'result.continue') }), shortcuts(ids, outputs)]);
 }
 const shortcuts = (ids, files) => el('div', { class: 'shortcuts' }, ids.map((id) =>
@@ -292,7 +293,7 @@ function heroSection() {
       options.hidden = !files.length;
       if (!files.length) return;
       const pdfs = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').length;
-      const ids = pdfs === 0 ? ['images-to-pdf'] : pdfs > 1 ? [...FOR_MANY] : [...FOR_ONE];
+      const ids = pdfs === 0 ? ['scan', 'images-to-pdf'] : pdfs > 1 ? [...FOR_MANY] : [...FOR_ONE];
       if (pdfs && pdfs < files.length) ids.push('images-to-pdf');
       options.replaceChildren(el('b', { text: t('home.what') }), shortcuts(ids, () => picker.files));
     },
