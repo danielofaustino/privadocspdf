@@ -2,80 +2,165 @@
 
 ## Purpose
 
-Conjunto de ferramentas de PDF disponíveis na suíte, cada uma acessível por uma
-página própria (ex.: `/juntar-pdf/`) e executada inteiramente no navegador.
+The PDF tools of the suite, each one at its own address (e.g. `/juntar-pdf/`) and
+running entirely in the browser.
 
 ## Requirements
 
-### Requirement: Ferramenta de OCR (PDF pesquisável)
-O sistema SHALL converter um PDF escaneado em um PDF pesquisável, preservando a
-imagem original de cada página e adicionando uma camada de texto invisível.
+### Requirement: Searchable PDF (OCR)
+The system SHALL turn a scanned PDF into a searchable one, keeping the original image
+of each page and adding an invisible text layer.
 
-#### Scenario: Gerar PDF pesquisável
-- **WHEN** o usuário envia um PDF escaneado e aciona "Gerar PDF pesquisável"
-- **THEN** o resultado baixado contém o texto reconhecido, selecionável e
-  localizável por busca
+#### Scenario: Making a searchable PDF
+- **WHEN** the user provides a scanned PDF and runs the tool
+- **THEN** the saved file SHALL contain the recognized text, selectable and
+  searchable
 
-#### Scenario: Revisar leituras duvidosas
-- **WHEN** a opção de revisão está ligada
-- **THEN** o sistema SHALL exibir as palavras de baixa confiança destacadas e
-  permitir corrigi-las antes de salvar
+#### Scenario: Reviewing doubtful readings
+- **WHEN** the review option is on
+- **THEN** the system SHALL highlight the low-confidence words and let the user
+  correct them before saving
 
-### Requirement: Ferramentas de organização de páginas
-O sistema SHALL permitir juntar PDFs e organizar páginas (reordenar, girar,
-excluir, dividir e extrair) sem enviar dados para fora do navegador.
+### Requirement: Merge and organize
+The system SHALL merge PDFs and organize pages (reorder, rotate, delete, split and
+extract).
 
-#### Scenario: Juntar vários PDFs
-- **WHEN** o usuário escolhe dois ou mais PDFs e define a ordem
-- **THEN** o sistema SHALL produzir um único PDF com as páginas na ordem definida
+#### Scenario: Merging several PDFs
+- **WHEN** the user chooses two or more PDFs and sets the order
+- **THEN** the system SHALL produce one PDF with the pages in that order
 
-#### Scenario: Reordenar, girar e excluir páginas
-- **WHEN** o usuário manipula as páginas de um PDF na ferramenta de organização
-- **THEN** o PDF salvo SHALL refletir a nova ordem, as rotações e as exclusões
+#### Scenario: Reordering, rotating and deleting pages
+- **WHEN** the user changes the pages of a PDF in "Organize pages"
+- **THEN** the saved PDF SHALL reflect the new order, rotations and deletions
 
-### Requirement: Girar PDF
-O sistema SHALL girar as páginas de um PDF (90° à esquerda/direita ou 180°),
-podendo restringir a páginas específicas.
+#### Scenario: Password-protected file
+- **WHEN** one of the files to merge has a password
+- **THEN** nothing SHALL be saved and the message SHALL name that file
 
-#### Scenario: Girar todas as páginas
-- **WHEN** o usuário escolhe um ângulo e aciona a ferramenta
-- **THEN** o PDF salvo SHALL ter as páginas giradas no ângulo escolhido
+### Requirement: Reordering without drag and drop
+The system SHALL let the user reorder pages and files with buttons, in addition to
+dragging.
 
-### Requirement: Dividir PDF
-O sistema SHALL dividir um PDF em vários arquivos: uma página por arquivo ou em
-blocos de N páginas, entregando os resultados em um ZIP quando houver mais de um.
+#### Scenario: Moving a page by touch
+- **WHEN** the user taps ▶ on a page in "Organize pages"
+- **THEN** the page SHALL move one position and the saved PDF SHALL follow the new
+  order
 
-#### Scenario: Uma página por arquivo
-- **WHEN** o usuário escolhe "uma página por arquivo" e aciona a ferramenta
-- **THEN** o sistema SHALL gerar um PDF por página e entregá-los em um ZIP
+### Requirement: Preview of the chosen files
+Tools that accept several files SHALL show the first page of each one, drawn on the
+device itself.
 
-### Requirement: Recortar (crop) PDF
-O sistema SHALL recortar as margens das páginas conforme valores em milímetros,
-mostrando uma pré-visualização do que será mantido.
+#### Scenario: Choosing files
+- **WHEN** the user chooses one or more files
+- **THEN** each one SHALL appear with its first page, name and number of pages
 
-#### Scenario: Recortar por margens
-- **WHEN** o usuário informa margens e aciona a ferramenta
-- **THEN** o PDF salvo SHALL ter a área visível (CropBox) reduzida pelas margens
+#### Scenario: File without a preview
+- **WHEN** the file has a password or cannot be read
+- **THEN** its card SHALL say so, and the other files SHALL keep their previews
 
-### Requirement: Foto → PDF
-O sistema SHALL criar um PDF a partir de fotos da câmera do dispositivo (ou de
-imagens escolhidas), uma imagem por página, tudo processado localmente.
+#### Scenario: Enlarging
+- **WHEN** the user activates the preview
+- **THEN** the file SHALL open in a large view, with all its pages
 
-#### Scenario: Gerar PDF a partir de fotos
-- **WHEN** o usuário captura ou escolhe imagens e aciona a geração
-- **THEN** o sistema SHALL produzir um PDF com uma página por imagem
+### Requirement: Visible order
+When the order changes the result, the cards SHALL be numbered and reorderable by
+mouse, touch and keyboard.
 
-### Requirement: Ferramentas de conversão
-O sistema SHALL converter entre PDF e outros formatos: imagens → PDF, PDF →
-imagens (em um ZIP) e extração de texto para `.txt`.
+#### Scenario: Dragging a file
+- **WHEN** the user drags a card to another position
+- **THEN** the numbers SHALL follow, and the final file SHALL come out in that order
 
-#### Scenario: Exportar páginas como imagens
-- **WHEN** o usuário envia um PDF e escolhe PNG ou JPG
-- **THEN** o sistema SHALL gerar uma imagem por página e entregá-las em um ZIP
+### Requirement: Rotate PDF
+The system SHALL rotate the pages of a PDF (90° left/right or 180°), optionally only
+some pages.
 
-### Requirement: Ferramentas de edição
-O sistema SHALL aplicar marca d'água, numeração de páginas e compactação a PDFs.
+#### Scenario: Rotating every page
+- **WHEN** the user picks an angle and runs the tool
+- **THEN** the pages of the saved PDF SHALL be rotated by that angle
 
-#### Scenario: Aplicar marca d'água
-- **WHEN** o usuário informa um texto e aciona a marca d'água
-- **THEN** o texto SHALL aparecer em todas as páginas do PDF resultante
+### Requirement: Split PDF
+The system SHALL split a PDF into several files: one page per file or blocks of N
+pages, delivered in a ZIP when there is more than one.
+
+#### Scenario: One page per file
+- **WHEN** the user picks "one page per file" and runs the tool
+- **THEN** the system SHALL create one PDF per page and deliver them in a ZIP
+
+### Requirement: Crop PDF
+The system SHALL crop the page margins by values in millimetres, previewing what is
+kept.
+
+#### Scenario: Cropping by margins
+- **WHEN** the user sets the margins and runs the tool
+- **THEN** the visible area (CropBox) of the saved PDF SHALL shrink by those margins
+
+### Requirement: Photo → PDF
+The system SHALL create a PDF from photos taken with the device camera or from chosen
+images, one image per page.
+
+#### Scenario: PDF from photos
+- **WHEN** the user takes or chooses images and runs the tool
+- **THEN** the system SHALL produce a PDF with one page per image, upright
+
+### Requirement: Conversions
+The system SHALL convert between PDF and other formats: images → PDF, PDF → images
+(in a ZIP) and text extraction to `.txt`.
+
+#### Scenario: Exporting pages as images
+- **WHEN** the user provides a PDF and picks PNG or JPG
+- **THEN** the system SHALL create one image per page and deliver them in a ZIP
+
+### Requirement: PDF → Word
+The system SHALL create an editable `.docx` with paragraphs, bold, italics and images.
+
+#### Scenario: Scanned PDF
+- **WHEN** the PDF contains only images
+- **THEN** nothing SHALL be saved and the user SHALL be told to run OCR first
+
+### Requirement: Watermark and page numbers
+The system SHALL stamp a watermark text and page numbers on PDFs.
+
+#### Scenario: Adding a watermark
+- **WHEN** the user types a text and runs the tool
+- **THEN** the text SHALL appear on every page of the resulting PDF
+
+### Requirement: Compress PDF
+The system SHALL shrink the images of the PDF while keeping the text selectable, and
+SHALL accept a maximum size in MB.
+
+#### Scenario: Chosen limit
+- **WHEN** the user picks "Up to 1 MB" and the file can reach that size
+- **THEN** the result SHALL have at most 1,000,000 bytes and selectable text
+
+#### Scenario: Nothing to shrink
+- **WHEN** the file is already as small as it can be
+- **THEN** no file SHALL be saved and the reason SHALL be shown
+
+### Requirement: Fill PDF
+The system SHALL let the user place texts, marks and dates on the pages and SHALL save
+them as real text.
+
+#### Scenario: Rotated page
+- **WHEN** the user writes on a rotated page
+- **THEN** the text SHALL come out in the position and direction seen on screen
+
+### Requirement: One step at a time
+The tools SHALL show the options and the action button only once there is a file.
+
+#### Scenario: Before and after the file
+- **WHEN** the user opens a tool and chooses a file
+- **THEN** the options and the button SHALL appear, and the drop area SHALL shrink
+
+### Requirement: Instructions match the input device
+File pickers SHALL tell touch users to tap, not to drag or click.
+
+#### Scenario: Choosing a file on a phone
+- **WHEN** the main pointer of the device is a finger
+- **THEN** the picker SHALL say "tap to choose"
+
+### Requirement: Understandable page-range errors
+An invalid page range SHALL produce a translated message explaining the problem.
+
+#### Scenario: Page that does not exist
+- **WHEN** the user asks for page 99 of a 3-page PDF
+- **THEN** the message SHALL say the page does not exist and how many there are

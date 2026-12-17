@@ -1,11 +1,11 @@
-# Publica a pasta app/ como site estático. Não há build nem backend:
-# todo o OCR roda no navegador do usuário.
+# Publishes the app/ folder as a static site. No build and no backend:
+# all the OCR runs in the user's browser.
 [build]
   publish = "app"
   command = ""
 
-# Segurança: o navegador bloqueia qualquer conexão para fora deste domínio,
-# então os arquivos do usuário não têm como ser enviados a lugar nenhum.
+# Security: the browser blocks any connection outside this site,
+# so the user's files cannot be sent anywhere.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -14,7 +14,7 @@
     Referrer-Policy = "no-referrer"
     X-Frame-Options = "DENY"
 
-# Tipos de conteúdo corretos para os módulos e o WebAssembly.
+# Correct content types for the modules and WebAssembly.
 [[headers]]
   for = "/lib/pdfjs/*.mjs"
   [headers.values]
@@ -25,14 +25,14 @@
   [headers.values]
     Content-Type = "application/wasm"
 
-# Os dados de idioma já são gzip; servir como binário para o Tesseract
-# baixar os bytes crus e descompactar sozinho (a opção gzip:true do app).
+# The language data is already gzip; serve it as binary so Tesseract
+# gets the raw bytes and unpacks them itself (the app's gzip:true option).
 [[headers]]
   for = "/lib/lang/*.gz"
   [headers.values]
     Content-Type = "application/octet-stream"
 
-# Cache longo para as bibliotecas (têm versão fixa); a página em si sem cache.
+# Long cache for the libraries (pinned versions); no cache for the page itself.
 [[headers]]
   for = "/lib/*"
   [headers.values]

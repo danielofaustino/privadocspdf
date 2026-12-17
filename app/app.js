@@ -1,424 +1,427 @@
 // Router + home + sidebar navigation. Everything local, nothing is uploaded.
-import { $, el, definirRodapeSucesso, seletorArquivos, seletorNaTela, esquecerSeletor, liberarSaidas, appUrl } from './js/core.js';
-import { t, idioma, setIdioma, onMudanca, IDIOMAS } from './js/i18n.js';
-import { PAGINAS } from './js/paginas.js';
-import { ferramentaOCR } from './js/ocr.js';
-import { ferramentas } from './js/tools.js';
-import { ferramentasRapidas } from './js/tools2.js';
-import { ferramentasSeguranca } from './js/tools3.js';
-import { ferramentasDocumento } from './js/tools4.js';
-import { compactar } from './js/compactar.js';
-import { criarGaveta } from './js/gaveta.js';
+import { $, el, setSuccessFooter, filePicker, activePicker, forgetPicker, releaseOutputs, appUrl } from './js/core.js';
+import { t, lang, setLang, onLangChange, LANGUAGES } from './js/i18n.js';
+import { VERSION } from './js/version.js';
+import { PAGES, LEGACY_IDS } from './js/pages.js';
+import { ocrTool } from './js/ocr.js';
+import { tools } from './js/tools.js';
+import { quickTools } from './js/tools2.js';
+import { securityTools } from './js/tools3.js';
+import { documentTools } from './js/tools4.js';
+import { compress } from './js/compress.js';
+import { createDrawer } from './js/drawer.js';
 
-const TODAS = [...ferramentasDocumento, compactar, ferramentaOCR, ...ferramentas, ...ferramentasRapidas, ...ferramentasSeguranca];
+const ALL_TOOLS = [...documentTools, compress, ocrTool, ...tools, ...quickTools, ...securityTools];
 // Shown first on the home page: the tasks people search for the most.
-const DESTAQUES = ['juntar', 'compactar', 'pdf-word', 'imagens-pdf', 'preencher', 'assinar'];
+const FEATURED = ['merge', 'compress', 'pdf-to-word', 'images-to-pdf', 'fill', 'sign'];
 // Offered for a file dropped on the home page, and after a result ("continue with").
-const PARA_UM = ['compactar', 'pdf-word', 'assinar', 'preencher', 'organizar', 'dividir', 'proteger', 'redigir'];
-const PARA_VARIOS = ['juntar', 'compactar', 'pdf-word', 'proteger', 'marca-dagua', 'numeros'];
+const FOR_ONE = ['compress', 'pdf-to-word', 'sign', 'fill', 'organize', 'split', 'protect', 'redact'];
+const FOR_MANY = ['merge', 'compress', 'pdf-to-word', 'protect', 'watermark', 'page-numbers'];
 const REPO = 'https://github.com/danielofaustino/privadocspdf';
-const GRUPOS = ['Converter', 'Organizar', 'Editar', 'Seguranca'];
+const GROUPS = ['convert', 'organize', 'edit', 'security'];
 
 // Support links (plain external navigations; no backend, no token, no script).
 // Brazil: Mercado Pago payment links (Pix/cards). International: GitHub Sponsors.
 // Entries with an empty url are ignored. One entry → a direct link; several → a
 // popover grouped by region (international first when the UI is not Portuguese).
-const APOIOS = [
-  { regiao: 'br', valor: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
-  { regiao: 'br', valor: 'R$ 50', url: 'https://mpago.la/1sDxGwL' },
-  { regiao: 'br', valor: 'R$ 100', url: 'https://mpago.la/2GC2UMp' },
-  { regiao: 'intl', valor: 'GitHub Sponsors', url: 'https://github.com/sponsors/danielofaustino' },
+const SUPPORT_LINKS = [
+  { region: 'br', value: 'R$ 10', url: 'https://mpago.la/1hNvcUe' },
+  { region: 'br', value: 'R$ 50', url: 'https://mpago.la/1sDxGwL' },
+  { region: 'br', value: 'R$ 100', url: 'https://mpago.la/2GC2UMp' },
+  { region: 'intl', value: 'GitHub Sponsors', url: 'https://github.com/sponsors/danielofaustino' },
 ];
 
-// Translated name/summary for a tool (falls back to the tool's own PT strings).
-const nomeDe = (f) => t('tool.' + f.id + '.nome') || f.nome;
-const porId = (id) => TODAS.find((f) => f.id === id);
-const resumoDe = (f) => t('tool.' + f.id + '.resumo') || f.resumo;
-const grupoLabel = (g) => t('grupo.' + g);
+// The names and summaries of the tools live in the dictionaries.
+const nameOf = (f) => t('tool.' + f.id + '.name');
+const byId = (id) => ALL_TOOLS.find((f) => f.id === id);
+const summaryOf = (f) => t('tool.' + f.id + '.summary');
+const groupLabel = (g) => t('group.' + g);
 
-const palco = $('#palco');
+const stage = $('#stage');
 const sidebar = $('#sidebar');
 const backdrop = $('#backdrop');
-const btnMenu = $('#menu');
+const menuBtn = $('#menu');
 
 // Opened straight from disk (file://): browsers block the OCR workers there.
-if (location.protocol === 'file:') $('#aviso-arquivo').hidden = false;
+if (location.protocol === 'file:') $('#file-warning').hidden = false;
 
 // ---------- Addresses: one static page per tool, switched without reloading ----------
 const BASE = new URL('./', import.meta.url);
-const urlDe = (id) => new URL(id ? PAGINAS[id] + '/' : './', BASE).href;
-function rotaId() {
-  const pasta = location.pathname.slice(BASE.pathname.length).replace(/index\.html$/, '').replace(/\/$/, '');
-  return Object.keys(PAGINAS).find((id) => PAGINAS[id] === pasta) || '';
+const urlOf = (id) => new URL(id ? PAGES[id] + '/' : './', BASE).href;
+function routeId() {
+  const folder = location.pathname.slice(BASE.pathname.length).replace(/index\.html$/, '').replace(/\/$/, '');
+  return Object.keys(PAGES).find((id) => PAGES[id] === folder) || '';
 }
 // Link handler. Ctrl/middle click and the like keep the browser's own behavior.
-// `arquivos` (a list or a function returning it) go along to the tool that opens.
-const irPara = (id, arquivos) => (e) => {
+// `files` (a list or a function returning it) go along to the tool that opens.
+const navigateTo = (id, files) => (e) => {
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  const levar = typeof arquivos === 'function' ? arquivos() : arquivos;
-  if (id !== rotaId()) history.pushState(null, '', urlDe(id));
-  rotear(levar);
+  const carry = typeof files === 'function' ? files() : files;
+  if (id !== routeId()) history.pushState(null, '', urlOf(id));
+  route(carry);
   window.scrollTo(0, 0);
-  const tit = $('#palco h1'); // screen readers announce the new screen
-  if (tit) { tit.tabIndex = -1; tit.focus({ preventScroll: true }); }
+  const heading = $('#stage h1'); // screen readers announce the new screen
+  if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
 };
 // Links from before the tool pages existed: #/t/<id>
-function converterHash() {
+function convertHash() {
   const m = location.hash.match(/^#\/(?:t\/([\w-]+))?$/);
-  if (m) history.replaceState(null, '', urlDe(PAGINAS[m[1]] ? m[1] : ''));
+  if (!m) return;
+  const id = LEGACY_IDS[m[1]] ?? m[1];
+  history.replaceState(null, '', urlOf(PAGES[id] ? id : ''));
 }
 
 // ---------- Guides: they live in the tool pages, not in the JavaScript ----------
-const guias = new Map(); // id → { titulo, secao }
-const lerGuia = (doc) => ({ titulo: doc.title, secao: document.importNode(doc.getElementById('guia'), true) });
-if (document.getElementById('guia')) guias.set(rotaId(), lerGuia(document));
-async function guiaDe(id) {
-  if (!guias.has(id)) {
-    const r = await fetch(urlDe(id));
+const guides = new Map(); // id → { title, section }
+const readGuide = (doc) => ({ title: doc.title, section: document.importNode(doc.getElementById('guide'), true) });
+if (document.getElementById('guide')) guides.set(routeId(), readGuide(document));
+async function guideOf(id) {
+  if (!guides.has(id)) {
+    const r = await fetch(urlOf(id));
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    guias.set(id, lerGuia(new DOMParser().parseFromString(await r.text(), 'text/html')));
+    guides.set(id, readGuide(new DOMParser().parseFromString(await r.text(), 'text/html')));
   }
-  return guias.get(id);
+  return guides.get(id);
 }
-async function mostrarGuia(id, espaco) {
+async function showGuide(id, space) {
   let g;
-  try { g = await guiaDe(id); } catch { return; } // offline: the tool works without it
-  if (!espaco.isConnected) return; // the user already moved on
-  for (const b of g.secao.querySelectorAll('[data-idioma]')) b.hidden = b.dataset.idioma !== idioma();
-  espaco.replaceChildren(g.secao);
-  if (idioma() === 'pt') document.title = g.titulo; // the page titles are in Portuguese
+  try { g = await guideOf(id); } catch { return; } // offline: the tool works without it
+  if (!space.isConnected) return; // the user already moved on
+  for (const b of g.section.querySelectorAll('[data-lang]')) b.hidden = b.dataset.lang !== lang();
+  space.replaceChildren(g.section);
+  if (lang() === 'pt') document.title = g.title; // the page titles are in Portuguese
 }
 
 // ---------- Static chrome text (filled per language) ----------
-function aplicarEstaticos() {
-  btnMenu.setAttribute('aria-label', t('ui.menu'));
-  const selo = $('.selo-topo');
-  if (selo) { selo.replaceChildren(el('span', { class: 'cadeado', html: ESCUDO }), t('ui.selo')); selo.title = t('ui.selo_titulo'); }
-  const aviso = $('#aviso-arquivo'); if (aviso) aviso.innerHTML = t('ui.aviso_arquivo');
-  $('#idiomas')?.setAttribute('aria-label', t('ui.idioma'));
+function applyStaticTexts() {
+  menuBtn.setAttribute('aria-label', t('ui.menu'));
+  const badge = $('.header-badge');
+  if (badge) { badge.replaceChildren(el('span', { class: 'lock', html: SHIELD_ICON }), t('ui.badge')); badge.title = t('ui.badge_title'); }
+  const notice = $('#file-warning'); if (notice) notice.innerHTML = t('ui.file_warning');
+  $('#languages')?.setAttribute('aria-label', t('ui.language'));
 }
 
 // ---------- Support menu in the header (plain links to the payment pages) ----------
-const linkFora = (url, texto, classe) => el('a', { class: classe, href: url, target: '_blank', rel: 'noopener noreferrer', text: texto });
+const externalLink = (url, text, wordClass) => el('a', { class: wordClass, href: url, target: '_blank', rel: 'noopener noreferrer', text });
 // International first when the UI is not in Portuguese.
-const apoiosEmOrdem = () => (idioma() === 'pt' ? ['br', 'intl'] : ['intl', 'br'])
-  .map((r) => [r, APOIOS.filter((a) => a.url && a.regiao === r)]).filter(([, lista]) => lista.length);
+const supportLinksInOrder = () => (lang() === 'pt' ? ['br', 'intl'] : ['intl', 'br'])
+  .map((r) => [r, SUPPORT_LINKS.filter((a) => a.url && a.region === r)]).filter(([, list]) => list.length);
 
-function construirApoio() {
-  const menu = $('#apoio');
-  menu.hidden = !apoiosEmOrdem().length;
+function buildSupport() {
+  const menu = $('#support');
+  menu.hidden = !supportLinksInOrder().length;
   menu.open = false;
   menu.replaceChildren(
-    el('summary', { class: 'btn', title: t('ui.apoio_t'), 'aria-label': t('ui.apoio_t') }, [el('span', { class: 'cadeado', 'aria-hidden': 'true', html: ICN_CORACAO }), el('span', { class: 'apoio-txt', text: t('ui.apoio_t') })]),
-    el('div', { class: 'apoio-menu' }, apoiosEmOrdem().flatMap(([r, lista]) => [
-      el('small', { text: t('ui.apoio_' + r) }),
-      ...lista.map((a) => linkFora(a.url, a.valor, 'apoio-opt')),
+    el('summary', { class: 'btn', title: t('ui.support_t'), 'aria-label': t('ui.support_t') }, [el('span', { class: 'lock', 'aria-hidden': 'true', html: HEART_ICON }), el('span', { class: 'support-text', text: t('ui.support_t') })]),
+    el('div', { class: 'support-menu' }, supportLinksInOrder().flatMap(([r, list]) => [
+      el('small', { text: t('ui.support_' + r) }),
+      ...list.map((a) => externalLink(a.url, a.value, 'support-option')),
     ])),
   );
 }
-document.addEventListener('click', (e) => { const m = $('#apoio'); if (m.open && !m.contains(e.target)) m.open = false; });
+document.addEventListener('click', (e) => { const m = $('#support'); if (m.open && !m.contains(e.target)) m.open = false; });
 
 // ---------- Footer ----------
-function construirRodape() {
-  const coluna = (titulo, links) => el('div', {}, [el('h2', { text: titulo }), el('ul', {}, links.map((a) => el('li', {}, [a])))]);
-  $('.rodape').replaceChildren(el('div', { class: 'conteudo' }, [
-    el('div', { class: 'rod-colunas' }, [
-      el('div', { class: 'rod-marca' }, [el('b', { text: 'PrivaDocPDF' }), el('p', { text: t('ui.rodape1') })]),
-      coluna(t('rod.ferramentas'), DESTAQUES.map((id) => el('a', { href: urlDe(id), onclick: irPara(id), text: nomeDe(porId(id)) }))),
-      coluna(t('rod.projeto'), [linkFora(REPO, t('rod.codigo')), linkFora(REPO + '/issues', t('rod.problema')), linkFora(REPO + '/blob/main/CHANGELOG.md', t('rod.novidades'))]),
-      coluna(t('rod.apoie'), apoiosEmOrdem().flatMap(([, lista]) => lista.map((a) => linkFora(a.url, a.valor)))),
+function buildFooter() {
+  const column = (title, links) => el('div', {}, [el('h2', { text: title }), el('ul', {}, links.map((a) => el('li', {}, [a])))]);
+  $('.footer').replaceChildren(el('div', { class: 'content' }, [
+    el('div', { class: 'footer-columns' }, [
+      el('div', { class: 'footer-brand' }, [el('b', { text: 'PrivaDocPDF' }), el('p', { text: t('ui.tagline') })]),
+      column(t('footer.tools'), FEATURED.map((id) => el('a', { href: urlOf(id), onclick: navigateTo(id), text: nameOf(byId(id)) }))),
+      column(t('footer.project'), [externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog'))]),
+      column(t('footer.support'), supportLinksInOrder().flatMap(([, list]) => list.map((a) => externalLink(a.url, a.value)))),
     ]),
-    el('p', { class: 'rod-base' }, [t('ui.autor') + ' ', linkFora('https://github.com/danielofaustino', '@danielofaustino'), ' · ' + t('ui.rodape2')]),
+    el('p', { class: 'footer-base' }, [t('ui.author') + ' ', externalLink('https://github.com/danielofaustino', '@danielofaustino'), ' · ' + t('ui.credits') + ' · ', externalLink(REPO + '/blob/main/CHANGELOG.md', t('ui.version', { v: VERSION }))]),
   ]));
 }
 
 // Asked only after a file is ready: a quiet line under the result, never a popup.
-function aposSucesso(saidas) {
-  return el('div', { class: 'apos' }, [continuarCom(saidas), conviteApoio()]);
+function afterSuccess(outputs) {
+  return el('div', { class: 'after-result' }, [continueWith(outputs), supportInvite()]);
 }
 // The saved PDFs go straight to the next tool, without looking for them in Downloads.
-function continuarCom(saidas) {
-  if (!saidas.length || rotaAtual === 'proteger' || saidas.some((f) => f.type !== 'application/pdf')) return null;
-  const ids = (saidas.length > 1 ? PARA_VARIOS : ['compactar', 'assinar', 'proteger', 'pdf-word', 'juntar']).filter((id) => id !== rotaAtual).slice(0, 4);
-  return el('div', { class: 'continuar' }, [el('span', { text: t(saidas.length > 1 ? 'res.continuar_n' : 'res.continuar') }), atalhos(ids, saidas)]);
+function continueWith(outputs) {
+  if (!outputs.length || currentRoute === 'protect' || outputs.some((f) => f.type !== 'application/pdf')) return null;
+  const ids = (outputs.length > 1 ? FOR_MANY : ['compress', 'sign', 'protect', 'pdf-to-word', 'merge']).filter((id) => id !== currentRoute).slice(0, 4);
+  return el('div', { class: 'continue' }, [el('span', { text: t(outputs.length > 1 ? 'result.continue_many' : 'result.continue') }), shortcuts(ids, outputs)]);
 }
-const atalhos = (ids, arquivos) => el('div', { class: 'atalhos' }, ids.map((id) =>
-  el('a', { class: 'atalho', 'data-grupo': porId(id).grupo, href: urlDe(id), onclick: irPara(id, arquivos) }, [el('span', { class: 'ni-icone', html: porId(id).icone }), nomeDe(porId(id))])));
+const shortcuts = (ids, files) => el('div', { class: 'shortcuts' }, ids.map((id) =>
+  el('a', { class: 'shortcut', 'data-group': byId(id).group, href: urlOf(id), onclick: navigateTo(id, files) }, [el('span', { class: 'nav-icon', html: byId(id).icon }), nameOf(byId(id))])));
 
-// `titulo`: what fits the moment (after a result, or at the end of the home page).
-function conviteApoio(titulo = t('apoio.tit_resultado')) {
-  const regiao = idioma() === 'pt' ? 'br' : 'intl';
-  const opcoes = APOIOS.filter((a) => a.url && a.regiao === regiao);
-  if (!opcoes.length) return null;
-  return el('div', { class: 'convite-apoio' }, [
-    el('span', { class: 'convite-icone', 'aria-hidden': 'true', html: ICN_CORACAO }),
-    el('div', { class: 'convite-txt' }, [el('b', { text: titulo }), el('p', { text: t('apoio.convite_' + regiao) })]),
-    el('div', { class: 'convite-opcoes' }, opcoes.map((a) => linkFora(a.url, a.valor, 'apoio-opt'))),
+// `heading`: what fits the moment (after a result, or at the end of the home page).
+function supportInvite(title = t('support.title_result')) {
+  const region = lang() === 'pt' ? 'br' : 'intl';
+  const options = SUPPORT_LINKS.filter((a) => a.url && a.region === region);
+  if (!options.length) return null;
+  return el('div', { class: 'support-invite' }, [
+    el('span', { class: 'invite-icon', 'aria-hidden': 'true', html: HEART_ICON }),
+    el('div', { class: 'invite-text' }, [el('b', { text: title }), el('p', { text: t('support.invite_' + region) })]),
+    el('div', { class: 'invite-options' }, options.map((a) => externalLink(a.url, a.value, 'support-option'))),
   ]);
 }
-definirRodapeSucesso(aposSucesso);
+setSuccessFooter(afterSuccess);
 
 // ---------- Language switcher ----------
-function construirIdiomas() {
-  const cont = $('#idiomas'); if (!cont) return;
+function buildLanguages() {
+  const cont = $('#languages'); if (!cont) return;
   cont.innerHTML = '';
-  for (const lng of IDIOMAS) {
+  for (const lng of LANGUAGES) {
     const b = el('button', {
-      type: 'button', title: lng.nome, 'aria-label': lng.nome,
-      'aria-pressed': lng.code === idioma() ? 'true' : 'false', onclick: () => setIdioma(lng.code),
-    }, [el('span', { class: 'bandeira-caixa', 'aria-hidden': 'true', html: lng.bandeira }), el('span', { class: 'idioma-cod', text: lng.code.toUpperCase() })]);
+      type: 'button', title: lng.name, 'aria-label': lng.name,
+      'aria-pressed': lng.code === lang() ? 'true' : 'false', onclick: () => setLang(lng.code),
+    }, [el('span', { class: 'flag-box', 'aria-hidden': 'true', html: lng.flag }), el('span', { class: 'lang-code', text: lng.code.toUpperCase() })]);
     cont.appendChild(b);
   }
 }
 
 // ---------- Sidebar ----------
-const itensNav = []; // { el, id, grupoEl, busca }
-function construirBarra() {
+const navItems = []; // { el, id, groupEl, search }
+function buildSidebar() {
   sidebar.innerHTML = '';
-  itensNav.length = 0;
-  const busca = el('input', { type: 'search', class: 'nav-busca', placeholder: t('ui.buscar'), 'aria-label': t('ui.buscar_aria'), oninput: () => filtrar(busca.value) });
+  navItems.length = 0;
+  const search = el('input', { type: 'search', class: 'nav-search', placeholder: t('ui.search'), 'aria-label': t('ui.search_aria'), oninput: () => filterTools(search.value) });
   const nav = el('nav', { class: 'nav', 'aria-label': 'PDF tools' });
 
-  const addItem = (id, icone, nome, grupoEl, textoBusca) => {
-    const a = el('a', { class: 'nav-item', 'data-grupo': porId(id)?.grupo, href: urlDe(id), onclick: irPara(id) }, [
-      el('span', { class: 'ni-icone', html: icone }),
-      el('span', { class: 'ni-nome', text: nome }),
+  const addItem = (id, icon, name, groupEl, searchText) => {
+    const a = el('a', { class: 'nav-item', 'data-group': byId(id)?.group, href: urlOf(id), onclick: navigateTo(id) }, [
+      el('span', { class: 'nav-icon', html: icon }),
+      el('span', { class: 'nav-name', text: name }),
     ]);
-    itensNav.push({ el: a, id, grupoEl, busca: textoBusca || '' });
+    navItems.push({ el: a, id, groupEl, search: searchText || '' });
     return a;
   };
 
-  nav.appendChild(addItem('', ICN_HOME, t('ui.inicio'), null));
-  for (const g of GRUPOS) {
-    const doGrupo = TODAS.filter((f) => f.grupo === g);
-    if (!doGrupo.length) continue;
-    const titulo = el('div', { class: 'nav-grupo', text: grupoLabel(g) });
-    nav.appendChild(titulo);
-    for (const f of doGrupo) nav.appendChild(addItem(f.id, f.icone, nomeDe(f), titulo, textoDeBusca(f)));
+  nav.appendChild(addItem('', HOME_ICON, t('ui.home'), null));
+  for (const g of GROUPS) {
+    const inGroup = ALL_TOOLS.filter((f) => f.group === g);
+    if (!inGroup.length) continue;
+    const title = el('div', { class: 'nav-group', text: groupLabel(g) });
+    nav.appendChild(title);
+    for (const f of inGroup) nav.appendChild(addItem(f.id, f.icon, nameOf(f), title, searchTextOf(f)));
   }
-  const semResultado = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
-  nav.appendChild(semResultado);
+  const noResults = el('p', { class: 'nav-empty', text: t('ui.none'), hidden: true });
+  nav.appendChild(noResults);
 
   sidebar.append(
-    el('div', { class: 'nav-topo' }, [busca]),
+    el('div', { class: 'nav-top' }, [search]),
     nav,
-    el('div', { class: 'nav-rodape' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: t('ui.rodape_barra') })]),
+    el('div', { class: 'nav-footer' }, [el('span', { class: 'lock', html: SHIELD_ICON }), el('span', { html: t('ui.sidebar_footer') })]),
   );
-  sidebar._semResultado = semResultado;
+  sidebar._noResults = noResults;
 }
 
 // "agua" finds "água".
-const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const textoDeBusca = (f) => semAcento([nomeDe(f), resumoDe(f), f.busca].join(' '));
+const withoutAccents = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const searchTextOf = (f) => withoutAccents([nameOf(f), summaryOf(f), f.search].join(' '));
 
-function filtrar(q) {
-  const termo = semAcento(q.trim());
-  const gruposVisiveis = new Set();
-  let algum = false;
-  for (const it of itensNav) {
-    if (it.id === '') { it.el.hidden = !!termo; continue; } // "Home" hides during search
-    const ok = !termo || it.busca.includes(termo);
+function filterTools(q) {
+  const term = withoutAccents(q.trim());
+  const visibleGroups = new Set();
+  let any = false;
+  for (const it of navItems) {
+    if (it.id === '') { it.el.hidden = !!term; continue; } // "Home" hides during search
+    const ok = !term || it.search.includes(term);
     it.el.hidden = !ok;
-    if (ok) { algum = true; if (it.grupoEl) gruposVisiveis.add(it.grupoEl); }
+    if (ok) { any = true; if (it.groupEl) visibleGroups.add(it.groupEl); }
   }
-  for (const it of itensNav) if (it.grupoEl) it.grupoEl.hidden = termo && !gruposVisiveis.has(it.grupoEl);
-  sidebar._semResultado.hidden = !(termo && !algum);
+  for (const it of navItems) if (it.groupEl) it.groupEl.hidden = term && !visibleGroups.has(it.groupEl);
+  sidebar._noResults.hidden = !(term && !any);
 }
 
-function marcarAtivo(id) {
-  for (const it of itensNav) it.el.classList.toggle('ativo', it.id === id);
+function markActive(id) {
+  for (const it of navItems) it.el.classList.toggle('active', it.id === id);
 }
 
-const gaveta = criarGaveta({ painel: sidebar, fundo: backdrop, aoMudar: (aberta) => btnMenu.setAttribute('aria-expanded', String(aberta)) });
-btnMenu.onclick = () => (gaveta.aberta ? gaveta.fechar() : gaveta.abrir());
-backdrop.onclick = gaveta.fechar;
+const drawer = createDrawer({ panel: sidebar, backdrop, onChange: (isOpen) => menuBtn.setAttribute('aria-expanded', String(isOpen)) });
+menuBtn.onclick = () => (drawer.isOpen ? drawer.close() : drawer.open());
+backdrop.onclick = drawer.close;
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  gaveta.fechar();
-  const apoio = $('#apoio');
-  if (apoio.open) { apoio.open = false; $('summary', apoio).focus(); }
+  drawer.close();
+  const support = $('#support');
+  if (support.open) { support.open = false; $('summary', support).focus(); }
 });
 
 // The line under the header shows only while the page passes beneath it.
-const topo = $('.topo');
-const marcarRolagem = () => topo.classList.toggle('rolou', window.scrollY > 4);
-window.addEventListener('scroll', marcarRolagem, { passive: true });
-marcarRolagem();
+const topBar = $('.header');
+const markScroll = () => topBar.classList.toggle('scrolled', window.scrollY > 4);
+window.addEventListener('scroll', markScroll, { passive: true });
+markScroll();
 document.addEventListener('touchstart', () => {}, { passive: true }); // iOS only applies :active with a listener
 
 // ---------- Routes ----------
-let rotaAtual = null;
-function rotear(arquivos) {
-  window.dispatchEvent(new Event('sair-da-ferramenta')); // e.g. turns the camera off
-  liberarSaidas();
-  esquecerSeletor();
-  converterHash();
-  rotaAtual = rotaId();
-  palco.innerHTML = '';
-  gaveta.fechar();
-  document.body.classList.toggle('em-ferramenta', !!rotaAtual);
-  marcarAtivo(rotaAtual);
-  const ferr = porId(rotaAtual);
-  if (ferr) abrirFerramenta(ferr); else telaInicial();
-  if (arquivos?.length) seletorNaTela()?.adicionar(arquivos);
+let currentRoute = null;
+function route(files) {
+  window.dispatchEvent(new Event('leave-tool')); // e.g. turns the camera off
+  releaseOutputs();
+  forgetPicker();
+  convertHash();
+  currentRoute = routeId();
+  stage.innerHTML = '';
+  drawer.close();
+  document.body.classList.toggle('in-tool', !!currentRoute);
+  markActive(currentRoute);
+  const tool = byId(currentRoute);
+  if (tool) openTool(tool); else homeScreen();
+  if (files?.length) activePicker()?.add(files);
 }
 
-function telaInicial() {
-  document.title = 'PrivaDocPDF — ' + t('hero.tit');
-  const inicio = heroi();
-  const levar = () => inicio.arquivos; // a file already chosen goes along to any tool
-  palco.append(
-    inicio.elemento,
-    el('section', { class: 'conteudo grupo' }, [
-      el('h2', { text: t('ui.destaques') }),
-      el('div', { class: 'cartoes' }, DESTAQUES.map((id) => cartaoFerramenta(porId(id), levar))),
+function homeScreen() {
+  document.title = 'PrivaDocPDF — ' + t('hero.title');
+  const hero = heroSection();
+  const carry = () => hero.files; // a file already chosen goes along to any tool
+  stage.append(
+    hero.element,
+    el('section', { class: 'content group' }, [
+      el('h2', { text: t('ui.featured') }),
+      el('div', { class: 'cards' }, FEATURED.map((id) => toolCard(byId(id), carry))),
     ]),
-    todasFerramentas(levar),
-    confianca(),
-    el('section', { class: 'faixa-apoio' }, [el('div', { class: 'conteudo' }, [conviteApoio(t('apoio.tit_inicio'))])]),
+    allTools(carry),
+    trustSection(),
+    el('section', { class: 'support-strip' }, [el('div', { class: 'content' }, [supportInvite(t('support.title_home'))])]),
   );
 }
 
-function heroi() {
-  const opcoes = el('div', { class: 'escolha', hidden: true });
-  const seletor = seletorArquivos({
-    accept: 'application/pdf,.pdf,image/*', titulo: t('home.solte'), sub: t('home.clique'),
-    tituloToque: t('home.toque'), subToque: t('home.toque_sub'),
-    aoMudar: (arqs) => {
-      opcoes.hidden = !arqs.length;
-      if (!arqs.length) return;
-      const pdfs = arqs.filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').length;
-      const ids = pdfs === 0 ? ['imagens-pdf'] : pdfs > 1 ? [...PARA_VARIOS] : [...PARA_UM];
-      if (pdfs && pdfs < arqs.length) ids.push('imagens-pdf');
-      opcoes.replaceChildren(el('b', { text: t('home.oque') }), atalhos(ids, () => seletor.arquivos));
+function heroSection() {
+  const options = el('div', { class: 'choice', hidden: true });
+  const picker = filePicker({
+    accept: 'application/pdf,.pdf,image/*', title: t('home.drop'), sub: t('home.click'),
+    touchTitle: t('home.tap'), touchSub: t('home.tap_sub'),
+    onChange: (files) => {
+      options.hidden = !files.length;
+      if (!files.length) return;
+      const pdfs = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').length;
+      const ids = pdfs === 0 ? ['images-to-pdf'] : pdfs > 1 ? [...FOR_MANY] : [...FOR_ONE];
+      if (pdfs && pdfs < files.length) ids.push('images-to-pdf');
+      options.replaceChildren(el('b', { text: t('home.what') }), shortcuts(ids, () => picker.files));
     },
   });
-  const fato = (texto) => el('li', {}, [el('span', { 'aria-hidden': 'true', html: ICN_CERTO }), texto]);
+  const fact = (text) => el('li', {}, [el('span', { 'aria-hidden': 'true', html: CHECK_ICON }), text]);
   return {
-    arquivos: seletor.arquivos,
-    elemento: el('section', { class: 'hero' }, [el('div', { class: 'conteudo' }, [
-      el('div', { class: 'hero-txt' }, [
-        el('h1', { text: t('hero.tit') }),
+    files: picker.files,
+    element: el('section', { class: 'hero' }, [el('div', { class: 'content' }, [
+      el('div', { class: 'hero-text' }, [
+        el('h1', { text: t('hero.title') }),
         el('p', { text: t('hero.sub') }),
       ]),
-      el('div', { class: 'hero-zona' }, [seletor.elemento, opcoes]),
-      el('ul', { class: 'fatos' }, [fato(t('home.f1')), fato(t('home.f2')), fato(t('home.f3'))]),
+      el('div', { class: 'hero-zone' }, [picker.element, options]),
+      el('ul', { class: 'facts' }, [fact(t('home.f1')), fact(t('home.f2')), fact(t('home.f3'))]),
     ])]),
   };
 }
 
 // Every tool once, as a compact index.
-function todasFerramentas(levar) {
-  const vazio = el('p', { class: 'nav-vazio', text: t('ui.nenhuma'), hidden: true });
-  const itens = [];
-  const colunas = GRUPOS.map((g) => el('div', { 'data-grupo': g }, [
-    el('h3', { text: grupoLabel(g) }),
-    el('ul', {}, TODAS.filter((f) => f.grupo === g).map((f) => {
-      const li = el('li', {}, [el('a', { class: 'nav-item', href: urlDe(f.id), title: resumoDe(f), onclick: irPara(f.id, levar) }, [el('span', { class: 'ni-icone', html: f.icone }), nomeDe(f)])]);
-      itens.push({ li, busca: textoDeBusca(f) });
+function allTools(carry) {
+  const empty = el('p', { class: 'nav-empty', text: t('ui.none'), hidden: true });
+  const items = [];
+  const columns = GROUPS.map((g) => el('div', { 'data-group': g }, [
+    el('h3', { text: groupLabel(g) }),
+    el('ul', {}, ALL_TOOLS.filter((f) => f.group === g).map((f) => {
+      const li = el('li', {}, [el('a', { class: 'nav-item', href: urlOf(f.id), title: summaryOf(f), onclick: navigateTo(f.id, carry) }, [el('span', { class: 'nav-icon', html: f.icon }), nameOf(f)])]);
+      items.push({ li, search: searchTextOf(f) });
       return li;
     })),
   ]));
-  const busca = el('input', {
-    type: 'search', class: 'nav-busca', placeholder: t('ui.buscar'), 'aria-label': t('ui.buscar_aria'),
+  const search = el('input', {
+    type: 'search', class: 'nav-search', placeholder: t('ui.search'), 'aria-label': t('ui.search_aria'),
     oninput: () => {
-      const termo = semAcento(busca.value.trim());
-      for (const it of itens) it.li.hidden = !it.busca.includes(termo);
-      for (const c of colunas) c.hidden = !c.querySelector('li:not([hidden])');
-      vazio.hidden = colunas.some((c) => !c.hidden);
+      const term = withoutAccents(search.value.trim());
+      for (const it of items) it.li.hidden = !it.search.includes(term);
+      for (const c of columns) c.hidden = !c.querySelector('li:not([hidden])');
+      empty.hidden = columns.some((c) => !c.hidden);
     },
   });
-  return el('section', { class: 'conteudo grupo' }, [
-    el('div', { class: 'grupo-topo' }, [el('h2', { text: t('home.todas') }), busca]),
-    el('div', { class: 'indice' }, colunas), vazio,
+  return el('section', { class: 'content group' }, [
+    el('div', { class: 'group-header' }, [el('h2', { text: t('home.all') }), search]),
+    el('div', { class: 'index' }, columns), empty,
   ]);
 }
 
-function cartaoFerramenta(f, levar) {
-  return el('a', { class: 'ferramenta', 'data-grupo': f.grupo, href: urlDe(f.id), onclick: irPara(f.id, levar) }, [
-    el('span', { class: 'f-icone', html: f.icone }),
-    el('span', { class: 'f-txt' }, [el('b', { text: nomeDe(f) }), el('small', { text: resumoDe(f) })]),
+function toolCard(f, carry) {
+  return el('a', { class: 'tool-card', 'data-group': f.group, href: urlOf(f.id), onclick: navigateTo(f.id, carry) }, [
+    el('span', { class: 'tool-icon', html: f.icon }),
+    el('span', { class: 'tool-text' }, [el('b', { text: nameOf(f) }), el('small', { text: summaryOf(f) })]),
   ]);
 }
 
-function abrirFerramenta(f) {
-  document.title = `${nomeDe(f)} — PrivaDocPDF`;
-  palco.appendChild(el('div', { class: 'cabecalho-ferramenta', 'data-grupo': f.grupo }, [
-    el('span', { class: 'f-icone grande', html: f.icone }),
-    el('div', {}, [el('h1', { text: nomeDe(f) }), el('p', { class: 'sub', text: resumoDe(f) })]),
+function openTool(f) {
+  document.title = `${nameOf(f)} — PrivaDocPDF`;
+  stage.appendChild(el('div', { class: 'tool-header', 'data-group': f.group }, [
+    el('span', { class: 'tool-icon large', html: f.icon }),
+    el('div', {}, [el('h1', { text: nameOf(f) }), el('p', { class: 'sub', text: summaryOf(f) })]),
   ]));
-  palco.appendChild(f.montar());
-  palco.appendChild(faixaPrivacidade());
-  const espaco = el('div', { class: 'guia-espaco' });
-  palco.appendChild(espaco);
-  mostrarGuia(f.id, espaco);
+  stage.appendChild(f.mount());
+  stage.appendChild(privacyStrip());
+  const space = el('div', { class: 'guide-slot' });
+  stage.appendChild(space);
+  showGuide(f.id, space);
 }
 
 // The claims, next to the way to check them without trusting us.
-function confianca() {
-  return el('section', { class: 'confianca' }, [el('div', { class: 'conteudo' }, [
+function trustSection() {
+  return el('section', { class: 'trust' }, [el('div', { class: 'content' }, [
     el('div', {}, [
-      el('h2', { text: t('hero.porque') }),
-      el('div', { class: 'hero-pontos' }, [
-        ponto(ICN_NUVEM, t('hero.p1t'), t('hero.p1')),
-        ponto(ICN_RAIO, t('hero.p2t'), t('hero.p2')),
-        ponto(ICN_LIXO, t('hero.p3t'), t('hero.p3')),
-        ponto(ICN_CODIGO, t('hero.p4t'), t('hero.p4')),
+      el('h2', { text: t('hero.why') }),
+      el('div', { class: 'trust-points' }, [
+        trustPoint(CLOUD_ICON, t('hero.p1t'), t('hero.p1')),
+        trustPoint(BOLT_ICON, t('hero.p2t'), t('hero.p2')),
+        trustPoint(TRASH_ICON, t('hero.p3t'), t('hero.p3')),
+        trustPoint(CODE_ICON, t('hero.p4t'), t('hero.p4')),
       ]),
     ]),
-    el('div', { class: 'conferir' }, [
-      el('div', {}, [el('h2', { text: t('conf.tit') }), el('p', { text: t('conf.ver') }), linkFora(REPO, t('conf.codigo'), 'btn fantasma')]),
-      el('ol', {}, ['conf.1', 'conf.2', 'conf.3'].map((k) => el('li', { text: t(k) }))),
+    el('div', { class: 'verify' }, [
+      el('div', {}, [el('h2', { text: t('trust.title') }), el('p', { text: t('trust.check') }), externalLink(REPO, t('trust.code'), 'btn ghost')]),
+      el('ol', {}, ['trust.1', 'trust.2', 'trust.3'].map((k) => el('li', { text: t(k) }))),
     ]),
   ])]);
 }
-function ponto(icone, titulo, texto) { return el('div', { class: 'hero-ponto' }, [el('span', { class: 'hp-icone', html: icone }), el('div', {}, [el('b', { text: titulo }), el('p', { text: texto })])]); }
-function faixaPrivacidade() { return el('div', { class: 'faixa-priv' }, [el('span', { class: 'cadeado', html: ESCUDO }), el('span', { html: t('faixa.priv') })]); }
+function trustPoint(icon, title, text) { return el('div', { class: 'trust-point' }, [el('span', { class: 'trust-icon', html: icon }), el('div', {}, [el('b', { text: title }), el('p', { text })])]); }
+function privacyStrip() { return el('div', { class: 'privacy-strip' }, [el('span', { class: 'lock', html: SHIELD_ICON }), el('span', { html: t('strip.privacy') })]); }
 
 // ---------- icons ----------
-const ESCUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
-const ICN_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>';
-const ICN_NUVEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.3A3.5 3.5 0 1117 18z"/><path d="M4 4l16 16" stroke-width="2"/></svg>';
-const ICN_RAIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg>';
-const ICN_LIXO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg>';
-const ICN_CODIGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>';
+const SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+const HOME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>';
+const CLOUD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.3A3.5 3.5 0 1117 18z"/><path d="M4 4l16 16" stroke-width="2"/></svg>';
+const BOLT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg>';
+const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2m-8 0l1 13h8l1-13"/></svg>';
+const CODE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>';
 
-const ICN_CERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const ICN_CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.2a4.2 4.2 0 017.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
+const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const HEART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.2a4.2 4.2 0 017.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
 
 // ---------- A file can be dropped anywhere on the page ----------
 // Without this, missing the drop area makes the browser open the PDF and leave the site.
-const trazArquivos = (e) => e.dataTransfer?.types?.includes('Files');
-const soltando = (sim) => document.body.classList.toggle('soltando', sim);
-window.addEventListener('dragover', (e) => { if (trazArquivos(e)) { e.preventDefault(); soltando(true); } });
-window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) soltando(false); });
+const hasFiles = (e) => e.dataTransfer?.types?.includes('Files');
+const setDropping = (on) => document.body.classList.toggle('dropping', on);
+window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); setDropping(true); } });
+window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) setDropping(false); });
 window.addEventListener('drop', (e) => {
-  soltando(false);
-  if (!trazArquivos(e)) return;
+  setDropping(false);
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  if (!e.target.closest?.('.zona')) seletorNaTela()?.adicionar(e.dataTransfer.files); // the area handles its own
+  if (!e.target.closest?.('.zone')) activePicker()?.add(e.dataTransfer.files); // the area handles its own
 });
 
 // ---------- Works offline: fetch ahead the parts that load on first use ----------
 // OCR is left out: it is a 7 MB download that most visits do not need.
-function adiantar() {
+function prefetch() {
   if (navigator.connection?.saveData) return;
   for (const p of ['lib/pdfjs/pdf.worker.min.mjs', 'lib/cantoo-pdf-lib/pdf-lib.esm.min.js']) fetch(appUrl(p), { priority: 'low' }).catch(() => {});
 }
-if (document.readyState === 'complete') adiantar(); else window.addEventListener('load', adiantar, { once: true });
+if (document.readyState === 'complete') prefetch(); else window.addEventListener('load', prefetch, { once: true });
 
 // ---------- boot + re-render on language change ----------
-aplicarEstaticos();
-construirIdiomas();
-construirApoio();
-construirRodape();
-construirBarra();
-$('.marca').onclick = irPara('');
+applyStaticTexts();
+buildLanguages();
+buildSupport();
+buildFooter();
+buildSidebar();
+$('.brand').onclick = navigateTo('');
 // Also fires for old #/t/ links typed in the address bar. Same tool: keep its files.
-window.addEventListener('popstate', () => { converterHash(); if (rotaId() !== rotaAtual) rotear(); });
-onMudanca(() => {
-  const arquivos = [...(seletorNaTela()?.arquivos || [])]; // changing the language keeps the files
-  aplicarEstaticos(); construirIdiomas(); construirApoio(); construirRodape(); construirBarra(); rotear(arquivos);
+window.addEventListener('popstate', () => { convertHash(); if (routeId() !== currentRoute) route(); });
+onLangChange(() => {
+  const files = [...(activePicker()?.files || [])]; // changing the language keeps the files
+  applyStaticTexts(); buildLanguages(); buildSupport(); buildFooter(); buildSidebar(); route(files);
 });
-rotear();
+route();

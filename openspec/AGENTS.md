@@ -1,41 +1,42 @@
-# OpenSpec — como trabalhar neste projeto
+# OpenSpec: how to work in this project
 
-Este diretório segue a convenção do [OpenSpec](https://github.com/Fission-AI/OpenSpec):
-as **specs** descrevem o comportamento que já existe (a verdade atual); as
-**changes** são propostas de mudança que, depois de implementadas e aprovadas,
-são incorporadas às specs e arquivadas.
+This folder follows the [OpenSpec](https://github.com/Fission-AI/OpenSpec)
+convention: the **specs** describe the behavior that exists today (the current
+truth); the **changes** are proposals that, once implemented and approved, are merged
+into the specs and archived. Everything here is written in English. Changes archived
+before v0.16.0 may still be in Portuguese; they are kept as written.
 
-## Estrutura
+## Structure
 
 ```
 openspec/
-  project.md              Contexto do projeto (stack, convenções)
-  AGENTS.md               Este guia
-  specs/<capability>/spec.md     Verdade atual, por capacidade
+  project.md                     Project context (stack, conventions, release steps)
+  AGENTS.md                      This guide
+  specs/<capability>/spec.md     Current truth, by capability
   changes/<id>/
-    proposal.md           Por quê, o que muda, impacto
-    tasks.md              Checklist de implementação
-    design.md             (opcional) decisões técnicas
+    proposal.md                  Why, what changes, impact
+    tasks.md                     Implementation checklist
+    design.md                    (optional) technical decisions
     specs/<capability>/spec.md   Delta: ## ADDED / ## MODIFIED / ## REMOVED
 ```
 
-## Fluxo
+## Flow
 
-1. Criar uma change em `changes/<id>/` com `proposal.md`, `tasks.md` e o delta das
-   specs afetadas.
-2. Implementar, marcando as tarefas em `tasks.md`.
-3. Ao concluir, incorporar o delta à spec em `specs/<capability>/spec.md` e mover
-   a change para `changes/archive/`.
+1. Create a change in `changes/<id>/` with `proposal.md`, `tasks.md` and the delta of
+   the affected specs.
+2. Implement it, ticking the tasks in `tasks.md`.
+3. When it is done, merge the delta into `specs/<capability>/spec.md`, move the change
+   to `changes/archive/` and release it (see "Releasing" in `project.md`).
 
-## Formato das requisitos
+## Requirement format
 
-Cada requisito usa o verbo **SHALL** e tem ao menos um cenário:
+Each requirement uses the verb **SHALL** and has at least one scenario:
 
 ```
-### Requirement: O sistema SHALL ...
-Texto do requisito.
+### Requirement: Short name
+The system SHALL ...
 
-#### Scenario: Caso de uso
-- **WHEN** condição
-- **THEN** resultado esperado
+#### Scenario: Use case
+- **WHEN** condition
+- **THEN** expected result
 ```
