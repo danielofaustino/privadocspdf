@@ -247,8 +247,9 @@ export function withoutPhotoData(b) {
     if (needed) parts.push(b.subarray(p, Math.min(end, b.length)));
     p = end;
   }
-  if (p < b.length || parts.length < 3) return null;
-  return joined([...parts, new Uint8Array([0xFF, 0xD9])]); // cut short: what there is, closed
+  const ended = b[p] === 0xFF && b[p + 1] === 0xD9;
+  if ((p < b.length && !ended) || parts.length < 3) return null;
+  return joined([...parts, new Uint8Array([0xFF, 0xD9])]); // closed even when the file was cut short
 }
 function joined(parts) {
   const all = new Uint8Array(parts.reduce((n, x) => n + x.length, 0));
