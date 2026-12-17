@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- The animation of the install page (app/img/install-*.gif), drawn, not recorded: the
+     real menus change with each version of the phone. Open it in a browser to watch it:
+     scene.html?device=iphone&lang=pt. render.mjs turns it into the GIFs. -->
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 360px; height: 630px; overflow: hidden; background: #eaf0fd; color: #1d1d1f; font-family: Roboto, Arial, sans-serif; }
+.iphone { font-family: Inter, "Helvetica Neue", Arimo, Arial, sans-serif; }
+.abs, .phone, .screen, .layer, .tap { position: absolute; }
+.caption { position: absolute; inset: 0 0 auto; height: 88px; display: flex; align-items: center; justify-content: center; gap: 11px; padding: 0 18px; font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.caption i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #1650d8; color: #fff; font-style: normal; font-size: 17px; }
+.phone { left: 52px; top: 88px; width: 256px; height: 528px; border-radius: 38px; background: #1d1d1f; }
+.android .phone { border-radius: 28px; }
+.screen { inset: 6px; border-radius: 32px; overflow: hidden; background: #f5f5f7; }
+.android .screen { border-radius: 22px; }
+.layer { inset: 0; }
+.status { position: absolute; inset: 0 0 auto; height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 11px; font-weight: 700; z-index: 5; }
+.status u { width: 18px; height: 9px; border-radius: 2px; background: currentColor; }
+.island { position: absolute; left: 88px; top: 7px; width: 68px; height: 17px; border-radius: 9px; background: #1d1d1f; z-index: 6; }
+.android .island { left: 117px; top: 9px; width: 10px; height: 10px; }
+.logo { display: block; border-radius: 22%; background: #1650d8; }
+.brand { display: flex; align-items: center; gap: 7px; font-size: 12px; } .brand .logo { width: 24px; height: 24px; }
+.site { position: absolute; inset: 28px 0 0; padding: 12px 14px; }
+.android .site { top: 70px; }
+.site h1 { margin: 20px 0 8px; font-size: 19px; line-height: 1.15; letter-spacing: -.02em; }
+.site p { font-size: 11px; line-height: 1.4; color: #66666c; }
+.tile { height: 46px; margin-top: 9px; border-radius: 12px; background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 11px; font-size: 11.5px; font-weight: 600; }
+.tile s { width: 25px; height: 25px; border-radius: 8px; }
+.button { display: grid; place-items: center; height: 42px; margin-top: 16px; border-radius: 21px; background: #1650d8; color: #fff; font-size: 14px; font-weight: 700; }
+.bar { position: absolute; display: flex; align-items: center; background: #fff; }
+.iphone .bar { inset: auto 0 0; height: 84px; flex-direction: column; border-top: 1px solid #dcdce0; padding: 8px 12px; gap: 9px; }
+.android .bar { inset: 28px 0 auto; height: 42px; padding: 0 10px; gap: 8px; }
+.address { flex: 1; width: 100%; display: grid; place-items: center; border-radius: 15px; background: #ececf0; font-size: 11px; }
+.android .address { height: 28px; }
+.keys { display: flex; justify-content: space-between; width: 100%; padding: 0 8px; color: #1650d8; }
+.keys svg { display: block; width: 21px; height: 21px; }
+.shade { background: rgba(0,0,0,.35); z-index: 7; }
+.sheet { position: absolute; inset: auto 0 0; height: 372px; border-radius: 18px 18px 0 0; background: #f2f2f6; padding: 14px 12px; z-index: 8; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row .logo { width: 38px; height: 38px; }
+.row b { display: block; font-size: 13px; } .row small { font-size: 10.5px; color: #66666c; }
+.people { display: flex; gap: 13px; margin: 15px 2px; } .people s { width: 42px; height: 42px; border-radius: 50%; background: #d9d9df; }
+.list { border-radius: 12px; background: #fff; overflow: hidden; }
+.list div { display: flex; align-items: center; justify-content: space-between; height: 43px; padding: 0 12px; font-size: 12.5px; } .list div + div { border-top: 1px solid #e7e7eb; }
+.list svg { width: 19px; height: 19px; }
+.list .on { background: #dfe8fc; font-weight: 700; color: #1650d8; }
+.add { position: absolute; inset: 60px 0 0; border-radius: 18px 18px 0 0; background: #f2f2f6; padding: 15px 14px; z-index: 9; }
+.addbar { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 20px; color: #1650d8; } .addbar b { color: #1d1d1f; } .addbar strong { padding: 6px 10px; margin: -6px; border-radius: 13px; background: #dfe8fc; }
+.field { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #fff; font-size: 13px; } .field .logo { width: 46px; height: 46px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 168px; border-radius: 22px; background: #fff; padding: 18px; z-index: 8; }
+.dialog h2 { font-size: 16px; margin-bottom: 15px; } .dialog p { display: flex; justify-content: flex-end; gap: 22px; margin-top: 21px; font-size: 13.5px; font-weight: 700; color: #1650d8; }
+.home { background: #bcd0f6; }
+.grid { position: absolute; inset: 52px 16px auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px 13px; }
+.grid s { aspect-ratio: 1; border-radius: 24%; background: rgba(255,255,255,.6); }
+.app { left: 89px; top: 236px; width: 66px; text-align: center; font-size: 10.5px; font-weight: 600; } .app .logo { width: 62px; height: 62px; margin: 0 2px 5px; }
+.open { background: #f5f5f7; z-index: 10; } .open .site { top: 34px; }
+.badge { display: inline-block; margin-top: 15px; padding: 7px 12px; border-radius: 15px; background: #eaf6ef; color: #14804a; font-size: 11.5px; font-weight: 700; }
+.tap { width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(22,80,216,.28); border: 2.5px solid #1650d8; box-shadow: 0 0 0 3px #fff; z-index: 20; }
+</style>
+<body>
+<script>
+const q = new URLSearchParams(location.search), device = q.get('device') || 'iphone', lang = q.get('lang') || 'pt', ios = device === 'iphone';
+const TEXT = {
+  pt: { s1: ios ? 'Toque em Compartilhar' : 'Toque em Instalar', s2: ios ? 'Adicionar à Tela de Início' : 'Confirme em Instalar', s3: 'Toque em Adicionar', done: 'Pronto! Abra pelo ícone', h: 'Ferramentas de PDF', p: 'Nada é enviado para a internet.', page: 'Instalar o aplicativo', tools: ['Juntar PDFs', 'Digitalizar documento', 'Assinar PDF', 'Diminuir PDF'], rows: ['Copiar', 'Adicionar aos Favoritos', 'Adicionar à Tela de Início', 'Imprimir'], cancel: 'Cancelar', add: 'Adicionar', title: 'Tela de Início', install: 'Instalar', ask: 'Instalar app', off: 'Funciona sem internet' },
+  en: { s1: ios ? 'Tap Share' : 'Tap Install', s2: ios ? 'Add to Home Screen' : 'Confirm with Install', s3: 'Tap Add', done: 'Done! Open it from the icon', h: 'PDF tools', p: 'Nothing is sent to the internet.', page: 'Install the app', tools: ['Merge PDFs', 'Scan document', 'Sign PDF', 'Compress PDF'], rows: ['Copy', 'Add to Favorites', 'Add to Home Screen', 'Print'], cancel: 'Cancel', add: 'Add', title: 'Home Screen', install: 'Install', ask: 'Install app', off: 'Works without internet' },
+  es: { s1: ios ? 'Toca Compartir' : 'Toca Instalar', s2: ios ? 'Añadir a pantalla de inicio' : 'Confirma en Instalar', s3: 'Toca Añadir', done: '¡Listo! Ábrela desde el icono', h: 'Herramientas de PDF', p: 'Nada se envía a internet.', page: 'Instalar la aplicación', tools: ['Unir PDF', 'Escanear documento', 'Firmar PDF', 'Reducir PDF'], rows: ['Copiar', 'Añadir a Favoritos', 'Añadir a pantalla de inicio', 'Imprimir'], cancel: 'Cancelar', add: 'Añadir', title: 'Pantalla de inicio', install: 'Instalar', ask: 'Instalar aplicación', off: 'Funciona sin internet' },
+}[lang];
+const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const LOGO = '<svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V9z"/><path d="M12.5 15.5l2.5 2.5 4.5-4.5"/></svg>';
+const SHARE = icon('<path d="M12 15V3.5M8 7l4-3.5L16 7"/><path d="M8 10.5H6.5A1.5 1.5 0 005 12v7a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19v-7a1.5 1.5 0 00-1.5-1.5H16"/>');
+const COLORS = ['#1650d8', '#14804a', '#c2500a', '#6d35c9'];
+const brand = `<div class="brand">${LOGO}<span>Priva<b>Doc</b>PDF</span></div>`;
+const tools = (n) => TEXT.tools.slice(0, n).map((x, i) => `<div class="tile"><s style="background:${COLORS[i]}"></s>${x}</div>`).join('');
+const ROW_ICONS = ['<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', '<path d="M12 4l2.5 5.2 5.5.7-4 4 1 5.6-5-2.7-5 2.7 1-5.6-4-4 5.5-.7z"/>', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', '<path d="M7 9V4h10v5M7 17H4v-8h16v8h-3"/><path d="M7 14h10v6H7z"/>'].map(icon);
+const status = `<div class="status"><span>9:41</span><u></u></div><div class="island"></div>`;
+document.body.className = device;
+document.body.innerHTML = `<div class="caption"></div><div class="phone"><div class="screen">${status}
+  <div class="layer"><div class="site">${brand}${ios ? `<h1>${TEXT.h}</h1><p>${TEXT.p}</p>${tools(4)}` : `<h1>${TEXT.page}</h1><p>${TEXT.p}</p><div class="button" id="t1">${TEXT.install}</div>${tools(3)}`}</div>
+    <div class="bar">${ios ? `<div class="address">privadocpdf.com.br</div><div class="keys">${icon('<path d="M15 5l-7 7 7 7"/>')}${icon('<path d="M9 5l7 7-7 7"/>')}<span id="t1">${SHARE}</span>${icon('<path d="M5 5h6a2 2 0 012 2v13a2 2 0 00-2-1H5zM19 5h-4a2 2 0 00-2 2"/>')}${icon('<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 011-1h9"/>')}</div>` : `<div class="address">privadocpdf.com.br</div>${'<b style="font-size:17px">⋮</b>'}`}</div></div>
+  <div class="layer shade"></div>
+  ${ios ? `<div class="sheet"><div class="row">${LOGO}<div><b>PrivaDocPDF</b><small>privadocpdf.com.br</small></div></div><div class="people"><s></s><s></s><s></s><s></s></div><div class="list">${TEXT.rows.map((r, i) => `<div ${i === 2 ? 'id="t2"' : ''}>${r}${ROW_ICONS[i]}</div>`).join('')}</div></div>
+  <div class="add"><div class="addbar"><span>${TEXT.cancel}</span><b>${TEXT.title}</b><strong id="t3">${TEXT.add}</strong></div><div class="field">${LOGO}<b>PrivaDocPDF</b></div></div>`
+    : `<div class="dialog"><h2>${TEXT.ask}</h2><div class="row">${LOGO}<div><b>PrivaDocPDF</b><small>privadocpdf.com.br</small></div></div><p><span>${TEXT.cancel}</span><span id="t2">${TEXT.install}</span></p></div>`}
+  <div class="layer home">${status}<div class="grid">${'<s></s>'.repeat(12)}</div><div class="abs app" id="t4">${LOGO}PrivaDocPDF</div></div>
+  <div class="layer open">${status}<div class="site">${brand}<h1>${TEXT.h}</h1>${tools(4)}<span class="badge">✓ ${TEXT.off}</span></div></div>
+</div></div><div class="tap"></div>`;
+
+const $ = (s) => document.querySelector(s);
+const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+const at = (t, from, to) => ease((t - from) / (to - from)); // 0 → 1 between the two moments
+const centers = Object.fromEntries(['t1', 't2', 't3', 't4'].map((id) => { const e = $('#' + id); if (!e) return [id]; const r = e.getBoundingClientRect(); return [id, [r.left + r.width / 2, r.top + r.height / 2]]; }));
+// When each step starts, in seconds, and where the finger taps just before the next one.
+const steps = ios ? [[0, TEXT.s1, 't1'], [2.4, TEXT.s2, 't2'], [5, TEXT.s3, 't3'], [7.4, TEXT.done, 't4']] : [[0, TEXT.s1, 't1'], [2.6, TEXT.s2, 't2'], [5.4, TEXT.done, 't4']];
+const HOME = steps.at(-1)[0], OPEN = HOME + 2.4;
+window.DURATION = OPEN + 2.8;
+window.seek = (t) => {
+  const n = steps.findLastIndex(([s]) => t >= s), last = n === steps.length - 1;
+  $('.caption').innerHTML = `<i${last ? ' style="background:#14804a"' : ''}>${last ? '✓' : n + 1}</i><span>${steps[n][1]}</span>`;
+  const show = (s, on) => { $(s).style.visibility = on ? 'visible' : 'hidden'; };
+  const tapEnd = n + 1 < steps.length ? steps[n + 1][0] : OPEN, k = (t - (tapEnd - .8)) / .8;
+  const tap = $('.tap'), [x, y] = centers[steps[n][2]];
+  tap.style.cssText = `left:${x}px;top:${y}px;visibility:${k > 0 && k < 1 ? 'visible' : 'hidden'};transform:scale(${k < .5 ? 1.5 - .7 * ease(k * 2) : .8 + .2 * ease(k * 2 - 1)})`;
+  show('.shade', t >= steps[1][0] && t < HOME); $('.shade').style.opacity = at(t, steps[1][0], steps[1][0] + .3);
+  if (ios) {
+    show('.sheet', t >= 2.4 && t < HOME); $('.sheet').style.transform = `translateY(${372 * (1 - at(t, 2.4, 2.8))}px)`;
+    $('#t2').className = t > 4.4 ? 'on' : '';
+    show('.add', t >= 5 && t < HOME); $('.add').style.transform = `translateY(${460 * (1 - at(t, 5, 5.4))}px)`;
+  } else { show('.dialog', t >= 2.6 && t < HOME); $('.dialog').style.transform = `scale(${.85 + .15 * at(t, 2.6, 2.9)})`; }
+  show('.home', t >= HOME); $('.app').style.transform = `scale(${at(t, HOME + .3, HOME + .7)})`;
+  show('.open', t >= OPEN); const o = at(t, OPEN, OPEN + .4); $('.open').style.clipPath = `inset(${(1 - o) * 45}% ${(1 - o) * 36}% ${(1 - o) * 36}% round 24px)`;
+  document.querySelectorAll('.home .status, .open .status').forEach((e) => { e.style.visibility = 'inherit'; });
+};
+if (!q.has('still')) (function play() { seek(performance.now() / 1000 % DURATION); requestAnimationFrame(play); })();
+</script>

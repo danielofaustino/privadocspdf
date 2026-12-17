@@ -22,6 +22,7 @@ export const PAGES = {
   'protect': 'proteger-pdf',
   'unlock': 'desbloquear-pdf',
   'security': 'seguranca', // not a tool: js/security.js
+  'install': 'instalar', // not a tool: js/install-page.js
 };
 
 // Ids used by the old #/t/<id> links, from before the tool pages existed → current id.

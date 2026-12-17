@@ -17,7 +17,7 @@ const ICONS = {
 };
 const REPORT = 'https://github.com/danielofaustino/privadocspdf/issues';
 
-export function securityPage({ icon, externalLink, repo }) {
+export function securityPage({ icon, externalLink, repo, installLink }) {
   const points = (ids) => el('ul', { class: 'sec-points' }, ids.map(([id, img]) => el('li', {}, [
     el('span', { class: 'sec-icon', html: ICONS[img] }),
     el('div', {}, [el('h3', { text: t(`sec.${id}_t`) }), el('p', { text: t(`sec.${id}`) })]),
@@ -33,7 +33,7 @@ export function securityPage({ icon, externalLink, repo }) {
       el('p', { class: 'sec-lead', text: t('sec.where_p') }),
       el('div', { class: 'sec-sides' }, [list('sec.stays', 'sec.stays', 4, 'stays'), list('sec.passes', 'sec.passes', 3, 'passes')]),
     ]),
-    selfTest(),
+    selfTest(installLink),
     card('sec.site', [points([['csp', 'block'], ['store', 'trash'], ['track', 'eye'], ['libs', 'box'], ['clean', 'clean'], ['cam', 'camera']])]),
     card('sec.cf', [el('p', { class: 'sec-lead', text: t('sec.cf_p') }), points([['tls', 'lock'], ['ddos', 'shield']]), el('p', { class: 'hint', text: t('sec.cf_note') })]),
     card('sec.you', [el('p', { class: 'sec-lead', text: t('sec.you_p') }), el('ul', { class: 'sec-list' }, [1, 2, 3, 4].map((n) => el('li', { text: t('sec.you' + n) })))]),
@@ -65,7 +65,7 @@ const CHECKS = [
   ['https', () => location.protocol === 'https:'],
   ['frame', async () => /frame-ancestors 'none'/.test((await fetch(location.href, { method: 'HEAD', cache: 'no-store' })).headers.get('content-security-policy'))],
 ];
-function selfTest() {
+function selfTest(installLink) {
   const results = el('ul', { class: 'sec-results', role: 'status' });
   const btn = el('button', { type: 'button', class: 'btn primary', text: t('sec.test_btn'), onclick: async () => {
     btn.disabled = true; results.replaceChildren();
@@ -79,7 +79,7 @@ function selfTest() {
   } });
   return el('section', { class: 'card' }, [
     el('h2', { text: t('sec.test') }), el('p', { class: 'sec-lead', text: t('sec.test_p') }), btn, results,
-    el('p', { class: 'hint', text: t('sec.test_wifi') }),
+    el('p', { class: 'hint' }, [t('sec.test_wifi') + ' ', installLink(t('sec.test_install'), 'strip-link')]),
   ]);
 }
 
@@ -92,7 +92,7 @@ registerStrings({
     'sec.stays': 'Fica no seu aparelho', 'sec.stays1': 'O arquivo e o nome dele', 'sec.stays2': 'As fotos e a imagem da câmera', 'sec.stays3': 'As senhas que você digita', 'sec.stays4': 'O resultado',
     'sec.passes': 'Passa pela internet', 'sec.passes1': 'A página do site e as ferramentas, que você baixa', 'sec.passes2': 'O leitor de texto do OCR, baixado ao usar', 'sec.passes3': 'Seu endereço IP e a página aberta, como em qualquer site',
     'sec.test': 'Teste agora', 'sec.test_p': 'Esta página tenta falar com outro site na sua frente, sem nenhum dado seu. O navegador precisa impedir.',
-    'sec.test_btn': 'Fazer o teste', 'sec.test_again': 'Testar de novo', 'sec.test_wifi': 'Outra prova: abra uma ferramenta, desligue a internet e use normalmente.',
+    'sec.test_btn': 'Fazer o teste', 'sec.test_install': 'Veja como instalar', 'sec.test_again': 'Testar de novo', 'sec.test_wifi': 'Outra prova: abra uma ferramenta, desligue a internet e use normalmente.',
     'sec.test_send': 'Enviar dados para outro site', 'sec.test_send_ok': 'Bloqueado pelo navegador',
     'sec.test_code': 'Carregar código de outro site', 'sec.test_code_ok': 'Bloqueado pelo navegador',
     'sec.test_https': 'Conexão com este site', 'sec.test_https_ok': 'Cifrada (HTTPS)',
@@ -123,7 +123,7 @@ registerStrings({
     'sec.stays': 'Stays on your device', 'sec.stays1': 'The file and its name', 'sec.stays2': 'The photos and the camera image', 'sec.stays3': 'The passwords you type', 'sec.stays4': 'The result',
     'sec.passes': 'Goes over the internet', 'sec.passes1': 'The page and the tools, which you download', 'sec.passes2': 'The OCR text reader, downloaded when used', 'sec.passes3': 'Your IP address and the page you opened, like on any site',
     'sec.test': 'Test it now', 'sec.test_p': 'This page tries to reach another site in front of you, with none of your data. The browser has to stop it.',
-    'sec.test_btn': 'Run the test', 'sec.test_again': 'Test again', 'sec.test_wifi': 'Another proof: open a tool, turn off the internet and use it as usual.',
+    'sec.test_btn': 'Run the test', 'sec.test_install': 'See how to install', 'sec.test_again': 'Test again', 'sec.test_wifi': 'Another proof: open a tool, turn off the internet and use it as usual.',
     'sec.test_send': 'Send data to another site', 'sec.test_send_ok': 'Blocked by the browser',
     'sec.test_code': 'Load code from another site', 'sec.test_code_ok': 'Blocked by the browser',
     'sec.test_https': 'Connection to this site', 'sec.test_https_ok': 'Encrypted (HTTPS)',
@@ -154,7 +154,7 @@ registerStrings({
     'sec.stays': 'Se queda en tu dispositivo', 'sec.stays1': 'El archivo y su nombre', 'sec.stays2': 'Las fotos y la imagen de la cámara', 'sec.stays3': 'Las contraseñas que escribes', 'sec.stays4': 'El resultado',
     'sec.passes': 'Pasa por internet', 'sec.passes1': 'La página del sitio y las herramientas, que tú descargas', 'sec.passes2': 'El lector de texto del OCR, que se descarga al usarlo', 'sec.passes3': 'Tu dirección IP y la página abierta, como en cualquier sitio',
     'sec.test': 'Pruébalo ahora', 'sec.test_p': 'Esta página intenta hablar con otro sitio delante de ti, sin ningún dato tuyo. El navegador tiene que impedirlo.',
-    'sec.test_btn': 'Hacer la prueba', 'sec.test_again': 'Probar de nuevo', 'sec.test_wifi': 'Otra prueba: abre una herramienta, apaga internet y úsala con normalidad.',
+    'sec.test_btn': 'Hacer la prueba', 'sec.test_install': 'Cómo instalar', 'sec.test_again': 'Probar de nuevo', 'sec.test_wifi': 'Otra prueba: abre una herramienta, apaga internet y úsala con normalidad.',
     'sec.test_send': 'Enviar datos a otro sitio', 'sec.test_send_ok': 'Bloqueado por el navegador',
     'sec.test_code': 'Cargar código de otro sitio', 'sec.test_code_ok': 'Bloqueado por el navegador',
     'sec.test_https': 'Conexión con este sitio', 'sec.test_https_ok': 'Cifrada (HTTPS)',

@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-17
+
+### Added
+- A page that teaches how to install the app on iPhone, Android and computers, at
+  `/instalar/`, with animations of the steps and common questions. The menu, the footer and
+  the security page link to it.
+
+### Changed
+- OCR starts in Portuguese when the site is in Portuguese. It always started in English.
+
 ## [0.19.0] - 2026-12-17
 
 ### Added
@@ -374,6 +384,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.20.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.20.0
 [0.19.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.19.0
 [0.18.2]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.2
 [0.18.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.1
