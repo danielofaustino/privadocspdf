@@ -1,7 +1,7 @@
 // Compress PDF. First choice: re-encode the images inside the file, so the text
 // stays selectable. Turning whole pages into images is opt-in.
 import {
-  PDFLib, el, baseName, formatSize, download, bytesOf, loadPdfjs, renderPageToCanvas, canvasBytes,
+  PDFLib, el, baseName, formatSize, download, bytesOf, openOrReport, loadPdfjs, renderPageToCanvas, canvasBytes,
   filePicker, toolLayout, field, selectBox,
 } from './core.js';
 import { t, registerStrings } from './i18n.js';
@@ -146,10 +146,6 @@ async function shrink(bytes, { limit, level, allowImages }, advance) {
   return best;
 }
 
-async function isProtected(bytes) {
-  try { return (await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).isEncrypted; } catch { throw new Error(t('err.open')); }
-}
-
 export const compress = {
   id: 'compress', group: 'edit',
   search: 'compactar reduzir tamanho compress reduce shrink size comprimir disminuir',
@@ -173,7 +169,7 @@ export const compress = {
           try {
             const bytes = await bytesOf(f), from = bytes.length;
             if (limit && from <= limit) { res.info(t('compress.already_fits', { name: f.name, from: formatSize(from) })); continue; }
-            if (await isProtected(bytes)) { res.error(t('compress.protected', { name: f.name })); continue; }
+            if (!await openOrReport(f, res)) continue;
             const r = await shrink(bytes, { limit, level: level.value, allowImages: image.checked }, advance);
             const pct = Math.round((1 - r.bytes.length / from) * 100);
             // On a small file, pages turned into images would only make it bigger.
@@ -204,7 +200,6 @@ registerStrings({
     'compress.already_fits': '{name}: já cabe no limite ({from}). Não precisa diminuir.',
     'compress.did_not_fit': '{name}: ainda está acima do tamanho máximo escolhido.',
     'compress.try_images': 'Para ir além, marque a opção de transformar as páginas em imagens.', 'compress.split': 'Use Dividir PDF para separar em partes menores.',
-    'compress.protected': '{name}: este PDF está protegido. Use antes a ferramenta Desbloquear PDF.',
   },
   en: {
     'tool.compress.name': 'Compress PDF', 'tool.compress.summary': 'Makes the file smaller to fit email or upload limits.',
@@ -218,7 +213,6 @@ registerStrings({
     'compress.already_fits': '{name}: already within the limit ({from}). No need to compress.',
     'compress.did_not_fit': '{name}: still above the maximum size you chose.',
     'compress.try_images': 'To go further, tick the option that turns pages into images.', 'compress.split': 'Use Split PDF to separate it into smaller parts.',
-    'compress.protected': '{name}: this PDF is protected. Run it through Unlock PDF first.',
   },
   es: {
     'tool.compress.name': 'Comprimir PDF', 'tool.compress.summary': 'Reduce el archivo para que quepa en el correo o en el sistema.',
@@ -232,6 +226,5 @@ registerStrings({
     'compress.already_fits': '{name}: ya cabe en el límite ({from}). No hace falta reducirlo.',
     'compress.did_not_fit': '{name}: todavía supera el tamaño máximo elegido.',
     'compress.try_images': 'Para ir más allá, marca la opción de convertir las páginas en imágenes.', 'compress.split': 'Usa Dividir PDF para separarlo en partes menores.',
-    'compress.protected': '{name}: este PDF está protegido. Usa antes la herramienta Desbloquear PDF.',
   },
 });

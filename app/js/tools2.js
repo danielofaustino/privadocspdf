@@ -1,7 +1,7 @@
 // Quick tools: Rotate, Split, Crop, Photo -> PDF. All local.
 import {
   pdfjsLib, PDFLib, el, baseName, formatSize, parsePages,
-  download, bytesOf, loadPdfLib, loadPdfjs, pageThumbnail, renderPageToCanvas, canvasBytes,
+  download, bytesOf, loadPdfLib, openToEdit, openOrReport, pageThumbnail, renderPageToCanvas, canvasBytes,
   filePicker, toolLayout, field, selectBox, textInput, progressPanel, resultsPanel,
 } from './core.js';
 import { t } from './i18n.js';
@@ -31,7 +31,8 @@ const rotate = {
         const ang = parseInt(angle.value, 10);
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
-          const doc = await loadPdfLib(await bytesOf(files[a]));
+          const doc = await openOrReport(files[a], res);
+          if (!doc) continue;
           const idx = parsePages(pages.value, doc.getPageCount());
           const pgs = doc.getPages();
           idx.forEach((i) => pgs[i].setRotation(degrees((pgs[i].getRotation().angle + ang) % 360)));
@@ -64,7 +65,8 @@ const split = {
         for (let a = 0; a < files.length; a++) {
           const f = files[a];
           prog.set(a / files.length, `${f.name}…`);
-          const src = await loadPdfLib(await bytesOf(f));
+          const src = await openOrReport(f, res);
+          if (!src) continue;
           const total = src.getPageCount();
           const parts = [];
           for (let start = 0; start < total; start += size) {
@@ -101,7 +103,7 @@ const crop = {
       area.innerHTML = '';
       const bytes = await bytesOf(file);
       let doc;
-      try { doc = await loadPdfjs(bytes.slice()).promise; } catch { area.append(el('p', { class: 'empty', text: t('crop.not_opened') })); return; }
+      try { doc = await openToEdit(bytes, file.name); } catch (e) { area.append(el('p', { class: 'empty', text: e.message })); return; }
       const pg = await doc.getPage(1);
       const vp = pg.getViewport({ scale: 1 });
       const prev = await pageThumbnail(pg, 360);
@@ -130,7 +132,7 @@ const crop = {
 
       btn.onclick = async () => {
         res.clear();
-        const out = await loadPdfLib(bytes);
+        const out = await loadPdfLib(bytes, file.name);
         for (const page of out.getPages()) {
           const { width, height } = page.getSize();
           const l = mm(margins.left), r = mm(margins.right), tp = mm(margins.top), b = mm(margins.bottom);
