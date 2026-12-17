@@ -1,0 +1,6 @@
+- [x] 1. Sheet detection, perspective and effects (`scan-image.js`)
+- [x] 2. Page editor with corners, sides, magnifier and keyboard
+- [x] 3. Cards, camera, page size and PDF
+- [x] 4. Strings in three languages, guide page, home page
+- [x] 5. Tests with photos of known corners, mouse, touch and webcam
+- [ ] 6. Check on a real phone
