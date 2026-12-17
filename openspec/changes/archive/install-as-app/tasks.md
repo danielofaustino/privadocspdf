@@ -1,0 +1,6 @@
+- [x] 1. Manifest and icons
+- [x] 2. Offline copy and updates
+- [x] 3. Invitation and iPhone steps
+- [x] 4. Saving through the Share menu
+- [x] 5. Texts about what the browser keeps
+- [ ] 6. Check on a real iPhone and a real Android phone

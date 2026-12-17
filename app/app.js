@@ -11,6 +11,7 @@ import { documentTools } from './js/tools4.js';
 import { compress } from './js/compress.js';
 import { scanTools } from './js/scan.js';
 import { securityPage } from './js/security.js';
+import { canInstall, install, installInvite, onInstallChange } from './js/install.js';
 import { createDrawer } from './js/drawer.js';
 
 const ALL_TOOLS = [...documentTools, compress, ocrTool, ...scanTools, ...tools, ...quickTools, ...securityTools];
@@ -131,7 +132,8 @@ function buildFooter() {
     el('div', { class: 'footer-columns' }, [
       el('div', { class: 'footer-brand' }, [el('b', { text: 'PrivaDocPDF' }), el('p', { text: t('ui.tagline') })]),
       column(t('footer.tools'), FEATURED.map((id) => el('a', { href: urlOf(id), onclick: navigateTo(id), text: nameOf(byId(id)) }))),
-      column(t('footer.project'), [securityLink(t('sec.title')), externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog'))]),
+      column(t('footer.project'), [securityLink(t('sec.title')), externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog')),
+        ...(canInstall() ? [el('button', { type: 'button', class: 'footer-link', text: t('install.footer'), onclick: install })] : [])]),
       column(t('footer.support'), supportLinksInOrder().flatMap(([, list]) => list.map((a) => externalLink(a.url, a.value)))),
     ]),
     el('p', { class: 'footer-base' }, [t('ui.author') + ' ', externalLink('https://github.com/danielofaustino', '@danielofaustino'), ' · ' + t('ui.credits') + ' · ', externalLink(REPO + '/blob/main/CHANGELOG.md', t('ui.version', { v: VERSION }))]),
@@ -140,7 +142,7 @@ function buildFooter() {
 
 // Asked only after a file is ready: a quiet line under the result, never a popup.
 function afterSuccess(outputs) {
-  return el('div', { class: 'after-result' }, [continueWith(outputs), supportInvite()]);
+  return el('div', { class: 'after-result' }, [continueWith(outputs), installInvite(), supportInvite()]);
 }
 // The saved PDFs go straight to the next tool, without looking for them in Downloads.
 function continueWith(outputs) {
@@ -163,6 +165,7 @@ function supportInvite(title = t('support.title_result')) {
   ]);
 }
 setSuccessFooter(afterSuccess);
+onInstallChange(() => buildFooter());
 
 // ---------- Language switcher ----------
 function buildLanguages() {
