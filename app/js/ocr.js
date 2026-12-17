@@ -3,7 +3,7 @@ import {
   pdfjsLib, PDFLib, appUrl, el, esc, baseName, parsePages, pagesLabel,
   download, openOrReport, openPdf, toolLayout, field, selectBox, textInput,
 } from './core.js';
-import { t } from './i18n.js';
+import { t, lang as siteLang } from './i18n.js';
 
 const {
   PDFDocument, StandardFonts, TextRenderingMode,
@@ -250,7 +250,7 @@ export const ocrTool = {
   icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10l6 6v10a0 0 0 01 0 0H4z"/><path d="M14 4v6h6"/><path d="M8 14h6M8 17h4"/></svg>',
   mount() {
     const pages = textInput({ placeholder: t('ocr.ph_pages') });
-    const lang = selectBox([['eng', t('ocr.lang_eng')], ['por', t('ocr.lang_por')], ['eng+por', t('ocr.lang_engpor')]], 'eng');
+    const lang = selectBox([['eng', t('ocr.lang_eng')], ['por', t('ocr.lang_por')], ['eng+por', t('ocr.lang_engpor')]], siteLang() === 'pt' ? 'por' : 'eng'); // most people read documents in their own language
     const dpi = selectBox([['200', t('ocr.dpi200')], ['300', t('ocr.dpi300')], ['400', t('ocr.dpi400')]], '300');
     const color = selectBox([['gray', t('ocr.color_gray')], ['color', t('ocr.color_color')]], 'gray');
     const thicken = el('input', { type: 'checkbox' });

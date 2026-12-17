@@ -209,3 +209,11 @@ SHALL say, in the language of the user, which file was refused and what to do.
 #### Scenario: One bad file among several
 - **WHEN** a tool that handles the files one by one receives a file it cannot open
 - **THEN** the other files SHALL still be processed
+
+### Requirement: OCR starts in the language of the site
+The document language SHALL start as Portuguese when the site is in Portuguese, and as
+English otherwise.
+
+#### Scenario: Site in Portuguese
+- **WHEN** the user chooses a file in the OCR tool with the site in Portuguese
+- **THEN** the document language SHALL already be Portuguese

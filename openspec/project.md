@@ -79,6 +79,8 @@ Every feature or fix ships as one version. In the same pull request:
 - `app/js/copy-pages.js` — copies pages without anything from the pages left behind.
 - `app/js/security.js` — the security page and its test. Claims must match the site.
 - `app/js/install.js` — installing as an app: invitation, iPhone steps, version updates.
+- `app/js/install-page.js` — the page that teaches how to install. Must match the app.
+- `app/img/` — its animations, **generated** by `scripts/install-demo/render.mjs`.
 - `app/sw.js` — service worker: keeps the site (never user files) for offline use.
 - `app/files.js` — **generated** list of those files with their hashes.
 - `app/manifest.webmanifest`, `app/icons/` — name and icons of the installed app.

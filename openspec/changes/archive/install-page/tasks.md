@@ -1,0 +1,4 @@
+- [x] 1. Page and links
+- [x] 2. Animations
+- [x] 3. OCR language
+- [ ] 4. Compare the steps with a real Android phone
