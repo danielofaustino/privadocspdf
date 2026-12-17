@@ -10,6 +10,7 @@ import { securityTools } from './js/tools3.js';
 import { documentTools } from './js/tools4.js';
 import { compress } from './js/compress.js';
 import { scanTools } from './js/scan.js';
+import { securityPage } from './js/security.js';
 import { createDrawer } from './js/drawer.js';
 
 const ALL_TOOLS = [...documentTools, compress, ocrTool, ...scanTools, ...tools, ...quickTools, ...securityTools];
@@ -98,7 +99,7 @@ async function showGuide(id, space) {
 function applyStaticTexts() {
   menuBtn.setAttribute('aria-label', t('ui.menu'));
   const badge = $('.header-badge');
-  if (badge) { badge.replaceChildren(el('span', { class: 'lock', html: SHIELD_ICON }), t('ui.badge')); badge.title = t('ui.badge_title'); }
+  if (badge) { badge.replaceChildren(el('span', { class: 'lock', html: SHIELD_ICON }), t('ui.badge')); badge.title = t('ui.badge_title'); badge.href = urlOf('security'); badge.onclick = openSecurityLink; }
   const notice = $('#file-warning'); if (notice) notice.innerHTML = t('ui.file_warning');
   $('#languages')?.setAttribute('aria-label', t('ui.language'));
 }
@@ -130,7 +131,7 @@ function buildFooter() {
     el('div', { class: 'footer-columns' }, [
       el('div', { class: 'footer-brand' }, [el('b', { text: 'PrivaDocPDF' }), el('p', { text: t('ui.tagline') })]),
       column(t('footer.tools'), FEATURED.map((id) => el('a', { href: urlOf(id), onclick: navigateTo(id), text: nameOf(byId(id)) }))),
-      column(t('footer.project'), [externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog'))]),
+      column(t('footer.project'), [securityLink(t('sec.title')), externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog'))]),
       column(t('footer.support'), supportLinksInOrder().flatMap(([, list]) => list.map((a) => externalLink(a.url, a.value)))),
     ]),
     el('p', { class: 'footer-base' }, [t('ui.author') + ' ', externalLink('https://github.com/danielofaustino', '@danielofaustino'), ' · ' + t('ui.credits') + ' · ', externalLink(REPO + '/blob/main/CHANGELOG.md', t('ui.version', { v: VERSION }))]),
@@ -264,7 +265,7 @@ function route(files) {
   document.body.classList.toggle('in-tool', !!currentRoute);
   markActive(currentRoute);
   const tool = byId(currentRoute);
-  if (tool) openTool(tool); else homeScreen();
+  if (tool) openTool(tool); else if (currentRoute === 'security') openSecurity(); else homeScreen();
   if (files?.length) activePicker()?.add(files);
 }
 
@@ -339,6 +340,18 @@ function allTools(carry) {
   ]);
 }
 
+function openSecurity() {
+  document.title = `${t('sec.title')} — PrivaDocPDF`;
+  stage.append(securityPage({ icon: SHIELD_ICON, externalLink, repo: REPO }));
+}
+// With files on the screen, it opens in another tab: nobody loses the work to read about it.
+function openSecurityLink(e) {
+  const working = !!activePicker()?.files.length;
+  e.currentTarget.target = working ? '_blank' : '';
+  if (!working) navigateTo('security')(e);
+}
+const securityLink = (text, look) => el('a', { class: look, href: urlOf('security'), onclick: openSecurityLink, text });
+
 function toolCard(f, carry) {
   return el('a', { class: 'tool-card', 'data-group': f.group, href: urlOf(f.id), onclick: navigateTo(f.id, carry) }, [
     el('span', { class: 'tool-icon', html: f.icon }),
@@ -370,6 +383,7 @@ function trustSection() {
         trustPoint(TRASH_ICON, t('hero.p3t'), t('hero.p3')),
         trustPoint(CODE_ICON, t('hero.p4t'), t('hero.p4')),
       ]),
+      securityLink(t('sec.all'), 'btn ghost trust-more'),
     ]),
     el('div', { class: 'verify' }, [
       el('div', {}, [el('h2', { text: t('trust.title') }), el('p', { text: t('trust.check') }), externalLink(REPO, t('trust.code'), 'btn ghost')]),
@@ -378,7 +392,7 @@ function trustSection() {
   ])]);
 }
 function trustPoint(icon, title, text) { return el('div', { class: 'trust-point' }, [el('span', { class: 'trust-icon', html: icon }), el('div', {}, [el('b', { text: title }), el('p', { text })])]); }
-function privacyStrip() { return el('div', { class: 'privacy-strip' }, [el('span', { class: 'lock', html: SHIELD_ICON }), el('span', { html: t('strip.privacy') })]); }
+function privacyStrip() { return el('div', { class: 'privacy-strip' }, [el('span', { class: 'lock', html: SHIELD_ICON }), el('span', {}, [el('span', { html: t('strip.privacy') }), ' ', securityLink(t('sec.more'), 'strip-link')])]); }
 
 // ---------- icons ----------
 const SHIELD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';

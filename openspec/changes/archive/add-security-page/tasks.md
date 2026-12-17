@@ -1,0 +1,5 @@
+- [x] 1. Attack the site: file names, hostile PDF, sending data out, framing, leftovers
+- [x] 2. Policy, headers and locked libraries
+- [x] 3. Page, test and links, in three languages
+- [x] 4. Tests of every tool with the new policy
+- [ ] 5. Cloudflare panel: minimum TLS 1.2 (owner)

@@ -5,6 +5,24 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-17
+
+### Added
+- Security page (`/seguranca/`): what stays on the device, what goes over the internet,
+  the protections of the site and of Cloudflare, what depends on the user, and a test
+  that shows the browser blocking a connection to another site. It opens from the header,
+  from the line under every tool, from the home page and from the footer. With files on
+  the screen, it opens in another tab.
+- `/.well-known/security.txt`, for who finds a flaw.
+
+### Security
+- Content-Security-Policy without what the site does not use: scripts from `blob:`,
+  connections to `data:` and `blob:`, frames, forms and `<base>`.
+- New headers: `Strict-Transport-Security`, `Permissions-Policy` (only the camera, only
+  for this site), `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`.
+- `generate-pages.mjs --check` fails if a file in `app/lib/` is not the verified one, or
+  if the security policy differs between the page and the headers.
+
 ## [0.17.1] - 2026-12-17
 
 ### Security
@@ -319,6 +337,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.18.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.0
 [0.17.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.1
 [0.17.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.0
 [0.16.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.16.0
