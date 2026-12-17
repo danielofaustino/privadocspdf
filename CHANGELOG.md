@@ -5,6 +5,26 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-17
+
+### Security
+- Password protect: link addresses, comments, page labels and some form values could be read
+  without the password. The text of the pages was always encrypted. Files protected before
+  that have links, comments or forms should be protected again from the original.
+- Text deleted in another editor, old thumbnails and private data of other programs are no
+  longer carried into the files created here.
+- Fill printed on the page the values of hidden form fields.
+- Merge, Organize, Split and Redact showed the content of hidden layers.
+
+### Added
+- After saving, the site tells what the PDF carries without showing: author, attachments,
+  hidden comments, hidden fields and automatic code. One button saves it without them.
+
+### Fixed
+- Unlock keeps the form, the attachments and the bookmarks, and no longer loses backslashes.
+- Password protect refused PDF/A files as damaged. It now protects them and says that the
+  new file is no longer PDF/A.
+
 ## [0.20.0] - 2026-12-17
 
 ### Added
@@ -384,6 +404,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.21.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.21.0
 [0.20.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.20.0
 [0.19.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.19.0
 [0.18.2]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.2

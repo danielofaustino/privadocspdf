@@ -284,6 +284,7 @@ export function setSuccessFooter(fn) { createFooter = fn; }
 
 export function resultsPanel() {
   const box = el('div', { class: 'results' });
+  const rows = new Map(); // url → its line on the screen
   let footer = null, urls = [];
   const include = (e) => box.insertBefore(e, footer); // the footer stays last
   return {
@@ -292,18 +293,21 @@ export function resultsPanel() {
     success(name, url) {
       urls.push(url);
       const file = fileOf(url), share = !!file && sharesFiles(file);
-      box.appendChild(el('div', { class: 'result' }, [
+      const row = el('div', { class: 'result' }, [
         el('span', { class: 'result-icon', 'aria-hidden': 'true', html: OK_ICON }),
         el('span', { class: 'result-text' }, [el('b', { text: name }), el('small', { text: (file ? formatSize(file.size) + ' · ' : '') + t(share ? 'result.ready' : 'result.saved') })]),
         share ? el('button', { type: 'button', class: 'btn primary', text: t('result.share'), onclick: () => navigator.share({ files: [file] }).catch(() => {}) }) // closing the menu is not an error
           : el('a', { class: 'btn ghost', href: url, download: name, text: t('result.download') }),
-      ]));
+      ]);
+      rows.set(url, row); box.appendChild(row);
       footer?.remove();
       footer = createFooter?.(urls.map(fileOf).filter(Boolean)) || null;
       if (footer) box.appendChild(footer); // rebuilt, so it stays last and knows every file
       if (urls.length === 1) requestAnimationFrame(() => box.scrollIntoView({ block: 'nearest', behavior: REDUCED_MOTION.matches ? 'auto' : 'smooth' }));
     },
-    info(text) { include(el('div', { class: 'result' }, [el('span', { text })])); },
+    /** Takes back a saved file, when a better one replaces it. */
+    remove(url) { urls = urls.filter((u) => u !== url); releaseOutputs([url]); rows.get(url)?.remove(); },
+    info(text, action) { const row = el('div', { class: 'result' }, action ? [el('span', { class: 'result-text', text }), action] : [el('span', { text })]); include(row); return row; },
     error(text) { include(el('div', { class: 'result failed' }, [el('span', { text: '✖ ' + text })])); },
   };
 }
