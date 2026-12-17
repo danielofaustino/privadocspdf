@@ -5,6 +5,19 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.1] - 2026-12-17
+
+### Fixed
+- Rotate, Split, Watermark, Page numbers, Organize, Crop, Redact and Sign saved a file with
+  blank pages when the PDF was protected. They now refuse it and say what to do: unlock it,
+  when it has a password, or ask for another version, when its author forbids changes.
+- With several files, one that cannot be opened no longer stops the others.
+- PDF → Images, Extract text and OCR showed messages in English about protected or damaged
+  files.
+
+### Added
+- Redact: a notice to redo files with internal links that were redacted before 0.17.1.
+
 ## [0.18.0] - 2026-12-17
 
 ### Added
@@ -337,6 +350,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.18.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.1
 [0.18.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.0
 [0.17.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.1
 [0.17.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.0

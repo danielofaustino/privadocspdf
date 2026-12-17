@@ -1,7 +1,7 @@
 // Security tools: Redact (true removal) and Sign (visual signature). All local:
 // pdf.js renders and reads text, pdf-lib writes the output. Nothing leaves the browser.
 import {
-  pdfjsLib, PDFLib, el, baseName, download, bytesOf, loadPdfLib, loadPdfjs,
+  pdfjsLib, PDFLib, el, baseName, download, bytesOf, loadPdfLib, openToEdit, loadPdfjs,
   renderPageToCanvas, canvasBytes, pageThumbnail, filePicker, field, selectBox, textInput,
   progressPanel, resultsPanel,
 } from './core.js';
@@ -88,8 +88,8 @@ export function pageViewer(doc, onPaint) {
   return { element: el('div', { class: 'vp' }, [bar, stage]), bar, layer, goTo, viewport, total, get current() { return current; }, repaint: () => goTo(current) };
 }
 
-export function openPdfOrWarn(area, bytes) {
-  return loadPdfjs(bytes.slice()).promise.catch(() => { area.append(el('p', { class: 'empty', text: t('viewer.not_opened') })); return null; });
+export function openPdfOrWarn(area, bytes, name) {
+  return openToEdit(bytes, name).catch((e) => { area.append(el('p', { class: 'empty', text: e.message })); return null; });
 }
 
 // =======================================================================
@@ -108,14 +108,16 @@ const redact = {
   mount() {
     const cont = el('div', { class: 'tool-layout' });
     const picker = filePicker({ multiple: false, title: t('redact.sel_t'), sub: t('picker.click_short') });
+    // About the flaw fixed in 0.17.1. It can go once those files are old news.
+    const redoNotice = el('p', { class: 'legal-notice redo', text: t('redact.redo') });
     const area = el('div');
-    cont.append(el('section', { class: 'card' }, [el('h2', {}, [num(1), t('redact.choose')]), picker.element]), area);
+    cont.append(el('section', { class: 'card' }, [el('h2', {}, [num(1), t('redact.choose')]), picker.element, redoNotice]), area);
     picker.onChange = (files) => { if (files.length) open(files[0]); else area.innerHTML = ''; };
 
     async function open(file) {
       area.innerHTML = '';
       const bytes = await bytesOf(file);
-      const doc = await openPdfOrWarn(area, bytes);
+      const doc = await openPdfOrWarn(area, bytes, file.name);
       if (!doc) return;
 
       const marks = new Map(); // page index -> [{x,y,w,h}] normalized
@@ -227,7 +229,7 @@ const redact = {
         if (!markCount()) { res.error(t('redact.no_marks')); return; }
         btn.disabled = true;
         try {
-          const src = await loadPdfLib(bytes);
+          const src = await loadPdfLib(bytes, file.name);
           const out = await PDFDocument.create();
           const d = parseInt(dpi.value, 10);
           const redacted = [...marks].filter(([, ms]) => ms.length).map(([i]) => i);
@@ -378,7 +380,7 @@ const sign = {
     async function open(file) {
       area.innerHTML = '';
       const bytes = await bytesOf(file);
-      const doc = await openPdfOrWarn(area, bytes);
+      const doc = await openPdfOrWarn(area, bytes, file.name);
       if (!doc) return;
 
       let signature = null;          // { url, bytes, aspect }
@@ -558,7 +560,7 @@ const sign = {
         if (!placed.length) { res.error(t('sign.none_placed')); return; }
         btn.disabled = true;
         try {
-          const out = await loadPdfLib(bytes);
+          const out = await loadPdfLib(bytes, file.name);
           const png = await out.embedPng(signature.bytes);
           const font = withDate.checked ? await out.embedFont(StandardFonts.Helvetica) : null;
           const data = today();
@@ -837,7 +839,6 @@ registerStrings({
     'tool.redact.name': 'Ocultar dados (redação)', 'tool.redact.summary': 'Apaga de verdade textos e imagens sensíveis (CPF, nomes, valores) — não só cobre.',
     'tool.sign.name': 'Assinar PDF', 'tool.sign.summary': 'Desenhe, digite ou envie sua assinatura e posicione nas páginas.',
     'viewer.page': 'Página {n} de {t}', 'viewer.previous': 'Página anterior', 'viewer.next': 'Próxima página',
-    'viewer.not_opened': 'Não foi possível abrir este PDF. Se ele tiver senha, desbloqueie-o primeiro.',
     'redact.choose': 'Escolha o PDF', 'redact.sel_t': 'Arraste o PDF com dados a ocultar',
     'redact.mark': 'Marque o que deve sumir',
     'redact.hint': 'Arraste sobre a página para cobrir uma área; o × remove a marca. Ou busque um texto/padrão para marcar automaticamente.',
@@ -849,6 +850,7 @@ registerStrings({
     'redact.save': 'Aplicar e salvar', 'redact.quality': 'Qualidade das páginas ocultadas',
     'redact.q150': '150 DPI (arquivo menor)', 'redact.q200': '200 DPI (recomendado)', 'redact.q300': '300 DPI (máxima)',
     'redact.apply': 'Ocultar e salvar',
+    'redact.redo': 'Ocultou dados aqui até 17/12/2026 em um PDF com links entre as páginas, como um sumário clicável? Refaça a partir do original: o texto podia continuar escondido no arquivo. Isso já foi corrigido.',
     'redact.warning': 'Como funciona: cada página com marca vira uma imagem com as áreas pintadas de preto — o conteúdo por baixo é apagado de verdade (não dá para copiar nem recuperar). Páginas sem marca ficam intactas. Os metadados do arquivo original não são copiados.',
     'redact.no_marks': 'Marque pelo menos uma área antes de salvar.',
     'redact.progress': 'Processando página {n} de {t}…', 'redact.checking': 'Conferindo o resultado…',
@@ -882,7 +884,6 @@ registerStrings({
     'tool.redact.name': 'Redact PDF', 'tool.redact.summary': 'Truly removes sensitive text and images (IDs, names, amounts) — not just covers them.',
     'tool.sign.name': 'Sign PDF', 'tool.sign.summary': 'Draw, type or upload your signature and place it on the pages.',
     'viewer.page': 'Page {n} of {t}', 'viewer.previous': 'Previous page', 'viewer.next': 'Next page',
-    'viewer.not_opened': 'Could not open this PDF. If it is password-protected, unlock it first.',
     'redact.choose': 'Choose the PDF', 'redact.sel_t': 'Drag the PDF with data to redact',
     'redact.mark': 'Mark what must disappear',
     'redact.hint': 'Drag over the page to cover an area; × removes a mark. Or search a text/pattern to mark it automatically.',
@@ -894,6 +895,7 @@ registerStrings({
     'redact.save': 'Apply and save', 'redact.quality': 'Quality of redacted pages',
     'redact.q150': '150 DPI (smaller file)', 'redact.q200': '200 DPI (recommended)', 'redact.q300': '300 DPI (maximum)',
     'redact.apply': 'Redact and save',
+    'redact.redo': 'Redacted a PDF here up to December 17, 2026, with links between its pages, such as a clickable table of contents? Redo it from the original: the text could stay hidden in the file. This is now fixed.',
     'redact.warning': 'How it works: each marked page becomes an image with the areas painted black — the content underneath is really erased (it cannot be copied or recovered). Unmarked pages stay intact. The original file metadata is not copied.',
     'redact.no_marks': 'Mark at least one area before saving.',
     'redact.progress': 'Processing page {n} of {t}…', 'redact.checking': 'Checking the result…',
@@ -927,7 +929,6 @@ registerStrings({
     'tool.redact.name': 'Ocultar datos (redacción)', 'tool.redact.summary': 'Elimina de verdad textos e imágenes sensibles (documentos, nombres, importes): no solo los tapa.',
     'tool.sign.name': 'Firmar PDF', 'tool.sign.summary': 'Dibuja, escribe o sube tu firma y colócala en las páginas.',
     'viewer.page': 'Página {n} de {t}', 'viewer.previous': 'Página anterior', 'viewer.next': 'Página siguiente',
-    'viewer.not_opened': 'No se pudo abrir este PDF. Si tiene contraseña, desbloquéalo primero.',
     'redact.choose': 'Elige el PDF', 'redact.sel_t': 'Arrastra el PDF con datos a ocultar',
     'redact.mark': 'Marca lo que debe desaparecer',
     'redact.hint': 'Arrastra sobre la página para cubrir un área; la × quita la marca. O busca un texto/patrón para marcarlo automáticamente.',
@@ -939,6 +940,7 @@ registerStrings({
     'redact.save': 'Aplicar y guardar', 'redact.quality': 'Calidad de las páginas ocultadas',
     'redact.q150': '150 DPI (archivo menor)', 'redact.q200': '200 DPI (recomendado)', 'redact.q300': '300 DPI (máxima)',
     'redact.apply': 'Ocultar y guardar',
+    'redact.redo': '¿Ocultaste datos aquí hasta el 17/12/2026 en un PDF con enlaces entre sus páginas, como un índice interactivo? Hazlo de nuevo desde el original: el texto podía seguir oculto en el archivo. Ya está corregido.',
     'redact.warning': 'Cómo funciona: cada página marcada se convierte en una imagen con las áreas pintadas de negro: el contenido de debajo se borra de verdad (no se puede copiar ni recuperar). Las páginas sin marcas quedan intactas. Los metadatos del archivo original no se copian.',
     'redact.no_marks': 'Marca al menos un área antes de guardar.',
     'redact.progress': 'Procesando página {n} de {t}…', 'redact.checking': 'Comprobando el resultado…',

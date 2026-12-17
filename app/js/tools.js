@@ -1,7 +1,7 @@
 // Office PDF tools — all run in the browser only.
 import {
   PDFLib, el, baseName,
-  download, bytesOf, loadPdfLib, loadPdfjs, pageThumbnail,
+  download, bytesOf, loadPdfLib, openToEdit, openOrReport, openPdf, pageThumbnail,
   filePicker, toolLayout, field, selectBox, textInput, progressPanel, resultsPanel,
 } from './core.js';
 import { t } from './i18n.js';
@@ -44,8 +44,7 @@ const merge = {
         const out = await PDFDocument.create();
         for (let i = 0; i < files.length; i++) {
           prog.set(i / files.length, t('merge.merging', { name: files[i].name }));
-          const src = await loadPdfLib(await bytesOf(files[i]));
-          if (src.isEncrypted) throw new Error(t('compress.protected', { name: files[i].name })); // its pages would come out blank
+          const src = await loadPdfLib(await bytesOf(files[i]), files[i].name);
           const ps = await out.copyPages(src, src.getPageIndices());
           const rotation = rotationOf(files[i]); // turned on its card
           ps.forEach((p) => { if (rotation) p.setRotation(degrees((p.getRotation().angle + rotation) % 360)); out.addPage(p); });
@@ -77,8 +76,7 @@ const organize = {
       const prog = progressPanel(); area.append(prog.element); prog.set(0.05, t('organize.opening'));
       const bytes = await bytesOf(file);
       let doc;
-      // pdf.js neuters the array it receives; we pass a copy and keep 'bytes' for pdf-lib on save.
-      try { doc = await loadPdfjs(bytes.slice()).promise; } catch { prog.set(1, t('organize.failed')); return; }
+      try { doc = await openToEdit(bytes, file.name); } catch (e) { prog.set(1, e.message); return; }
       const N = doc.numPages;
       const items = Array.from({ length: N }, (_, i) => ({ orig: i, rotation: 0, removed: false }));
       const grid = el('div', { class: 'org-grid' });
@@ -162,7 +160,7 @@ const organize = {
 
       async function save(onlyMarked) {
         res.clear();
-        const src = await loadPdfLib(bytes);
+        const src = await loadPdfLib(bytes, file.name);
         const out = await PDFDocument.create();
         let order = items.filter((it) => !it.removed);
         if (onlyMarked) order = order.filter((it) => it.marked);
@@ -291,9 +289,10 @@ const pdfToImages = {
         const images = [];
         let totalPages = 0;
         const docs = [];
-        for (const f of files) { const tk = loadPdfjs(await bytesOf(f)); const d = await tk.promise; docs.push([f, d, tk]); totalPages += d.numPages; }
+        for (const f of files) { const d = await openOrReport(f, res, openPdf); if (d) { docs.push([f, d]); totalPages += d.numPages; } }
+        if (!docs.length) { prog.hide(); return; }
         let done = 0;
-        for (const [f, d, tk] of docs) {
+        for (const [f, d] of docs) {
           for (let i = 1; i <= d.numPages; i++) {
             prog.set(done / totalPages, t('to_images.page', { name: f.name, i, total: d.numPages }));
             const pg = await d.getPage(i);
@@ -301,7 +300,7 @@ const pdfToImages = {
             images.push({ name: `${baseName(f.name)}_p${String(i).padStart(2, '0')}.${ext}`, data: await canvasToBytes(canvas, type, 0.9) });
             done++;
           }
-          await tk.destroy();
+          await d.loadingTask.destroy();
         }
         prog.set(0.98, t('to_images.zip'));
         if (images.length === 1) { res.success(images[0].name, download(images[0].data, images[0].name, type)); }
@@ -331,7 +330,8 @@ const watermark = {
         const txt = (text.value || t('watermark.ph')).trim();
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
-          const doc = await loadPdfLib(await bytesOf(files[a]));
+          const doc = await openOrReport(files[a], res);
+          if (!doc) continue;
           const font = await doc.embedFont(StandardFonts.HelveticaBold);
           const tx = encodableText(font, txt);
           for (const page of doc.getPages()) {
@@ -374,7 +374,8 @@ const pageNumbers = {
         const begin = parseInt(start.value, 10) || 0, fontSize = parseInt(size.value, 10), margin = mm(10);
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
-          const doc = await loadPdfLib(await bytesOf(files[a]));
+          const doc = await openOrReport(files[a], res);
+          if (!doc) continue;
           const font = await doc.embedFont(StandardFonts.Helvetica);
           const pages = doc.getPages(), total = pages.length;
           pages.forEach((page, i) => {
@@ -409,8 +410,8 @@ const extractText = {
       async onRun({ files, prog, res }) {
         for (let a = 0; a < files.length; a++) {
           prog.set(a / files.length, `${files[a].name}…`);
-          const task = loadPdfjs(await bytesOf(files[a]));
-          const doc = await task.promise;
+          const doc = await openOrReport(files[a], res, openPdf);
+          if (!doc) continue;
           let txt = '';
           for (let i = 1; i <= doc.numPages; i++) {
             const pg = await doc.getPage(i);
@@ -418,7 +419,7 @@ const extractText = {
             txt += `\n\n--- ${t('extract.page', { n: i })} ---\n\n` + c.items.map((x) => x.str).join(' ');
             pg.cleanup();
           }
-          await task.destroy();
+          await doc.loadingTask.destroy();
           const cleaned = txt.trim();
           if (cleaned.replace(/-{3}[^\n]*-{3}/g, '').trim().length < 10) {
             res.error(t('extract.too_little', { name: files[a].name }));
