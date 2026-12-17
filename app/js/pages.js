@@ -7,6 +7,7 @@ export const PAGES = {
   'pdf-to-images': 'pdf-para-imagem',
   'extract-text': 'extrair-texto-pdf',
   'photo-to-pdf': 'foto-para-pdf',
+  'scan': 'digitalizar-documento',
   'merge': 'juntar-pdf',
   'organize': 'organizar-pdf',
   'rotate': 'girar-pdf',

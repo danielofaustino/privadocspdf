@@ -167,12 +167,14 @@ export function forgetPicker() { currentPicker = null; }
  * cards.js), which can be removed and, optionally, reordered and rotated.
  * With `multiple: false`, a new file replaces the previous one and appears on one line:
  * those tools already show the page right below.
- * Returns { element, files, onChange, clear, add }.
+ * With `onFiles`, the new files are handed over instead of listed here; `sync(files)`
+ * tells the picker which ones the tool kept.
+ * Returns { element, files, onChange, clear, add, sync }.
  */
 export function filePicker({
   accept = 'application/pdf,.pdf', multiple = true, reorder = false, rotate = false,
   title = t('picker.drag'), sub = t('picker.click'), touchTitle, touchSub,
-  onChange,
+  onChange, onFiles,
 } = {}) {
   if (IS_TOUCH) {
     title = touchTitle || t(accept.startsWith('image/') ? 'picker.tap_images' : multiple ? 'picker.tap_pdfs' : 'picker.tap_pdf');
@@ -193,26 +195,28 @@ export function filePicker({
   zone.addEventListener('drop', (e) => add(e.dataTransfer.files));
 
   const list = el('ul', { class: 'file-list' });
-  const grid = multiple ? fileGrid({ reorder, rotate, onChange: (added) => { files.splice(0, files.length, ...added); render(); } }) : null;
+  const grid = multiple && !onFiles ? fileGrid({ reorder, rotate, onChange: (added) => { files.splice(0, files.length, ...added); render(); } }) : null;
   const notice = el('p', { class: 'mini-notice', role: 'status', hidden: true });
-  const picker = { element: el('div', { class: 'picker' }, [grid ? grid.element : list, notice, zone]), files, onChange, clear, add };
+  const picker = { element: el('div', { class: 'picker' }, [grid ? grid.element : onFiles ? null : list, notice, zone]), files, onChange, clear, add, sync };
   currentPicker = picker;
 
   function add(fl) {
     let ignored = 0;
     const accepted = [];
     for (const f of fl) { if (accepts(accept, f)) accepted.push(f); else ignored++; }
+    if (onFiles) { render(ignored, false); if (accepted.length) onFiles(accepted); return; }
     if (grid) { files.push(...accepted); grid.add(accepted); }
     else if (accepted.length) files.splice(0, files.length, accepted[0]);
     render(ignored, accepted.length > 0);
   }
   function clear() { files.length = 0; grid?.clear(); render(); }
+  function sync(kept) { files.splice(0, files.length, ...kept); render(0, false); }
 
   function render(ignored = 0, changed = true) {
     // With a file chosen, the drop area shrinks to a line and gives room to the next step.
     zone.classList.toggle('compact', files.length > 0);
     zoneTitle.textContent = files.length ? t(multiple ? 'picker.more' : 'picker.change') : title;
-    if (!grid) {
+    if (!grid && !onFiles) {
       list.replaceChildren(...files.map((f) => el('li', {}, [
         el('span', { class: 'li-icon', 'aria-hidden': 'true', html: FILE_ICON }),
         el('span', { class: 'name', title: f.name, text: f.name }),

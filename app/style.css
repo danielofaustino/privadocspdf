@@ -456,6 +456,51 @@ button, summary, label, a { touch-action: manipulation; }
 .cam-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
 .cam-area + .hint, .cam-area ~ .docs-box { margin-top: .875rem; }
 
+/* ---- Scan: the page editor ---- */
+.docs-box + .cam-area, .cam-area + .hint, .cam-area ~ .picker { margin-top: .875rem; }
+.scan-editor { width: min(64rem, calc(100vw - 2rem)); }
+.scan-editor .lightbox-header { justify-content: space-between; padding: .625rem .625rem .625rem 1rem; }
+.scan-editor .tabs { margin: 0; }
+.scan-sheet { position: relative; padding: 1.5rem; overflow: hidden; background: #2c2c2e; touch-action: none; }
+.scan-photo { position: relative; }
+.scan-canvas { display: block; width: 100%; height: 100%; border-radius: .125rem; }
+.scan-mask, .scan-mask svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.scan-outside { fill: rgba(0,0,0,.5); fill-rule: evenodd; }
+.scan-frame { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* 44px to the finger, with a smaller mark drawn inside. */
+.scan-corner, .scan-side { position: absolute; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.scan-corner:active, .scan-side:active { cursor: grabbing; }
+.scan-corner::before, .scan-side::before { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--primary), 0 2px 8px rgba(0,0,0,.4); transition: transform .2s var(--spring); }
+.scan-corner::before { width: 1.125rem; height: 1.125rem; }
+.scan-side::before { width: .625rem; height: .625rem; }
+.scan-corner:active::before, .scan-side:active::before { transform: scale(1.35); }
+.scan-corner:focus-visible, .scan-side:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 50%; }
+.scan-loupe { position: absolute; top: .75rem; left: .75rem; width: 7.5rem; height: 7.5rem; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 6px 20px rgba(0,0,0,.5); pointer-events: none; }
+.scan-loupe.on-right { left: auto; right: .75rem; }
+.scan-result { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+.scan-result canvas { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+.scan-tools { flex: none; display: grid; gap: .75rem; justify-items: center; padding: .875rem 1rem 0; background: #fff; }
+.scan-note { margin: 0; font-size: .9375rem; color: var(--muted); text-align: center; }
+.scan-note:empty { display: none; }
+.scan-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; }
+.scan-buttons .btn { display: inline-flex; margin: 0; align-items: center; gap: .4375rem; }
+.scan-buttons .btn span { display: grid; }
+.scan-buttons .field { grid-template-columns: auto 9rem; align-content: center; align-items: center; gap: .75rem; font-weight: 500; }
+/* The range has its own height: centred with the text beside it. */
+.scan-buttons .field input { margin: 0; padding: 0; }
+.scan-effects { display: grid; grid-template-columns: repeat(4, minmax(0, 5.75rem)); justify-content: center; gap: .5rem; width: 100%; }
+.scan-effect { display: grid; justify-items: center; align-content: start; gap: .375rem; padding: .375rem .25rem; border: 0; border-radius: var(--radius-s); background: none; color: var(--text); font: inherit; font-size: .8125rem; line-height: 1.2; cursor: pointer; }
+.scan-effect:hover { background: var(--well); }
+.scan-effect[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.scan-thumb { display: grid; place-items: center; width: 100%; height: 3.75rem; }
+.scan-thumb canvas { max-width: 100%; max-height: 3.75rem; border-radius: .125rem; box-shadow: 0 0 0 1px rgba(0,0,0,.14); }
+.scan-done { flex: none; display: grid; padding: .875rem 1rem calc(1rem + env(safe-area-inset-bottom)); background: #fff; justify-items: center; }
+.scan-done .btn { min-width: 14rem; }
+@media (max-width: 720px) {
+  .scan-editor { width: 100vw; height: 100dvh; max-width: none; border-radius: 0; }
+  .scan-done .btn { width: 100%; }
+}
+
 /* ---- Page viewer (redact / sign) ---- */
 .vp { display: flex; flex-direction: column; gap: .625rem; margin-top: .625rem; }
 .vp-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }

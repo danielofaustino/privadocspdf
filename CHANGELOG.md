@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0] - 2026-12-17
+
+### Added
+- Scan document (`/digitalizar-documento/`): take photos with the camera or choose
+  them, and get a clean PDF. The sheet is found in the photo and straightened; the
+  corners and sides can be dragged, with a magnifier. Effects: color, black and white,
+  gray or original, with a control to darken the writing. Pages can be reordered and
+  adjusted again. Everything runs on the device, with no new library.
+- Photos dropped on the home page offer "Scan document" first.
+
+### Changed
+- Home page: "Scan document" takes the place of "Images → PDF" among the most wanted
+  tools. "Images → PDF" stays in the full list.
+
 ## [0.16.0] - 2026-12-17
 
 ### Added
@@ -291,6 +305,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.17.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.0
 [0.16.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.16.0
 [0.15.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.15.0
 [0.14.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.14.0
