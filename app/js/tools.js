@@ -1,59 +1,58 @@
 // Office PDF tools — all run in the browser only.
 import {
-  PDFLib, el, nomeBase,
-  baixar, bytesDe, carregarPdfLib, carregarPdfjs, miniaturaDePagina,
-  seletorArquivos, oficina, campo, selecao, entrada, painelProgresso, painelResultados,
+  PDFLib, el, baseName,
+  download, bytesOf, loadPdfLib, loadPdfjs, pageThumbnail,
+  filePicker, toolLayout, field, selectBox, textInput, progressPanel, resultsPanel,
 } from './core.js';
 import { t } from './i18n.js';
-import { montarZip } from './zip.js';
-import { giroDe } from './cartoes.js';
-import { ampliar } from './previa.js';
-import { ordenavel, levarPara, deslizar } from './ordenar.js';
+import { buildZip } from './zip.js';
+import { rotationOf } from './cards.js';
+import { enlarge } from './preview.js';
+import { sortable, moveTo, slide } from './sortable.js';
 
 const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
 
 // ---------- helpers ----------
-function limparFonte(fonte, txt) { let s = ''; for (const c of txt) { try { fonte.encodeText(c); s += c; } catch { s += '?'; } } return s; }
-async function renderPagina(page, dpi) {
+function encodableText(font, txt) { let s = ''; for (const c of txt) { try { font.encodeText(c); s += c; } catch { s += '?'; } } return s; }
+async function renderPage(page, dpi) {
   const vp = page.getViewport({ scale: dpi / 72 });
   const canvas = el('canvas'); canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvas, canvasContext: ctx, viewport: vp, background: 'rgb(255,255,255)' }).promise;
   return canvas;
 }
-function canvasParaBytes(canvas, tipo, q) {
-  return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error(t('err.imagem'))), tipo, q));
+function canvasToBytes(canvas, type, q) {
+  return new Promise((ok, fail) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : fail(new Error(t('err.image'))), type, q));
 }
 const A4 = { w: 595.28, h: 841.89 };
 const mm = (v) => v * 72 / 25.4;
-const selPdfs = () => seletorArquivos({ titulo: t('sel.arraste_pdfs'), sub: t('sel.clique_curto') });
+const pdfPicker = () => filePicker({ title: t('picker.drag_pdfs'), sub: t('picker.click_short') });
 
 // =======================================================================
 // Merge PDFs
 // =======================================================================
-const juntar = {
-  id: 'juntar', grupo: 'Organizar', nome: 'Juntar PDFs',
-  resumo: 'Combina vários PDFs em um só, na ordem que você escolher.',
-  icone: ic('<path d="M7 3h7l4 4v4"/><path d="M14 3v4h4"/><rect x="3" y="11" width="12" height="10" rx="1.5"/>'),
-  montar() {
-    const seletor = seletorArquivos({ reordenar: true, girar: true, titulo: t('juntar.sel_t'), sub: t('juntar.sel_s') });
-    return oficina({
-      seletor, rotuloAcao: t('juntar.acao'), dica: t('juntar.dica'),
-      async aoExecutar({ arquivos, prog, res }) {
-        if (arquivos.length < 2) throw new Error(t('juntar.min'));
+const merge = {
+  id: 'merge', group: 'organize',
+  icon: ic('<path d="M7 3h7l4 4v4"/><path d="M14 3v4h4"/><rect x="3" y="11" width="12" height="10" rx="1.5"/>'),
+  mount() {
+    const picker = filePicker({ reorder: true, rotate: true, title: t('merge.sel_t'), sub: t('merge.sel_s') });
+    return toolLayout({
+      picker, actionLabel: t('merge.action'), hint: t('merge.hint'),
+      async onRun({ files, prog, res }) {
+        if (files.length < 2) throw new Error(t('merge.minimum'));
         const out = await PDFDocument.create();
-        for (let i = 0; i < arquivos.length; i++) {
-          prog.set(i / arquivos.length, t('juntar.juntando', { nome: arquivos[i].name }));
-          const src = await carregarPdfLib(await bytesDe(arquivos[i]));
-          if (src.isEncrypted) throw new Error(t('cp.protegido', { nome: arquivos[i].name })); // its pages would come out blank
+        for (let i = 0; i < files.length; i++) {
+          prog.set(i / files.length, t('merge.merging', { name: files[i].name }));
+          const src = await loadPdfLib(await bytesOf(files[i]));
+          if (src.isEncrypted) throw new Error(t('compress.protected', { name: files[i].name })); // its pages would come out blank
           const ps = await out.copyPages(src, src.getPageIndices());
-          const giro = giroDe(arquivos[i]); // turned on its card
-          ps.forEach((p) => { if (giro) p.setRotation(degrees((p.getRotation().angle + giro) % 360)); out.addPage(p); });
+          const rotation = rotationOf(files[i]); // turned on its card
+          ps.forEach((p) => { if (rotation) p.setRotation(degrees((p.getRotation().angle + rotation) % 360)); out.addPage(p); });
         }
-        prog.set(0.97, t('proc.salvando'));
-        const nome = t('nome.unido');
-        res.sucesso(nome, baixar(await out.save(), nome));
-        prog.set(1, t('juntar.pags', { n: out.getPageCount() }));
+        prog.set(0.97, t('progress.saving'));
+        const name = t('filename.merged');
+        res.success(name, download(await out.save(), name));
+        prog.set(1, t('merge.pages', { n: out.getPageCount() }));
       },
     });
   },
@@ -62,119 +61,118 @@ const juntar = {
 // =======================================================================
 // Organize pages (reorder, rotate, delete) + split/extract
 // =======================================================================
-const organizar = {
-  id: 'organizar', grupo: 'Organizar', nome: 'Organizar páginas',
-  resumo: 'Reordene, gire ou exclua páginas. Também divide e extrai.',
-  icone: ic('<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'),
-  montar() {
-    const cont = el('div', { class: 'oficina' });
-    const seletor = seletorArquivos({ multiple: false, titulo: t('org.sel_t'), sub: t('sel.clique_curto') });
+const organize = {
+  id: 'organize', group: 'organize',
+  icon: ic('<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'),
+  mount() {
+    const cont = el('div', { class: 'tool-layout' });
+    const picker = filePicker({ multiple: false, title: t('organize.sel_t'), sub: t('picker.click_short') });
     const area = el('div');
-    cont.append(el('section', { class: 'cartao' }, [el('h2', {}, [num(1), t('org.escolha')]), seletor.elemento]), area);
-    seletor.aoMudar = (arqs) => { if (arqs.length) abrir(arqs[0]); else area.innerHTML = ''; };
+    cont.append(el('section', { class: 'card' }, [el('h2', {}, [num(1), t('organize.choose')]), picker.element]), area);
+    picker.onChange = (files) => { if (files.length) open(files[0]); else area.innerHTML = ''; };
 
-    async function abrir(file) {
+    async function open(file) {
       area.innerHTML = '';
-      const prog = painelProgresso(); area.append(prog.elemento); prog.set(0.05, t('org.abrindo'));
-      const bytes = await bytesDe(file);
+      const prog = progressPanel(); area.append(prog.element); prog.set(0.05, t('organize.opening'));
+      const bytes = await bytesOf(file);
       let doc;
       // pdf.js neuters the array it receives; we pass a copy and keep 'bytes' for pdf-lib on save.
-      try { doc = await carregarPdfjs(bytes.slice()).promise; } catch { prog.set(1, t('org.falhou')); return; }
+      try { doc = await loadPdfjs(bytes.slice()).promise; } catch { prog.set(1, t('organize.failed')); return; }
       const N = doc.numPages;
-      const itens = Array.from({ length: N }, (_, i) => ({ orig: i, rot: 0, removido: false }));
-      const grade = el('div', { class: 'org-grade' });
-      const res = painelResultados();
-      const btnSalvar = el('button', { class: 'btn primario', text: t('org.salvar_org') });
-      const btnExtrair = el('button', { class: 'btn fantasma', text: t('org.extrair') });
+      const items = Array.from({ length: N }, (_, i) => ({ orig: i, rotation: 0, removed: false }));
+      const grid = el('div', { class: 'org-grid' });
+      const res = resultsPanel();
+      const saveBtn = el('button', { class: 'btn primary', text: t('organize.save_organized') });
+      const extractBtn = el('button', { class: 'btn ghost', text: t('organize.extract') });
 
       area.innerHTML = '';
       area.append(
-        el('section', { class: 'cartao' }, [
-          el('h2', {}, [num(2), t('org.organize')]),
-          el('p', { class: 'dica', text: t('org.dica') }),
-          grade,
+        el('section', { class: 'card' }, [
+          el('h2', {}, [num(2), t('organize.organize')]),
+          el('p', { class: 'hint', text: t('organize.hint') }),
+          grid,
         ]),
-        el('section', { class: 'cartao' }, [el('h2', {}, [num(3), t('org.salvar')]), el('div', { class: 'linha-botoes' }, [btnSalvar, btnExtrair]), res.elemento]),
+        el('section', { class: 'card' }, [el('h2', {}, [num(3), t('organize.save')]), el('div', { class: 'button-row' }, [saveBtn, extractBtn]), res.element]),
       );
 
       const thumbs = new Array(N);
       for (let i = 0; i < N; i++) {
-        prog.set((i + 1) / N, t('org.minis', { i: i + 1, n: N }));
+        prog.set((i + 1) / N, t('organize.thumbnails', { i: i + 1, n: N }));
         const pg = await doc.getPage(i + 1);
-        thumbs[i] = await miniaturaDePagina(pg, 200);
+        thumbs[i] = await pageThumbnail(pg, 200);
         pg.cleanup();
       }
-      prog.esconder();
+      prog.hide();
 
-      const visiveis = () => itens.filter((x) => !x.removido);
-      const card = new Map(); // item → its card, in `grade` in the same order as `visiveis()`
+      const visible = () => items.filter((x) => !x.removed);
+      const card = new Map(); // item → its card, in `grid` in the same order as `visible()`
       // Moves a page one place (d: -1 or 1) and keeps the focus on the same button,
       // so it can be pressed repeatedly.
-      function mover(it, d) {
-        const lista = visiveis(), j = lista.indexOf(it) + d;
-        if (!lista[j]) return;
-        deslizar(grade, () => levarPara(grade, card.get(it), j));
-        aplicarOrdem();
-        const [antes, depois] = card.get(it).querySelectorAll('.org-mover button');
-        const alvo = d < 0 ? antes : depois;
-        (alvo.disabled ? (d < 0 ? depois : antes) : alvo).focus();
+      function move(it, d) {
+        const list = visible(), j = list.indexOf(it) + d;
+        if (!list[j]) return;
+        slide(grid, () => moveTo(grid, card.get(it), j));
+        applyOrder();
+        const [before, after] = card.get(it).querySelectorAll('.org-move button');
+        const target = d < 0 ? before : after;
+        (target.disabled ? (d < 0 ? after : before) : target).focus();
       }
-      function aplicarOrdem() {
-        const lugar = new Map([...grade.children].map((c, i) => [c, i]));
-        itens.sort((a, b) => (lugar.get(card.get(a)) ?? Infinity) - (lugar.get(card.get(b)) ?? Infinity) || 0);
-        pontas();
+      function applyOrder() {
+        const place = new Map([...grid.children].map((c, i) => [c, i]));
+        items.sort((a, b) => (place.get(card.get(a)) ?? Infinity) - (place.get(card.get(b)) ?? Infinity) || 0);
+        updateEnds();
       }
-      function pontas() {
-        const lista = visiveis();
-        lista.forEach((it, i) => {
-          const [antes, depois] = card.get(it).querySelectorAll('.org-mover button');
-          antes.disabled = i === 0; depois.disabled = i === lista.length - 1;
+      function updateEnds() {
+        const list = visible();
+        list.forEach((it, i) => {
+          const [before, after] = card.get(it).querySelectorAll('.org-move button');
+          before.disabled = i === 0; after.disabled = i === list.length - 1;
         });
       }
-      function criarCard(it) {
-        const n = it.orig + 1, pag = t('org.pag', { n });
+      function createCard(it) {
+        const n = it.orig + 1, pag = t('organize.page', { n });
         const img = el('img', { src: thumbs[it.orig].url, alt: '', draggable: 'false' });
-        const girarPag = (d) => { it.rot += d; img.style.transform = `rotate(${it.rot}deg)`; };
-        const folha = el('button', { type: 'button', class: 'org-thumb', 'data-arrasta': true, 'aria-label': t('pv.ver', { nome: pag }), onclick: () => ampliar(file, { origem: folha, pagina: n, giro: (it.rot % 360 + 360) % 360 }) }, [img]);
-        const estrela = el('button', { title: t('org.marcar'), 'aria-label': t('org.marcar') + ' · ' + pag, 'aria-pressed': 'false', html: '★', onclick: () => { it.marcada = !it.marcada; estrela.classList.toggle('marcada', it.marcada); estrela.ariaPressed = String(it.marcada); } });
+        const rotatePage = (d) => { it.rotation += d; img.style.transform = `rotate(${it.rotation}deg)`; };
+        const sheet = el('button', { type: 'button', class: 'org-thumb', 'data-drag': true, 'aria-label': t('preview.enlarge', { name: pag }), onclick: () => enlarge(file, { origin: sheet, page: n, rotation: (it.rotation % 360 + 360) % 360 }) }, [img]);
+        const star = el('button', { title: t('organize.mark'), 'aria-label': t('organize.mark') + ' · ' + pag, 'aria-pressed': 'false', html: '★', onclick: () => { it.marked = !it.marked; star.classList.toggle('marked', it.marked); star.ariaPressed = String(it.marked); } });
         return el('div', { class: 'org-card' }, [
-          folha,
-          el('div', { class: 'org-mover' }, [
-            el('button', { title: t('org.antes'), 'aria-label': t('org.antes') + ' · ' + pag, html: '◀', onclick: () => mover(it, -1) }),
-            el('button', { title: t('org.depois'), 'aria-label': t('org.depois') + ' · ' + pag, html: '▶', onclick: () => mover(it, 1) }),
+          sheet,
+          el('div', { class: 'org-move' }, [
+            el('button', { title: t('organize.before'), 'aria-label': t('organize.before') + ' · ' + pag, html: '◀', onclick: () => move(it, -1) }),
+            el('button', { title: t('organize.after'), 'aria-label': t('organize.after') + ' · ' + pag, html: '▶', onclick: () => move(it, 1) }),
           ]),
-          el('div', { class: 'org-rot' }, [
-            el('button', { title: t('org.girar_e'), 'aria-label': t('org.girar_e') + ' · ' + pag, html: '⟲', onclick: () => girarPag(-90) }),
-            estrela,
-            el('button', { title: t('org.girar_d'), 'aria-label': t('org.girar_d') + ' · ' + pag, html: '⟳', onclick: () => girarPag(90) }),
+          el('div', { class: 'org-rotate' }, [
+            el('button', { title: t('organize.rotate_left'), 'aria-label': t('organize.rotate_left') + ' · ' + pag, html: '⟲', onclick: () => rotatePage(-90) }),
+            star,
+            el('button', { title: t('organize.rotate_right'), 'aria-label': t('organize.rotate_right') + ' · ' + pag, html: '⟳', onclick: () => rotatePage(90) }),
           ]),
-          el('div', { class: 'org-rod' }, [el('span', { text: pag }), el('button', { class: 'excluir', title: t('org.excluir'), 'aria-label': t('org.excluir') + ' · ' + pag, html: '✕', onclick: () => excluir(it) })]),
+          el('div', { class: 'org-footer' }, [el('span', { text: pag }), el('button', { class: 'delete', title: t('organize.delete'), 'aria-label': t('organize.delete') + ' · ' + pag, html: '✕', onclick: () => remove(it) })]),
         ]);
       }
-      function excluir(it) {
-        it.removido = true;
-        deslizar(grade, () => card.get(it).remove());
-        pontas();
-        if (!visiveis().length) grade.before(el('p', { class: 'vazio', text: t('org.todas_excl') }));
+      function remove(it) {
+        it.removed = true;
+        slide(grid, () => card.get(it).remove());
+        updateEnds();
+        if (!visible().length) grid.before(el('p', { class: 'empty', text: t('organize.all_deleted') }));
       }
-      for (const it of itens) { card.set(it, criarCard(it)); grade.append(card.get(it)); }
-      pontas();
-      ordenavel(grade, aplicarOrdem);
+      for (const it of items) { card.set(it, createCard(it)); grid.append(card.get(it)); }
+      updateEnds();
+      sortable(grid, applyOrder);
 
-      async function salvar(soMarcadas) {
-        res.limpar();
-        const src = await carregarPdfLib(bytes);
+      async function save(onlyMarked) {
+        res.clear();
+        const src = await loadPdfLib(bytes);
         const out = await PDFDocument.create();
-        let ordem = itens.filter((it) => !it.removido);
-        if (soMarcadas) ordem = ordem.filter((it) => it.marcada);
-        if (!ordem.length) { res.erro(soMarcadas ? t('org.marque') : t('org.sem_pag')); return; }
-        const copias = await out.copyPages(src, ordem.map((it) => it.orig));
-        copias.forEach((pg, i) => { pg.setRotation(degrees(((pg.getRotation().angle + ordem[i].rot) % 360 + 360) % 360)); out.addPage(pg); });
-        const nome = `${nomeBase(file.name)}_${soMarcadas ? t('suf.extraido') : t('suf.organizado')}.pdf`;
-        res.sucesso(nome, baixar(await out.save(), nome));
+        let order = items.filter((it) => !it.removed);
+        if (onlyMarked) order = order.filter((it) => it.marked);
+        if (!order.length) { res.error(onlyMarked ? t('organize.mark_one') : t('organize.no_page')); return; }
+        const copies = await out.copyPages(src, order.map((it) => it.orig));
+        copies.forEach((pg, i) => { pg.setRotation(degrees(((pg.getRotation().angle + order[i].rotation) % 360 + 360) % 360)); out.addPage(pg); });
+        const name = `${baseName(file.name)}_${onlyMarked ? t('suffix.extracted') : t('suffix.organized')}.pdf`;
+        res.success(name, download(await out.save(), name));
       }
-      btnSalvar.onclick = () => salvar(false);
-      btnExtrair.onclick = () => salvar(true);
+      saveBtn.onclick = () => save(false);
+      extractBtn.onclick = () => save(true);
     }
     return cont;
   },
@@ -183,24 +181,23 @@ const organizar = {
 // =======================================================================
 // Images -> PDF
 // =======================================================================
-const imagensPdf = {
-  id: 'imagens-pdf', grupo: 'Converter', nome: 'Imagens → PDF',
-  resumo: 'Transforma JPG, PNG e outras imagens em um PDF, uma por página.',
-  icone: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/>'),
-  montar() {
-    const seletor = seletorArquivos({ accept: 'image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif', reordenar: true, titulo: t('img.sel_t'), sub: t('img.sel_s') });
-    const pag = selecao([['ajustar', t('img.tam_ajustar')], ['a4', t('img.tam_a4')], ['a4p', t('img.tam_a4p')]], 'ajustar');
-    const margem = selecao([['0', t('img.m0')], ['10', t('img.m10')], ['20', t('img.m20')]], '0');
-    return oficina({
-      seletor, opcoes: [campo(t('f.tamanho_pagina'), pag), campo(t('img.margem'), margem)], rotuloAcao: t('img.acao'),
-      async aoExecutar({ arquivos, prog, res }) {
+const imagesToPdf = {
+  id: 'images-to-pdf', group: 'convert',
+  icon: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/>'),
+  mount() {
+    const picker = filePicker({ accept: 'image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif', reorder: true, title: t('to_pdf.sel_t'), sub: t('to_pdf.sel_s') });
+    const pag = selectBox([['fit', t('to_pdf.size_fit')], ['a4', t('to_pdf.size_a4')], ['a4p', t('to_pdf.size_a4p')]], 'fit');
+    const margin = selectBox([['0', t('to_pdf.m0')], ['10', t('to_pdf.m10')], ['20', t('to_pdf.m20')]], '0');
+    return toolLayout({
+      picker, options: [field(t('field.page_size'), pag), field(t('to_pdf.margin'), margin)], actionLabel: t('to_pdf.action'),
+      async onRun({ files, prog, res }) {
         const out = await PDFDocument.create();
-        const m = mm(parseInt(margem.value, 10));
-        for (let i = 0; i < arquivos.length; i++) {
-          prog.set(i / arquivos.length, t('img.add', { nome: arquivos[i].name }));
+        const m = mm(parseInt(margin.value, 10));
+        for (let i = 0; i < files.length; i++) {
+          prog.set(i / files.length, t('to_pdf.add', { name: files[i].name }));
           let img;
-          try { img = await embutirImagem(out, arquivos[i]); } catch { res.erro(t('img.nao_sup', { nome: arquivos[i].name })); continue; }
-          if (pag.value === 'ajustar') {
+          try { img = await embedImage(out, files[i]); } catch { res.error(t('to_pdf.not_supported', { name: files[i].name })); continue; }
+          if (pag.value === 'fit') {
             const w = img.width * 0.75, h = img.height * 0.75;
             out.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
           } else {
@@ -211,27 +208,27 @@ const imagensPdf = {
             page.drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
           }
         }
-        if (!out.getPageCount()) throw new Error(t('img.nenhuma'));
-        prog.set(0.97, t('proc.salvando'));
-        const nome = t('nome.imagens');
-        res.sucesso(nome, baixar(await out.save(), nome));
-        prog.set(1, t('img.pags', { n: out.getPageCount() }));
+        if (!out.getPageCount()) throw new Error(t('to_pdf.none'));
+        prog.set(0.97, t('progress.saving'));
+        const name = t('filename.images');
+        res.success(name, download(await out.save(), name));
+        prog.set(1, t('to_pdf.pages', { n: out.getPageCount() }));
       },
     });
   },
 };
-async function embutirImagem(out, file) {
-  const bytes = await bytesDe(file), nome = file.name.toLowerCase(), tipo = (file.type || '').toLowerCase();
-  const jpg = tipo === 'image/jpeg' || /\.jpe?g$/.test(nome);
-  if (jpg && orientacaoJpg(bytes) === 1) return out.embedJpg(bytes);
-  if (tipo === 'image/png' || nome.endsWith('.png')) return out.embedPng(bytes);
+async function embedImage(out, file) {
+  const bytes = await bytesOf(file), name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
+  const jpg = type === 'image/jpeg' || /\.jpe?g$/.test(name);
+  if (jpg && jpegOrientation(bytes) === 1) return out.embedJpg(bytes);
+  if (type === 'image/png' || name.endsWith('.png')) return out.embedPng(bytes);
   const bmp = await createImageBitmap(new Blob([bytes]));
   const c = el('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
-  return jpg ? out.embedJpg(await canvasParaBytes(c, 'image/jpeg', 0.92)) : out.embedPng(await canvasParaBytes(c, 'image/png'));
+  return jpg ? out.embedJpg(await canvasToBytes(c, 'image/jpeg', 0.92)) : out.embedPng(await canvasToBytes(c, 'image/png'));
 }
 // Phones store the photo as the sensor saw it plus a note on how to turn it (EXIF tag
 // 0x0112). A PDF ignores the note, so those photos are redrawn upright. 1 = nothing to do.
-function orientacaoJpg(b) {
+function jpegOrientation(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   try {
     for (let p = 2; v.getUint8(p) === 0xFF && v.getUint8(p + 1) !== 0xDA; p += 2 + v.getUint16(p + 2)) {
@@ -249,37 +246,36 @@ function orientacaoJpg(b) {
 // =======================================================================
 // PDF -> Images (ZIP)
 // =======================================================================
-const pdfImagens = {
-  id: 'pdf-imagens', grupo: 'Converter', nome: 'PDF → Imagens',
-  resumo: 'Exporta cada página como PNG ou JPG (baixa tudo em um ZIP).',
-  icone: ic('<path d="M7 3h7l4 4v14H7z" opacity=".55"/><rect x="3" y="8" width="13" height="11" rx="1.5"/><circle cx="7" cy="12" r="1.2"/><path d="M16 17l-4-4-5 6"/>'),
-  montar() {
-    const dpi = selecao([['100', t('pi.dpi100')], ['150', t('pi.dpi150')], ['200', t('pi.dpi200')]], '150');
-    const fmt = selecao([['png', t('pi.png')], ['jpeg', t('pi.jpg')]], 'png');
-    const seletor = selPdfs();
-    return oficina({
-      seletor, opcoes: [campo(t('f.resolucao'), dpi), campo(t('f.formato'), fmt)], rotuloAcao: t('pi.acao'),
-      async aoExecutar({ arquivos, prog, res }) {
-        const ext = fmt.value === 'png' ? 'png' : 'jpg', tipo = fmt.value === 'png' ? 'image/png' : 'image/jpeg';
-        const imagens = [];
-        let totalPag = 0;
+const pdfToImages = {
+  id: 'pdf-to-images', group: 'convert',
+  icon: ic('<path d="M7 3h7l4 4v14H7z" opacity=".55"/><rect x="3" y="8" width="13" height="11" rx="1.5"/><circle cx="7" cy="12" r="1.2"/><path d="M16 17l-4-4-5 6"/>'),
+  mount() {
+    const dpi = selectBox([['100', t('to_images.dpi100')], ['150', t('to_images.dpi150')], ['200', t('to_images.dpi200')]], '150');
+    const fmt = selectBox([['png', t('to_images.png')], ['jpeg', t('to_images.jpg')]], 'png');
+    const picker = pdfPicker();
+    return toolLayout({
+      picker, options: [field(t('field.resolution'), dpi), field(t('field.format'), fmt)], actionLabel: t('to_images.action'),
+      async onRun({ files, prog, res }) {
+        const ext = fmt.value === 'png' ? 'png' : 'jpg', type = fmt.value === 'png' ? 'image/png' : 'image/jpeg';
+        const images = [];
+        let totalPages = 0;
         const docs = [];
-        for (const f of arquivos) { const tk = carregarPdfjs(await bytesDe(f)); const d = await tk.promise; docs.push([f, d, tk]); totalPag += d.numPages; }
-        let feito = 0;
+        for (const f of files) { const tk = loadPdfjs(await bytesOf(f)); const d = await tk.promise; docs.push([f, d, tk]); totalPages += d.numPages; }
+        let done = 0;
         for (const [f, d, tk] of docs) {
           for (let i = 1; i <= d.numPages; i++) {
-            prog.set(feito / totalPag, t('pi.pag', { nome: f.name, i, total: d.numPages }));
+            prog.set(done / totalPages, t('to_images.page', { name: f.name, i, total: d.numPages }));
             const pg = await d.getPage(i);
-            const canvas = await renderPagina(pg, parseInt(dpi.value, 10)); pg.cleanup();
-            imagens.push({ nome: `${nomeBase(f.name)}_p${String(i).padStart(2, '0')}.${ext}`, dados: await canvasParaBytes(canvas, tipo, 0.9) });
-            feito++;
+            const canvas = await renderPage(pg, parseInt(dpi.value, 10)); pg.cleanup();
+            images.push({ name: `${baseName(f.name)}_p${String(i).padStart(2, '0')}.${ext}`, data: await canvasToBytes(canvas, type, 0.9) });
+            done++;
           }
           await tk.destroy();
         }
-        prog.set(0.98, t('pi.zip'));
-        if (imagens.length === 1) { res.sucesso(imagens[0].nome, baixar(imagens[0].dados, imagens[0].nome, tipo)); }
-        else { const nome = t('nome.zip_img'); res.sucesso(nome, baixar(montarZip(imagens), nome, 'application/zip')); }
-        prog.set(1, t('pi.fim', { n: imagens.length }));
+        prog.set(0.98, t('to_images.zip'));
+        if (images.length === 1) { res.success(images[0].name, download(images[0].data, images[0].name, type)); }
+        else { const name = t('filename.images_zip'); res.success(name, download(buildZip(images), name, 'application/zip')); }
+        prog.set(1, t('to_images.done', { n: images.length }));
       },
     });
   },
@@ -288,43 +284,42 @@ const pdfImagens = {
 // =======================================================================
 // Watermark / stamp
 // =======================================================================
-const marcaDagua = {
-  id: 'marca-dagua', grupo: 'Editar', nome: "Marca d'água",
-  resumo: 'Carimba um texto (ex.: CONFIDENCIAL) em todas as páginas.',
-  icone: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l5-6 4 5 3-3"/>'),
-  montar() {
-    const texto = entrada({ placeholder: t('mw.ph'), value: t('mw.ph') });
-    const estilo = selecao([['diagonal', t('mw.pos_diag')], ['rodape', t('mw.pos_rod')], ['topo', t('mw.pos_topo')]], 'diagonal');
-    const opac = selecao([['0.12', t('mw.suave1')], ['0.25', t('mw.suave2')], ['0.45', t('mw.suave3')]], '0.25');
-    const cor = selecao([['cinza', t('mw.cinza')], ['vermelho', t('mw.vermelho')], ['azul', t('mw.azul')]], 'cinza');
-    const seletor = selPdfs();
-    const CORES = { cinza: rgb(0.5, 0.5, 0.5), vermelho: rgb(0.8, 0.1, 0.1), azul: rgb(0.1, 0.25, 0.7) };
-    return oficina({
-      seletor, opcoes: [campo(t('mw.texto'), texto), campo(t('f.posicao'), estilo), campo(t('mw.intensidade'), opac), campo(t('f.cor'), cor)], rotuloAcao: t('mw.acao'),
-      async aoExecutar({ arquivos, prog, res }) {
-        const txt = (texto.value || t('mw.ph')).trim();
-        for (let a = 0; a < arquivos.length; a++) {
-          prog.set(a / arquivos.length, `${arquivos[a].name}…`);
-          const doc = await carregarPdfLib(await bytesDe(arquivos[a]));
-          const fonte = await doc.embedFont(StandardFonts.HelveticaBold);
-          const tx = limparFonte(fonte, txt);
+const watermark = {
+  id: 'watermark', group: 'edit',
+  icon: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l5-6 4 5 3-3"/>'),
+  mount() {
+    const text = textInput({ placeholder: t('watermark.ph'), value: t('watermark.ph') });
+    const style = selectBox([['diagonal', t('watermark.pos_diagonal')], ['bottom', t('watermark.pos_bottom')], ['top', t('watermark.pos_top')]], 'diagonal');
+    const opacity = selectBox([['0.12', t('watermark.light')], ['0.25', t('watermark.medium')], ['0.45', t('watermark.strong')]], '0.25');
+    const color = selectBox([['gray', t('watermark.gray')], ['red', t('watermark.red')], ['blue', t('watermark.blue')]], 'gray');
+    const picker = pdfPicker();
+    const COLORS = { gray: rgb(0.5, 0.5, 0.5), red: rgb(0.8, 0.1, 0.1), blue: rgb(0.1, 0.25, 0.7) };
+    return toolLayout({
+      picker, options: [field(t('watermark.text'), text), field(t('field.position'), style), field(t('watermark.strength'), opacity), field(t('field.color'), color)], actionLabel: t('watermark.action'),
+      async onRun({ files, prog, res }) {
+        const txt = (text.value || t('watermark.ph')).trim();
+        for (let a = 0; a < files.length; a++) {
+          prog.set(a / files.length, `${files[a].name}…`);
+          const doc = await loadPdfLib(await bytesOf(files[a]));
+          const font = await doc.embedFont(StandardFonts.HelveticaBold);
+          const tx = encodableText(font, txt);
           for (const page of doc.getPages()) {
             const { width: pw, height: ph } = page.getSize();
-            const tam = estilo.value === 'diagonal' ? Math.max(24, Math.min(90, pw / (tx.length * 0.62))) : Math.max(12, pw / 28);
-            const tw = fonte.widthOfTextAtSize(tx, tam);
-            const comum = { size: tam, font: fonte, color: CORES[cor.value], opacity: parseFloat(opac.value) };
-            if (estilo.value === 'diagonal') {
+            const size = style.value === 'diagonal' ? Math.max(24, Math.min(90, pw / (tx.length * 0.62))) : Math.max(12, pw / 28);
+            const tw = font.widthOfTextAtSize(tx, size);
+            const common = { size, font, color: COLORS[color.value], opacity: parseFloat(opacity.value) };
+            if (style.value === 'diagonal') {
               const ang = Math.atan2(ph, pw);
-              page.drawText(tx, { x: pw / 2 - (tw / 2) * Math.cos(ang), y: ph / 2 - (tw / 2) * Math.sin(ang), rotate: degrees(ang * 180 / Math.PI), ...comum });
+              page.drawText(tx, { x: pw / 2 - (tw / 2) * Math.cos(ang), y: ph / 2 - (tw / 2) * Math.sin(ang), rotate: degrees(ang * 180 / Math.PI), ...common });
             } else {
-              const y = estilo.value === 'rodape' ? mm(10) : ph - mm(10) - tam;
-              page.drawText(tx, { x: (pw - tw) / 2, y, ...comum });
+              const y = style.value === 'bottom' ? mm(10) : ph - mm(10) - size;
+              page.drawText(tx, { x: (pw - tw) / 2, y, ...common });
             }
           }
-          const nome = `${nomeBase(arquivos[a].name)}_${t('suf.marca')}.pdf`;
-          res.sucesso(nome, baixar(await doc.save(), nome));
+          const name = `${baseName(files[a].name)}_${t('suffix.watermark')}.pdf`;
+          res.success(name, download(await doc.save(), name));
         }
-        prog.set(1, t('proc.concluido'));
+        prog.set(1, t('progress.done'));
       },
     });
   },
@@ -333,39 +328,38 @@ const marcaDagua = {
 // =======================================================================
 // Page numbers
 // =======================================================================
-const numeros = {
-  id: 'numeros', grupo: 'Editar', nome: 'Números de página',
-  resumo: 'Adiciona numeração no rodapé ou topo, com vários formatos.',
-  icone: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 17h2m4 0h2"/><path d="M12 7v4"/>'),
-  montar() {
-    const formato = selecao([[t('nm.fmt1'), t('nm.f1')], [t('nm.fmt2'), t('nm.f2')], [t('nm.fmt3'), t('nm.f3')], [t('nm.fmt4'), t('nm.f4')]], t('nm.fmt3'));
-    const posicao = selecao([['rc', t('nm.pos_rc')], ['rd', t('nm.pos_rd')], ['re', t('nm.pos_re')], ['tc', t('nm.pos_tc')], ['td', t('nm.pos_td')]], 'rc');
-    const inicio = entrada({ type: 'number', value: '1', min: '0', style: 'width:6rem' });
-    const tam = selecao([['9', t('nm.peq')], ['11', t('nm.med')], ['14', t('nm.gra')]], '11');
-    const seletor = selPdfs();
-    return oficina({
-      seletor, opcoes: [campo(t('nm.formato'), formato), campo(t('f.posicao'), posicao), campo(t('nm.comecar'), inicio), campo(t('f.tamanho_pagina'), tam)], rotuloAcao: t('nm.acao'),
-      async aoExecutar({ arquivos, prog, res }) {
-        const ini = parseInt(inicio.value, 10) || 0, tamanho = parseInt(tam.value, 10), margem = mm(10);
-        for (let a = 0; a < arquivos.length; a++) {
-          prog.set(a / arquivos.length, `${arquivos[a].name}…`);
-          const doc = await carregarPdfLib(await bytesDe(arquivos[a]));
-          const fonte = await doc.embedFont(StandardFonts.Helvetica);
-          const paginas = doc.getPages(), total = paginas.length;
-          paginas.forEach((page, i) => {
-            const tx = limparFonte(fonte, formato.value.replace('{n}', ini + i).replace('{t}', ini + total - 1));
-            const tw = fonte.widthOfTextAtSize(tx, tamanho);
+const pageNumbers = {
+  id: 'page-numbers', group: 'edit',
+  icon: ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 17h2m4 0h2"/><path d="M12 7v4"/>'),
+  mount() {
+    const format = selectBox([[t('numbers.fmt1'), t('numbers.f1')], [t('numbers.fmt2'), t('numbers.f2')], [t('numbers.fmt3'), t('numbers.f3')], [t('numbers.fmt4'), t('numbers.f4')]], t('numbers.fmt3'));
+    const position = selectBox([['bc', t('numbers.pos_bc')], ['br', t('numbers.pos_br')], ['bl', t('numbers.pos_bl')], ['tc', t('numbers.pos_tc')], ['tr', t('numbers.pos_tr')]], 'bc');
+    const start = textInput({ type: 'number', value: '1', min: '0', style: 'width:6rem' });
+    const size = selectBox([['9', t('numbers.small')], ['11', t('numbers.medium')], ['14', t('numbers.large')]], '11');
+    const picker = pdfPicker();
+    return toolLayout({
+      picker, options: [field(t('numbers.format'), format), field(t('field.position'), position), field(t('numbers.start'), start), field(t('field.page_size'), size)], actionLabel: t('numbers.action'),
+      async onRun({ files, prog, res }) {
+        const begin = parseInt(start.value, 10) || 0, fontSize = parseInt(size.value, 10), margin = mm(10);
+        for (let a = 0; a < files.length; a++) {
+          prog.set(a / files.length, `${files[a].name}…`);
+          const doc = await loadPdfLib(await bytesOf(files[a]));
+          const font = await doc.embedFont(StandardFonts.Helvetica);
+          const pages = doc.getPages(), total = pages.length;
+          pages.forEach((page, i) => {
+            const tx = encodableText(font, format.value.replace('{n}', begin + i).replace('{t}', begin + total - 1));
+            const tw = font.widthOfTextAtSize(tx, fontSize);
             const { width: pw, height: ph } = page.getSize();
-            const topo = posicao.value[0] === 't';
-            const y = topo ? ph - margem - tamanho : margem;
-            const lado = posicao.value[1];
-            const x = lado === 'c' ? (pw - tw) / 2 : lado === 'd' ? pw - margem - tw : margem;
-            page.drawText(tx, { x, y, size: tamanho, font: fonte, color: rgb(0.2, 0.2, 0.2) });
+            const topBar = position.value[0] === 't';
+            const y = topBar ? ph - margin - fontSize : margin;
+            const side = position.value[1];
+            const x = side === 'c' ? (pw - tw) / 2 : side === 'r' ? pw - margin - tw : margin;
+            page.drawText(tx, { x, y, size: fontSize, font, color: rgb(0.2, 0.2, 0.2) });
           });
-          const nome = `${nomeBase(arquivos[a].name)}_${t('suf.numerado')}.pdf`;
-          res.sucesso(nome, baixar(await doc.save(), nome));
+          const name = `${baseName(files[a].name)}_${t('suffix.numbered')}.pdf`;
+          res.success(name, download(await doc.save(), name));
         }
-        prog.set(1, t('proc.concluido'));
+        prog.set(1, t('progress.done'));
       },
     });
   },
@@ -374,36 +368,35 @@ const numeros = {
 // =======================================================================
 // Extract text (.txt)
 // =======================================================================
-const extrairTexto = {
-  id: 'extrair-texto', grupo: 'Converter', nome: 'Extrair texto',
-  resumo: 'Salva o texto de um PDF como arquivo .txt (para PDFs com texto).',
-  icone: ic('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 16h6M9 10h3"/>'),
-  montar() {
-    const seletor = selPdfs();
-    return oficina({
-      seletor, rotuloAcao: t('ex.acao'), dica: t('ex.dica'),
-      async aoExecutar({ arquivos, prog, res }) {
-        for (let a = 0; a < arquivos.length; a++) {
-          prog.set(a / arquivos.length, `${arquivos[a].name}…`);
-          const tarefa = carregarPdfjs(await bytesDe(arquivos[a]));
-          const doc = await tarefa.promise;
+const extractText = {
+  id: 'extract-text', group: 'convert',
+  icon: ic('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 16h6M9 10h3"/>'),
+  mount() {
+    const picker = pdfPicker();
+    return toolLayout({
+      picker, actionLabel: t('extract.action'), hint: t('extract.hint'),
+      async onRun({ files, prog, res }) {
+        for (let a = 0; a < files.length; a++) {
+          prog.set(a / files.length, `${files[a].name}…`);
+          const task = loadPdfjs(await bytesOf(files[a]));
+          const doc = await task.promise;
           let txt = '';
           for (let i = 1; i <= doc.numPages; i++) {
             const pg = await doc.getPage(i);
             const c = await pg.getTextContent();
-            txt += `\n\n--- ${t('ex.pag', { n: i })} ---\n\n` + c.items.map((x) => x.str).join(' ');
+            txt += `\n\n--- ${t('extract.page', { n: i })} ---\n\n` + c.items.map((x) => x.str).join(' ');
             pg.cleanup();
           }
-          await tarefa.destroy();
-          const limpo = txt.trim();
-          if (limpo.replace(/-{3}[^\n]*-{3}/g, '').trim().length < 10) {
-            res.erro(t('ex.pouco', { nome: arquivos[a].name }));
+          await task.destroy();
+          const cleaned = txt.trim();
+          if (cleaned.replace(/-{3}[^\n]*-{3}/g, '').trim().length < 10) {
+            res.error(t('extract.too_little', { name: files[a].name }));
             continue;
           }
-          const nome = `${nomeBase(arquivos[a].name)}.txt`;
-          res.sucesso(nome, baixar(new TextEncoder().encode(limpo), nome, 'text/plain;charset=utf-8'));
+          const name = `${baseName(files[a].name)}.txt`;
+          res.success(name, download(new TextEncoder().encode(cleaned), name, 'text/plain;charset=utf-8'));
         }
-        prog.set(1, t('proc.concluido'));
+        prog.set(1, t('progress.done'));
       },
     });
   },
@@ -413,4 +406,4 @@ const extrairTexto = {
 function ic(inner) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
 function num(n) { return el('span', { class: 'num', text: n }); }
 
-export const ferramentas = [juntar, organizar, imagensPdf, pdfImagens, marcaDagua, numeros, extrairTexto];
+export const tools = [merge, organize, imagesToPdf, pdfToImages, watermark, pageNumbers, extractText];

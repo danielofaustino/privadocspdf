@@ -1,135 +1,135 @@
-// Content of the tool pages. `titulo` and `desc` are for search engines (pt only:
+// Content of the tool pages. `title` and `desc` are for search engines (pt only:
 // the addresses are in Portuguese). Each language has [heading, middle step, tip].
-// The first and last steps are the same for every tool (see gerar-paginas.mjs).
-export const GUIAS = {
+// The first and last steps are the same for every tool (see generate-pages.mjs).
+export const GUIDES = {
   'ocr': {
-    h1: 'PDF pesquisável (OCR)', titulo: 'OCR em PDF grátis: tornar PDF pesquisável',
+    h1: 'PDF pesquisável (OCR)', title: 'OCR em PDF grátis: tornar PDF pesquisável',
     desc: 'Transforme PDF escaneado em PDF pesquisável com OCR, direto no navegador. Busque, selecione e copie o texto sem enviar o arquivo para a internet.',
     pt: ['Como tornar um PDF pesquisável', 'Escolha o idioma do documento e toque em “Gerar PDF pesquisável”.', 'Deixe a revisão ligada para conferir números e datas: as leituras duvidosas aparecem destacadas.'],
     en: ['How to make a PDF searchable', 'Pick the document language and press “Generate searchable PDF”.', 'Keep the review on to check numbers and dates: doubtful readings are highlighted.'],
     es: ['Cómo hacer un PDF con búsqueda', 'Elige el idioma del documento y genera el PDF con búsqueda.', 'Deja la revisión activada para comprobar números y fechas: las lecturas dudosas aparecen resaltadas.'],
   },
-  'imagens-pdf': {
-    tipo: 'imagens', h1: 'Imagens → PDF', titulo: 'Converter imagem em PDF grátis (JPG e PNG)',
+  'images-to-pdf': {
+    type: 'images', h1: 'Imagens → PDF', title: 'Converter imagem em PDF grátis (JPG e PNG)',
     desc: 'Converta JPG, PNG e outras imagens em um único PDF, uma por página, direto no navegador. Grátis, sem cadastro e sem enviar as imagens para a internet.',
     pt: ['Como converter imagens em PDF', 'Coloque as imagens na ordem certa e escolha o tamanho da página e a margem.', 'Para imprimir, use o tamanho A4. Para manter a imagem inteira sem bordas, use o tamanho de cada imagem.'],
     en: ['How to convert images to PDF', 'Put the images in order, then choose the page size and margin.', 'Use A4 for printing. To keep the whole image without borders, use the size of each image.'],
     es: ['Cómo convertir imágenes a PDF', 'Ordena las imágenes y elige el tamaño de página y el margen.', 'Usa A4 para imprimir. Para conservar la imagen completa sin bordes, usa el tamaño de cada imagen.'],
   },
-  'pdf-imagens': {
-    h1: 'PDF → Imagens', titulo: 'Converter PDF em imagem grátis (JPG ou PNG)',
+  'pdf-to-images': {
+    h1: 'PDF → Imagens', title: 'Converter PDF em imagem grátis (JPG ou PNG)',
     desc: 'Converta cada página do PDF em imagem JPG ou PNG, direto no navegador. Baixe tudo em um ZIP, sem cadastro e sem enviar o arquivo para a internet.',
     pt: ['Como converter PDF em imagem', 'Escolha o formato (PNG ou JPG) e a resolução.', 'PNG mantém a qualidade; JPG gera arquivos menores. Com mais de uma página, as imagens vêm em um ZIP.'],
     en: ['How to convert a PDF to images', 'Choose the format (PNG or JPG) and the resolution.', 'PNG keeps the quality; JPG makes smaller files. With more than one page, the images come in a ZIP.'],
     es: ['Cómo convertir un PDF a imágenes', 'Elige el formato (PNG o JPG) y la resolución.', 'PNG conserva la calidad; JPG genera archivos más pequeños. Con más de una página, las imágenes vienen en un ZIP.'],
   },
-  'extrair-texto': {
-    h1: 'Extrair texto', titulo: 'Extrair texto de PDF grátis (PDF para TXT)',
+  'extract-text': {
+    h1: 'Extrair texto', title: 'Extrair texto de PDF grátis (PDF para TXT)',
     desc: 'Extraia o texto de um PDF e salve como arquivo TXT, direto no navegador. Grátis, sem cadastro e sem enviar o documento para a internet.',
     pt: ['Como extrair o texto de um PDF', 'Toque em “Extrair texto”.', 'Se o PDF for escaneado, ele só tem imagens: passe antes pela ferramenta de OCR.'],
     en: ['How to extract text from a PDF', 'Press “Extract text”.', 'A scanned PDF only holds images: run it through the OCR tool first.'],
     es: ['Cómo extraer el texto de un PDF', 'Pulsa “Extraer texto”.', 'Un PDF escaneado solo contiene imágenes: pásalo antes por la herramienta de OCR.'],
   },
-  'foto-pdf': {
-    tipo: 'foto', h1: 'Foto → PDF', titulo: 'Foto para PDF: digitalizar documento pelo celular',
+  'photo-to-pdf': {
+    type: 'photo', h1: 'Foto → PDF', title: 'Foto para PDF: digitalizar documento pelo celular',
     desc: 'Fotografe documentos com a câmera do celular e gere um PDF na hora, direto no navegador. Sem instalar aplicativo e sem enviar as fotos para a internet.',
     pt: ['Como transformar foto em PDF', 'Confira as fotos, remova as que não servem e escolha o tamanho da página.', 'Fotografe com boa luz e o papel inteiro no quadro. Se quiser buscar no texto, passe o PDF pelo OCR depois.'],
     en: ['How to turn a photo into a PDF', 'Check the photos, remove the bad ones and choose the page size.', 'Use good light and fit the whole sheet in the frame. To search the text, run the PDF through OCR afterwards.'],
     es: ['Cómo convertir una foto en PDF', 'Revisa las fotos, quita las que no sirvan y elige el tamaño de página.', 'Usa buena luz y encuadra la hoja completa. Para buscar en el texto, pasa después el PDF por el OCR.'],
   },
-  'juntar': {
-    tipo: 'pdfs', h1: 'Juntar PDFs', titulo: 'Juntar PDF grátis e sem enviar arquivos',
+  'merge': {
+    type: 'pdfs', h1: 'Juntar PDFs', title: 'Juntar PDF grátis e sem enviar arquivos',
     desc: 'Junte vários PDFs em um só arquivo, na ordem que quiser, direto no navegador. Grátis, sem cadastro e sem enviar os documentos para a internet.',
     pt: ['Como juntar PDFs', 'Veja a primeira página de cada arquivo e coloque na ordem desejada, arrastando ou com ◀ ▶.', 'Para mudar páginas de lugar depois de juntar, abra o resultado em Organizar páginas.'],
     en: ['How to merge PDFs', 'See the first page of each file and put them in the order you want, by dragging or with ◀ ▶.', 'To move single pages after merging, open the result in Organize pages.'],
     es: ['Cómo unir PDF', 'Mira la primera página de cada archivo y ponlos en el orden deseado, arrastrando o con ◀ ▶.', 'Para mover páginas después de unir, abre el resultado en Organizar páginas.'],
   },
-  'organizar': {
-    h1: 'Organizar páginas', titulo: 'Organizar páginas de PDF: reordenar e excluir',
+  'organize': {
+    h1: 'Organizar páginas', title: 'Organizar páginas de PDF: reordenar e excluir',
     desc: 'Reordene, gire, exclua e extraia páginas de um PDF vendo as miniaturas, direto no navegador. Grátis e sem enviar o arquivo para a internet.',
     pt: ['Como organizar as páginas de um PDF', 'Mova as páginas com ◀ ▶ ou arrastando; use ✕ para excluir e ⟲ ⟳ para girar.', 'Marque páginas com ★ para salvar só elas em um novo PDF.'],
     en: ['How to organize PDF pages', 'Move pages with ◀ ▶ or by dragging; use ✕ to delete and ⟲ ⟳ to rotate.', 'Mark pages with ★ to save only those in a new PDF.'],
     es: ['Cómo organizar las páginas de un PDF', 'Mueve las páginas con ◀ ▶ o arrastrando; usa ✕ para eliminar y ⟲ ⟳ para girar.', 'Marca páginas con ★ para guardar solo esas en un PDF nuevo.'],
   },
-  'girar': {
-    h1: 'Girar PDF', titulo: 'Girar PDF grátis e salvar',
+  'rotate': {
+    h1: 'Girar PDF', title: 'Girar PDF grátis e salvar',
     desc: 'Gire todas as páginas do PDF ou só algumas, em 90° ou 180°, e salve o arquivo corrigido direto no navegador. Grátis e sem enviar nada para a internet.',
     pt: ['Como girar um PDF', 'Escolha a direção e, se quiser, informe só as páginas que devem girar.', 'O campo de páginas aceita 3-5, 8 ou 10- (da 10 até o fim). Vazio gira todas.'],
     en: ['How to rotate a PDF', 'Choose the direction and, if you like, only the pages to rotate.', 'The pages field accepts 3-5, 8 or 10- (from 10 to the end). Empty rotates all.'],
     es: ['Cómo girar un PDF', 'Elige la dirección y, si quieres, solo las páginas que deben girar.', 'El campo de páginas acepta 3-5, 8 o 10- (de la 10 al final). Vacío gira todas.'],
   },
-  'dividir': {
-    h1: 'Dividir PDF', titulo: 'Dividir PDF grátis: separar páginas',
+  'split': {
+    h1: 'Dividir PDF', title: 'Dividir PDF grátis: separar páginas',
     desc: 'Separe um PDF em vários arquivos, uma página por arquivo ou em blocos, direto no navegador. Grátis, sem cadastro e sem enviar o documento para a internet.',
     pt: ['Como dividir um PDF', 'Escolha uma página por arquivo ou blocos de N páginas.', 'Os arquivos vêm juntos em um ZIP. Para tirar só algumas páginas, use Organizar páginas.'],
     en: ['How to split a PDF', 'Choose one page per file or blocks of N pages.', 'The files come together in a ZIP. To take out just a few pages, use Organize pages.'],
     es: ['Cómo dividir un PDF', 'Elige una página por archivo o bloques de N páginas.', 'Los archivos vienen juntos en un ZIP. Para sacar solo algunas páginas, usa Organizar páginas.'],
   },
-  'marca-dagua': {
-    h1: "Marca d'água", titulo: "Colocar marca d'água em PDF grátis",
+  'watermark': {
+    h1: "Marca d'água", title: "Colocar marca d'água em PDF grátis",
     desc: "Coloque marca d'água em texto, como CONFIDENCIAL, em todas as páginas do PDF, direto no navegador. Grátis e sem enviar o arquivo para a internet.",
     pt: ["Como colocar marca d'água em um PDF", 'Escreva o texto e escolha a posição, a cor e a intensidade.', "A marca d'água identifica o documento, mas não impede cópias. Para restringir o acesso, use Proteger com senha."],
     en: ['How to add a watermark to a PDF', 'Type the text and choose the position, color and strength.', 'A watermark labels the document but does not prevent copying. To restrict access, use Protect with password.'],
     es: ['Cómo poner una marca de agua en un PDF', 'Escribe el texto y elige la posición, el color y la intensidad.', 'La marca de agua identifica el documento, pero no impide copiarlo. Para restringir el acceso, usa Proteger con contraseña.'],
   },
-  'numeros': {
-    h1: 'Números de página', titulo: 'Numerar páginas de PDF grátis',
+  'page-numbers': {
+    h1: 'Números de página', title: 'Numerar páginas de PDF grátis',
     desc: 'Adicione números de página ao PDF, no rodapé ou no topo e em vários formatos, direto no navegador. Grátis e sem enviar o documento para a internet.',
     pt: ['Como numerar as páginas de um PDF', 'Escolha o formato e a posição da numeração.', 'Vai juntar arquivos? Junte primeiro e numere depois, para a contagem sair contínua.'],
     en: ['How to number PDF pages', 'Choose the format and position of the numbers.', 'Merging files? Merge first and number afterwards, so the count is continuous.'],
     es: ['Cómo numerar las páginas de un PDF', 'Elige el formato y la posición de la numeración.', '¿Vas a unir archivos? Únelos primero y numera después, para que la cuenta sea continua.'],
   },
-  'compactar': {
-    tipo: 'pdfs', h1: 'Diminuir PDF (comprimir)', titulo: 'Diminuir PDF grátis: comprimir para 1, 2 ou 5 MB',
+  'compress': {
+    type: 'pdfs', h1: 'Diminuir PDF (comprimir)', title: 'Diminuir PDF grátis: comprimir para 1, 2 ou 5 MB',
     desc: 'Diminua o tamanho do PDF sem perder o texto e escolha o limite em MB para e-mail, processo ou cadastro. Grátis e sem enviar o arquivo para a internet.',
     pt: ['Como diminuir o tamanho de um PDF', 'Escolha o tamanho máximo que o e-mail ou sistema aceita, ou só quanto quer diminuir.', 'As imagens são reduzidas e o texto continua selecionável. Se ainda não couber, permita transformar as páginas em imagens ou divida o PDF.'],
     en: ['How to make a PDF smaller', 'Choose the maximum size the email or system accepts, or just how much to shrink.', 'Images are reduced and the text stays selectable. If it still does not fit, allow pages to become images or split the PDF.'],
     es: ['Cómo reducir el tamaño de un PDF', 'Elige el tamaño máximo que acepta el correo o el sistema, o solo cuánto quieres reducir.', 'Las imágenes se reducen y el texto sigue siendo seleccionable. Si aún no cabe, permite convertir las páginas en imágenes o divide el PDF.'],
   },
-  'pdf-word': {
-    tipo: 'pdfs', h1: 'PDF → Word', titulo: 'Converter PDF em Word grátis (DOCX editável)',
+  'pdf-to-word': {
+    type: 'pdfs', h1: 'PDF → Word', title: 'Converter PDF em Word grátis (DOCX editável)',
     desc: 'Converta PDF em Word (.docx) editável, com parágrafos e imagens, direto no navegador. Grátis, sem cadastro e sem enviar o documento para a internet.',
     pt: ['Como converter PDF em Word', 'Toque em “Converter para Word” e abra o arquivo .docx no Word, LibreOffice ou Google Docs.', 'Se o PDF for escaneado, passe antes pela ferramenta de OCR. Tabelas viram texto alinhado: confira o resultado.'],
     en: ['How to convert a PDF to Word', 'Press “Convert to Word” and open the .docx file in Word, LibreOffice or Google Docs.', 'If the PDF is scanned, run it through the OCR tool first. Tables become aligned text: check the result.'],
     es: ['Cómo convertir un PDF a Word', 'Pulsa “Convertir a Word” y abre el archivo .docx en Word, LibreOffice o Google Docs.', 'Si el PDF está escaneado, pásalo antes por la herramienta de OCR. Las tablas pasan a ser texto alineado: revisa el resultado.'],
   },
-  'preencher': {
-    h1: 'Preencher PDF', titulo: 'Preencher PDF online grátis: escrever em formulário',
+  'fill': {
+    h1: 'Preencher PDF', title: 'Preencher PDF online grátis: escrever em formulário',
     desc: 'Escreva em formulários e contratos em PDF: textos, marcações e data, direto no navegador e no celular. Grátis e sem enviar o documento para a internet.',
     pt: ['Como preencher um PDF', 'Toque na página onde quer escrever e digite. Use ✓, X e a data de hoje para marcar os campos.', 'Precisa assinar? Salve o PDF preenchido e abra em Assinar PDF. Funciona também em formulário impresso e escaneado.'],
     en: ['How to fill in a PDF', 'Tap the page where you want to write and type. Use ✓, X and today’s date to mark the fields.', 'Need to sign? Save the filled PDF and open it in Sign PDF. It also works on printed and scanned forms.'],
     es: ['Cómo rellenar un PDF', 'Toca la página donde quieras escribir y teclea. Usa ✓, X y la fecha de hoy para marcar los campos.', '¿Necesitas firmar? Guarda el PDF rellenado y ábrelo en Firmar PDF. También funciona con formularios impresos y escaneados.'],
   },
-  'recortar': {
-    h1: 'Recortar PDF', titulo: 'Recortar PDF grátis: cortar margens',
+  'crop': {
+    h1: 'Recortar PDF', title: 'Recortar PDF grátis: cortar margens',
     desc: 'Corte as margens das páginas do PDF com pré-visualização do resultado, direto no navegador. Grátis e sem enviar o arquivo para a internet.',
     pt: ['Como recortar as margens de um PDF', 'Ajuste as margens em milímetros; o retângulo mostra o que vai sobrar.', 'O recorte só esconde as bordas. Para apagar informação sigilosa, use Ocultar dados.'],
     en: ['How to crop PDF margins', 'Set the margins in millimeters; the rectangle shows what will remain.', 'Cropping only hides the edges. To erase confidential information, use Redact PDF.'],
     es: ['Cómo recortar los márgenes de un PDF', 'Ajusta los márgenes en milímetros; el rectángulo muestra lo que quedará.', 'El recorte solo oculta los bordes. Para borrar información confidencial, usa Ocultar datos.'],
   },
-  'redigir': {
-    h1: 'Ocultar dados (redação)', titulo: 'Tarjar PDF: ocultar dados sigilosos de verdade',
+  'redact': {
+    h1: 'Ocultar dados (redação)', title: 'Tarjar PDF: ocultar dados sigilosos de verdade',
     desc: 'Apague CPF, nomes, valores e outros dados sigilosos do PDF, com remoção real do conteúdo, direto no navegador. Sem enviar o documento para a internet.',
     pt: ['Como tarjar dados em um PDF', 'Desenhe sobre o que deve sumir ou busque um texto, CPF, CNPJ ou e-mail para marcar.', 'O conteúdo marcado é removido, não só coberto. Confira o arquivo salvo antes de enviar.'],
     en: ['How to redact a PDF', 'Draw over what must go, or search for a text or pattern to mark it.', 'The marked content is removed, not just covered. Check the saved file before sending it.'],
     es: ['Cómo ocultar datos en un PDF', 'Dibuja sobre lo que debe desaparecer o busca un texto o patrón para marcarlo.', 'El contenido marcado se elimina, no solo se tapa. Revisa el archivo guardado antes de enviarlo.'],
   },
-  'assinar': {
-    h1: 'Assinar PDF', titulo: 'Assinar PDF grátis no navegador',
+  'sign': {
+    h1: 'Assinar PDF', title: 'Assinar PDF grátis no navegador',
     desc: 'Desenhe, digite ou envie a imagem da sua assinatura e coloque no PDF, direto no navegador. Grátis e sem enviar o documento para a internet.',
     pt: ['Como assinar um PDF', 'Crie a assinatura (desenho, texto ou imagem) e toque na página para posicionar.', 'Esta é uma assinatura visual, sem certificado digital. A ferramenta indica onde fazer a assinatura eletrônica oficial.'],
     en: ['How to sign a PDF', 'Create the signature (drawn, typed or image) and tap the page to place it.', 'This is a visual signature, without a digital certificate. The tool points to official electronic signature services.'],
     es: ['Cómo firmar un PDF', 'Crea la firma (dibujo, texto o imagen) y toca la página para colocarla.', 'Es una firma visual, sin certificado digital. La herramienta indica dónde hacer la firma electrónica oficial.'],
   },
-  'proteger': {
-    h1: 'Proteger com senha', titulo: 'Colocar senha em PDF grátis (AES-256)',
+  'protect': {
+    h1: 'Proteger com senha', title: 'Colocar senha em PDF grátis (AES-256)',
     desc: 'Proteja o PDF com senha e criptografia AES-256, direto no navegador. Grátis, sem cadastro e sem enviar o arquivo nem a senha para a internet.',
     pt: ['Como colocar senha em um PDF', 'Defina e confirme a senha; se quiser, restrinja impressão, cópia e edição.', 'Guarde a senha: ela não fica salva em lugar nenhum e não dá para recuperar.'],
     en: ['How to password protect a PDF', 'Set and confirm the password; optionally restrict printing, copying and editing.', 'Keep the password safe: it is not stored anywhere and cannot be recovered.'],
     es: ['Cómo poner contraseña a un PDF', 'Define y confirma la contraseña; si quieres, restringe impresión, copia y edición.', 'Guarda la contraseña: no se almacena en ningún sitio y no se puede recuperar.'],
   },
-  'desbloquear': {
-    h1: 'Desbloquear PDF', titulo: 'Desbloquear PDF: remover senha que você sabe',
+  'unlock': {
+    h1: 'Desbloquear PDF', title: 'Desbloquear PDF: remover senha que você sabe',
     desc: 'Remova a senha de abertura de um PDF cuja senha você sabe, direto no navegador. Grátis e sem enviar o arquivo nem a senha para a internet.',
     pt: ['Como remover a senha de um PDF', 'Digite a senha atual do arquivo.', 'A ferramenta não descobre senhas: é preciso saber a senha de abertura.'],
     en: ['How to remove a PDF password', 'Type the current password of the file.', 'The tool does not crack passwords: you need to know the open password.'],
