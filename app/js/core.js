@@ -2,6 +2,7 @@
 // Tudo roda no navegador; nenhuma destas funções faz requisição de rede externa.
 import * as pdfjsLib from '../lib/pdfjs/pdf.min.mjs';
 import { t } from './i18n.js';
+import { gradeDeArquivos } from './cartoes.js';
 
 const BASE = new URL('../', import.meta.url); // pasta app/
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs/pdf.worker.min.mjs', BASE).href;
@@ -122,16 +123,21 @@ export function canvasBytes(canvas, tipo = 'image/jpeg', q = 0.85) {
   return new Promise((ok, falha) => canvas.toBlob(async (b) => b ? ok(new Uint8Array(await b.arrayBuffer())) : falha(new Error(t('err.imagem'))), tipo, q));
 }
 
-export async function miniaturaDePagina(page, maxLado = 240) {
-  const vp1 = page.getViewport({ scale: 1 });
-  const escala = maxLado / Math.max(vp1.width, vp1.height);
-  const vp = page.getViewport({ scale: escala });
+// The page fitted in `maxLado` pixels. `giro`: extra rotation, in degrees.
+export async function desenharPagina(page, maxLado, giro = 0) {
+  const rotation = (page.rotate + giro) % 360;
+  const vp1 = page.getViewport({ scale: 1, rotation });
+  const vp = page.getViewport({ scale: maxLado / Math.max(vp1.width, vp1.height), rotation });
   const canvas = el('canvas');
   canvas.width = Math.max(1, Math.ceil(vp.width));
   canvas.height = Math.max(1, Math.ceil(vp.height));
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvas, canvasContext: ctx, viewport: vp }).promise;
+  return canvas;
+}
+export async function miniaturaDePagina(page, maxLado = 240) {
+  const canvas = await desenharPagina(page, maxLado);
   return { url: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height };
 }
 
@@ -157,12 +163,14 @@ export const seletorNaTela = () => seletorAtual;
 export function esquecerSeletor() { seletorAtual = null; }
 
 /**
- * Seletor com arrastar-e-soltar, lista, remover e (opcional) reordenar.
- * Com `multiple: false`, um arquivo novo substitui o anterior.
+ * Seletor com arrastar-e-soltar. Vários arquivos aparecem como cartões com a primeira
+ * página (ver cartoes.js), que podem ser removidos e, opcionalmente, reordenados e girados.
+ * Com `multiple: false`, um arquivo novo substitui o anterior e aparece em uma linha:
+ * essas ferramentas já mostram a página logo abaixo.
  * Retorna { elemento, arquivos, aoMudar, limpar, adicionar }.
  */
 export function seletorArquivos({
-  accept = 'application/pdf,.pdf', multiple = true, reordenar = false,
+  accept = 'application/pdf,.pdf', multiple = true, reordenar = false, girar = false,
   titulo = t('sel.arraste'), sub = t('sel.clique'), tituloToque, subToque,
   aoMudar,
 } = {}) {
@@ -184,47 +192,36 @@ export function seletorArquivos({
   ['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('arrastando'); }));
   zona.addEventListener('drop', (e) => adicionar(e.dataTransfer.files));
 
-  const lista = el('ul', { class: 'lista' + (reordenar ? ' ordenavel' : '') });
-  const comp = { elemento: el('div', { class: 'seletor' }, [lista, zona]), arquivos, aoMudar, limpar, adicionar };
+  const lista = el('ul', { class: 'lista' });
+  const grade = multiple ? gradeDeArquivos({ reordenar, girar, aoMudar: (novos) => { arquivos.splice(0, arquivos.length, ...novos); render(); } }) : null;
+  const aviso = el('p', { class: 'aviso-mini', role: 'status', hidden: true });
+  const comp = { elemento: el('div', { class: 'seletor' }, [grade ? grade.elemento : lista, aviso, zona]), arquivos, aoMudar, limpar, adicionar };
   seletorAtual = comp;
 
   function adicionar(fl) {
     let ignorados = 0;
     const aceitos = [];
     for (const f of fl) { if (aceita(accept, f)) aceitos.push(f); else ignorados++; }
-    if (multiple) arquivos.push(...aceitos);
+    if (grade) { arquivos.push(...aceitos); grade.adicionar(aceitos); }
     else if (aceitos.length) arquivos.splice(0, arquivos.length, aceitos[0]);
     render(ignorados, aceitos.length > 0);
   }
-  function limpar() { arquivos.length = 0; render(); }
-  function mover(i, d) { const j = i + d; if (j < 0 || j >= arquivos.length) return; [arquivos[i], arquivos[j]] = [arquivos[j], arquivos[i]]; render(); }
+  function limpar() { arquivos.length = 0; grade?.limpar(); render(); }
 
-  let arrastando = -1;
   function render(ignorados = 0, mudou = true) {
-    lista.innerHTML = '';
     // With a file chosen, the drop area shrinks to a line and gives room to the next step.
     zona.classList.toggle('compacta', arquivos.length > 0);
     zTitulo.textContent = arquivos.length ? t(multiple ? 'sel.mais' : 'sel.trocar') : titulo;
-    arquivos.forEach((f, i) => {
-      const li = el('li', reordenar ? {
-        draggable: 'true',
-        ondragstart: () => { arrastando = i; li.classList.add('arrasta'); },
-        ondragend: () => { arrastando = -1; li.classList.remove('arrasta'); },
-        ondragover: (e) => e.preventDefault(),
-        ondrop: (e) => { e.preventDefault(); if (arrastando > -1 && arrastando !== i) { const [m] = arquivos.splice(arrastando, 1); arquivos.splice(i, 0, m); render(); } },
-      } : {}, [
-        reordenar ? el('span', { class: 'ordem', text: i + 1 }) : el('span', { class: 'li-icone', 'aria-hidden': 'true', html: ICONE_ARQUIVO }),
+    if (!grade) {
+      lista.replaceChildren(...arquivos.map((f) => el('li', {}, [
+        el('span', { class: 'li-icone', 'aria-hidden': 'true', html: ICONE_ARQUIVO }),
         el('span', { class: 'nome', title: f.name, text: f.name }),
         el('span', { class: 'info', text: fmtTamanho(f.size) }),
-        reordenar ? el('button', { class: 'mini', title: t('sel.subir'), 'aria-label': t('sel.subir'), onclick: () => mover(i, -1), html: '▲' }) : null,
-        reordenar ? el('button', { class: 'mini', title: t('sel.descer'), 'aria-label': t('sel.descer'), onclick: () => mover(i, 1), html: '▼' }) : null,
-        el('button', { class: 'remover', title: t('sel.remover'), 'aria-label': t('sel.remover') + ' ' + f.name, onclick: () => { arquivos.splice(i, 1); render(); }, html: '×' }),
-      ]);
-      lista.appendChild(li);
-    });
-    if (ignorados) {
-      lista.appendChild(el('li', { class: 'aviso-mini', text: t('sel.ignorados', { n: ignorados }) }));
+        el('button', { class: 'remover', title: t('sel.remover'), 'aria-label': t('sel.remover') + ' ' + f.name, onclick: limpar, html: '×' }),
+      ])));
     }
+    aviso.hidden = !ignorados;
+    if (ignorados) aviso.textContent = t('sel.ignorados', { n: ignorados });
     if (mudou) comp.aoMudar?.(arquivos); // only ignored files: keep the work in progress
   }
 

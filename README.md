@@ -19,7 +19,7 @@ Converta, organize e edite PDFs no dia a dia do escritório, direto no navegador
 ### Ferramentas
 
 - **PDF pesquisável (OCR):** mantém a imagem de cada página e adiciona uma camada de texto invisível que você pode buscar (Ctrl+F), selecionar e copiar. Inclui **revisão** das palavras de leitura duvidosa (ideal para lotes e datas) e **reforço** de letras finas em fax e cópias ruins.
-- **Juntar PDFs:** combina vários PDFs em um só, na ordem que você escolher (arrastando).
+- **Juntar PDFs:** combina vários PDFs em um só, na ordem que você escolher. Mostra a primeira página de cada arquivo; arraste para ordenar.
 - **Organizar páginas:** reordene arrastando, **gire**, **exclua**, **divida** e **extraia** páginas marcadas.
 - **Imagens → PDF:** transforma JPG, PNG e outras imagens em um PDF, uma por página (tamanho da imagem ou A4).
 - **PDF → Imagens:** exporta cada página como PNG ou JPG e baixa tudo em um ZIP.

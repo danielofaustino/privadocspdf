@@ -6,6 +6,7 @@ import {
 } from './core.js';
 import { t } from './i18n.js';
 import { montarZip } from './zip.js';
+import { gradeDeArquivos } from './cartoes.js';
 
 const { PDFDocument, degrees } = PDFLib;
 const mm = (v) => v * 72 / 25.4;
@@ -169,7 +170,7 @@ const fotoPdf = {
   icone: ic('<path d="M4 7h3l2-2h6l2 2h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/>'),
   montar() {
     const cont = el('div', { class: 'oficina' });
-    const fotos = []; // { url, bytes, w, h }
+    let tiradas = 0;
     let stream = null;
 
     const video = el('video', { autoplay: true, playsinline: true, muted: true, class: 'cam-video', hidden: true });
@@ -177,11 +178,11 @@ const fotoPdf = {
     const btnAbrir = el('button', { class: 'btn primario', text: t('fp.abrir_cam') });
     const btnCapturar = el('button', { class: 'btn primario', text: t('fp.capturar'), hidden: true });
     const btnParar = el('button', { class: 'btn fantasma', text: t('fp.fechar_cam'), hidden: true });
-    const inputArq = el('input', { type: 'file', accept: 'image/*', capture: 'environment', multiple: true, hidden: true, onchange: (e) => { adicionarArquivos(e.target.files); e.target.value = ''; } });
+    const inputArq = el('input', { type: 'file', accept: 'image/*', capture: 'environment', multiple: true, hidden: true, onchange: (e) => { adicionarArquivos([...e.target.files]); e.target.value = ''; } });
     const btnEscolher = el('button', { class: 'btn fantasma', text: t('fp.escolher'), onclick: () => inputArq.click() });
     const aviso = el('p', { class: 'dica', hidden: true });
 
-    const tiras = el('div', { class: 'foto-tiras' });
+    const fotos = gradeDeArquivos({ reordenar: true, aoMudar: atualizar });
     const pag = selecao([['a4', t('fp.a4')], ['ajustar', t('fp.ajustar')]], 'a4');
     const res = painelResultados();
     const btnGerar = el('button', { class: 'btn primario grande', text: t('fp.gerar'), disabled: true });
@@ -204,32 +205,23 @@ const fotoPdf = {
       canvas.width = video.videoWidth; canvas.height = video.videoHeight;
       canvas.getContext('2d').drawImage(video, 0, 0);
       const bytes = await canvasBytes(canvas, 'image/jpeg', 0.9);
-      fotos.push({ url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })), bytes, w: canvas.width, h: canvas.height });
-      renderTiras();
+      guardar([new File([bytes], t('fp.foto', { n: ++tiradas }), { type: 'image/jpeg' })]);
     }
     async function adicionarArquivos(fl) {
+      const novas = [];
       for (const f of fl) {
         if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|bmp|gif)$/i.test(f.name)) continue;
         const bmp = await createImageBitmap(f);
         canvas.width = bmp.width; canvas.height = bmp.height; canvas.getContext('2d').drawImage(bmp, 0, 0);
-        const bytes = await canvasBytes(canvas, 'image/jpeg', 0.9);
-        fotos.push({ url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })), bytes, w: bmp.width, h: bmp.height });
+        novas.push(new File([await canvasBytes(canvas, 'image/jpeg', 0.9)], f.name, { type: 'image/jpeg' }));
       }
-      renderTiras();
+      guardar(novas);
     }
-    function renderTiras() {
-      tiras.innerHTML = '';
-      fotos.forEach((ft, i) => {
-        tiras.appendChild(el('div', { class: 'foto-tira' }, [
-          el('img', { src: ft.url, alt: t('fp.foto', { n: i + 1 }) }),
-          el('span', { class: 'ft-num', text: i + 1 }),
-          el('button', { class: 'ft-x', title: t('fp.remover'), html: '✕', onclick: () => { URL.revokeObjectURL(ft.url); fotos.splice(i, 1); renderTiras(); } }),
-        ]));
-      });
-      btnGerar.disabled = !fotos.length;
-      depois.hidden = !fotos.length;
+    function guardar(novas) { fotos.adicionar(novas); atualizar(); }
+    function atualizar() {
+      res.limpar(); // the saved PDF belongs to the previous photos
+      depois.hidden = btnGerar.disabled = !fotos.arquivos().length;
     }
-
     btnAbrir.onclick = abrirCamera;
     btnCapturar.onclick = capturar;
     btnParar.onclick = pararCamera;
@@ -237,15 +229,15 @@ const fotoPdf = {
       btnGerar.disabled = true; res.limpar();
       try {
         const out = await PDFDocument.create();
-        for (const ft of fotos) {
-          const img = await out.embedJpg(ft.bytes);
+        for (const foto of fotos.arquivos()) {
+          const img = await out.embedJpg(await bytesDe(foto)), ft = { w: img.width, h: img.height };
           if (pag.value === 'ajustar') { const w = ft.w * 0.75, h = ft.h * 0.75; out.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h }); }
           else { const pw = 595.28, ph = 841.89, m = mm(10), cw = pw - 2 * m, ch = ph - 2 * m, s = Math.min(cw / ft.w, ch / ft.h), w = ft.w * s, h = ft.h * s; out.addPage([pw, ph]).drawImage(img, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h }); }
         }
         const nome = t('fp.nome_pdf');
         res.sucesso(nome, baixar(await out.save(), nome));
       } catch (e) { res.erro(e.message || String(e)); }
-      btnGerar.disabled = !fotos.length;
+      btnGerar.disabled = !fotos.arquivos().length;
     };
 
     // stop the camera when leaving the tool
@@ -259,7 +251,7 @@ const fotoPdf = {
       el('section', { class: 'cartao' }, [
         el('h2', {}, [num(1), t('fp.capture')]),
         el('div', { class: 'cam-area' }, [video, el('div', { class: 'cam-botoes' }, [btnAbrir, btnCapturar, btnParar, btnEscolher, inputArq])]),
-        aviso, canvas, tiras,
+        aviso, canvas, fotos.elemento,
       ]),
       depois,
     );
