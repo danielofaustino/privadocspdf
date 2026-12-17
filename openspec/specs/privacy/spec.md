@@ -2,32 +2,40 @@
 
 ## Purpose
 
-A promessa central do produto: os documentos do usuário são processados apenas no
-navegador e nunca saem do computador.
+The central promise of the product: the user's documents are processed only in the
+browser and never leave the device.
 
 ## Requirements
 
-### Requirement: Processamento somente local
-O sistema SHALL processar todos os arquivos do usuário exclusivamente no
-navegador, sem enviar o conteúdo para nenhum servidor ou serviço externo.
+### Requirement: Local processing only
+The system SHALL process every user file exclusively in the browser, without sending
+its content to any server or external service.
 
-#### Scenario: Nenhum upload do conteúdo do usuário
-- **WHEN** o usuário processa qualquer arquivo em qualquer ferramenta
-- **THEN** o sistema SHALL NOT enviar o conteúdo do arquivo por rede a nenhum
-  destino externo
+#### Scenario: No upload of user content
+- **WHEN** the user processes any file in any tool
+- **THEN** the system SHALL NOT send the content of the file over the network to any
+  external destination
 
-### Requirement: Sem persistência de conteúdo
-O sistema SHALL NOT armazenar o conteúdo dos arquivos do usuário entre sessões
-(sem `localStorage`/`indexedDB`/cookies com conteúdo).
+### Requirement: No persistence of content
+The system SHALL NOT store the content of user files between sessions (no
+`localStorage`, `indexedDB` or cookies with content).
 
-#### Scenario: Nada permanece após fechar a aba
-- **WHEN** o usuário fecha a aba do navegador
-- **THEN** nenhum arquivo ou conteúdo processado SHALL permanecer armazenado
+#### Scenario: Nothing is left after closing the tab
+- **WHEN** the user closes the browser tab
+- **THEN** no file or processed content SHALL remain stored
 
-### Requirement: Funcionamento offline
-O sistema SHALL funcionar sem conexão com a internet após o carregamento inicial
-da página, carregando todas as bibliotecas do próprio domínio.
+### Requirement: Works offline
+Once the page is loaded, the tools SHALL work without a connection. OCR SHALL need a
+connection only on first use, and the site SHALL say so.
 
-#### Scenario: Uso sem internet
-- **WHEN** a página já foi carregada e a conexão é desligada
-- **THEN** todas as ferramentas SHALL continuar funcionando
+#### Scenario: Connection off on the home page
+- **WHEN** the user opens the home page, waits for it to load and turns the
+  connection off
+- **THEN** converting, organizing, editing and protecting PDFs SHALL work
+
+### Requirement: Camera only while in use
+The system SHALL turn the camera off when the user leaves the tool that uses it.
+
+#### Scenario: Leaving with the camera on
+- **WHEN** the user turns the camera on and goes to another screen
+- **THEN** the camera SHALL be turned off

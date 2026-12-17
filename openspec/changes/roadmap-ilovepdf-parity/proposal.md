@@ -20,16 +20,15 @@ PDF→Images, Extract text, Watermark, Page numbers, Compress.
 - **Crop PDF**: adjust the margins / visible area of the pages.
 - **Photo → PDF (scan)**: use the phone camera to create a PDF (getUserMedia).
 
-### P2 — Security (reinforce the "private" brand) — IN PROGRESS (`add-security-tools`)
+### P2 — Security (reinforce the "private" brand) — DONE in v0.5.0 and v0.6.0
 - **Redact (true removal)**: erase sensitive text/images by rasterizing the
   marked pages — removes the content, not just covers it. — DONE (v0.5.0)
 - **Sign PDF**: visual signature (draw/type/image) applied locally. — DONE (v0.5.0)
-- **Password protect (encrypt)**: needs an in-browser crypto library, vendored
-  locally — technical evaluation first.
-- **Unlock**: remove a password the user already knows (same library).
+- **Password protect (encrypt)**: AES-256 with a vendored library. — DONE
+- **Unlock**: remove a password the user already knows. — DONE
 
 ### P3 — Feasible conversions with limitations
-- **PDF → Word (basic .docx)**: from the text, without complex layout.
+- **PDF → Word (basic .docx)**: from the text, without complex layout. — DONE (v0.12.0)
 - **PDF → Markdown**: heuristic (headings/lists/tables), no AI.
 - **Compare PDF**: text diff between two versions.
 - **Repair PDF**: try re-saving via pdf-lib to fix problematic files.

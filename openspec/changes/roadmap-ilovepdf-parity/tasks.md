@@ -3,7 +3,7 @@
 ## Decisions
 - [x] Confirm which P1 items go first (all four)
 - [x] Prioritize P2 (security) before P3 (conversions)
-- [ ] Choose the vendored crypto library for Password protect / Unlock
+- [x] Choose the vendored crypto library for Password protect / Unlock
 
 ## P1 (quick) — implemented and tested
 - [x] Rotate PDF
@@ -14,10 +14,11 @@
 ## P2 (security) — change `add-security-tools`
 - [x] Redact (true removal)
 - [x] Sign PDF (visual)
-- [ ] Password protect
-- [ ] Unlock (remove a known password)
+- [x] Password protect
+- [x] Unlock (remove a known password)
 
 ## P3 (pending prioritization)
-- [ ] PDF → Word / PDF → Markdown
+- [x] PDF → Word
+- [ ] PDF → Markdown
 - [ ] Compare PDF
 - [ ] Repair PDF

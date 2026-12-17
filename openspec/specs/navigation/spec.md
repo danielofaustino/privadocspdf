@@ -2,60 +2,115 @@
 
 ## Purpose
 
-Como o usuário encontra e alterna entre as ferramentas da suíte, no desktop e no
-celular. A navegação é puramente local (hash routing); nada é enviado.
+How the user finds the tools and moves between them, on desktop and on phones.
+Navigation is purely local (History API); nothing is sent.
 
 ## Requirements
 
-### Requirement: Barra lateral de navegação
-O sistema SHALL exibir uma barra lateral persistente com todas as ferramentas,
-agrupadas por categoria, além de um atalho para a tela inicial.
+### Requirement: Sidebar
+Inside the tools, the system SHALL show a sidebar with every tool, grouped by
+category, and a shortcut to the home page. On the home page the full list SHALL be
+in the page itself, with search.
 
-#### Scenario: Navegar por uma ferramenta pela barra
-- **WHEN** o usuário clica em uma ferramenta na barra lateral
-- **THEN** o sistema SHALL abrir essa ferramenta e atualizar a rota (hash)
+#### Scenario: Switching tools from the bar
+- **WHEN** the user clicks a tool in the sidebar
+- **THEN** the system SHALL open that tool and update the address
 
-#### Scenario: Voltar ao início pela barra
-- **WHEN** o usuário clica em "Início" na barra lateral
-- **THEN** o sistema SHALL exibir a tela inicial
+#### Scenario: Back to the home page
+- **WHEN** the user clicks "Home" in the sidebar
+- **THEN** the system SHALL show the home page
 
-### Requirement: Indicação da ferramenta ativa
-O sistema SHALL destacar, na barra lateral, o item correspondente à rota atual.
+### Requirement: Active tool
+The system SHALL highlight, in the sidebar, the item of the current route.
 
-#### Scenario: Destaque sincronizado com a rota
-- **WHEN** a rota muda (por clique na barra, nos cartões ou pela URL)
-- **THEN** o item correspondente na barra SHALL ficar marcado como ativo e os
-  demais SHALL NOT ficar marcados
+#### Scenario: Highlight follows the route
+- **WHEN** the route changes (from the bar, the cards or the address)
+- **THEN** the matching item SHALL be marked as active and the others SHALL NOT
 
-### Requirement: Busca de ferramentas
-O sistema SHALL oferecer um campo de busca que filtra as ferramentas da barra pelo
-nome e pela descrição.
+### Requirement: Tool search
+The system SHALL offer a search field that filters the tools by name, description
+and search words, ignoring accents.
 
-#### Scenario: Filtrar por texto
-- **WHEN** o usuário digita um termo no campo de busca
-- **THEN** a barra SHALL mostrar apenas as ferramentas cujo nome ou descrição
-  contêm o termo, ocultando os títulos de grupos sem resultados
+#### Scenario: Filtering by text
+- **WHEN** the user types "agua"
+- **THEN** only the matching tools ("Marca d'água") SHALL be shown, and groups
+  without results SHALL be hidden
 
-#### Scenario: Nenhum resultado
-- **WHEN** o termo buscado não corresponde a nenhuma ferramenta
-- **THEN** a barra SHALL exibir uma mensagem de "nenhuma ferramenta encontrada"
+#### Scenario: No results
+- **WHEN** the term matches no tool
+- **THEN** a "no tool found" message SHALL be shown
 
-### Requirement: Navegação responsiva
-Em telas pequenas, o sistema SHALL apresentar a barra como um menu deslizante
-acionado por um botão, com fundo escurecido.
+### Requirement: Responsive navigation
+On small screens the system SHALL present the bar as a sliding panel opened by a
+button, over a dimmed background, that can also be dragged with the finger.
 
-#### Scenario: Abrir e fechar no celular
-- **WHEN** o usuário toca no botão de menu em uma tela pequena
-- **THEN** a barra SHALL deslizar para dentro sobre um fundo escurecido
+#### Scenario: Opening on a phone
+- **WHEN** the user taps the menu button on a small screen
+- **THEN** the panel SHALL slide in over a dimmed background
 
-#### Scenario: Fechar após escolher
-- **WHEN** o usuário seleciona uma ferramenta, toca no fundo escurecido ou pressiona Esc
-- **THEN** a barra SHALL se fechar
+#### Scenario: Closing
+- **WHEN** the user picks a tool, taps the dimmed background, drags the panel away
+  or presses Esc
+- **THEN** the panel SHALL close
 
-### Requirement: Movimento acessível
-O sistema SHALL reduzir ou remover as animações quando o usuário tiver
-`prefers-reduced-motion` ativado.
+### Requirement: Closed menu is inert
+On small screens, the closed navigation menu SHALL NOT be visible nor reachable by
+keyboard.
 
-#### Scenario: Preferência por menos movimento
-- **WHEN** o sistema operacional do usuário sinaliza `prefers-reduced-motion`
-- **THEN** as transições e animações de entrada SHALL ser desativadas ou reduzidas
+#### Scenario: Tabbing with the menu closed
+- **WHEN** the menu is closed and the user moves focus with Tab
+- **THEN** focus SHALL NOT land on menu items
+
+### Requirement: Accessible motion
+The system SHALL reduce or remove animations when `prefers-reduced-motion` is on.
+
+#### Scenario: Preference for less motion
+- **WHEN** the operating system signals `prefers-reduced-motion`
+- **THEN** transitions and entrance animations SHALL be off or reduced
+
+### Requirement: Addresses without reload
+Switching tools SHALL update the address and the browser history without reloading
+the page, and SHALL keep working offline after the first load.
+
+#### Scenario: Back button
+- **WHEN** the user opens a tool from the home page and presses Back
+- **THEN** the home page SHALL be shown
+
+#### Scenario: No connection
+- **WHEN** the connection drops after the first load and the user opens a tool
+- **THEN** the tool SHALL open, without its guide
+
+#### Scenario: Old links
+- **WHEN** the user opens `/#/t/juntar`
+- **THEN** the merge tool SHALL open at `/juntar-pdf/`
+
+### Requirement: Tools on the first screen
+The home page SHALL let the user start without scrolling, before the explanatory
+content.
+
+#### Scenario: Opening the site on a phone
+- **WHEN** the home page opens on a 390 × 844 px screen
+- **THEN** the drop area SHALL be fully visible without scrolling
+
+### Requirement: Start from the file
+The system SHALL accept files on the home page and offer the tools that suit them.
+
+#### Scenario: Dropping a PDF
+- **WHEN** the user drops a PDF anywhere on the home page and picks a tool
+- **THEN** the tool SHALL open with the file already chosen
+
+### Requirement: Continue with the result
+The system SHALL let the user take the saved PDF to another tool without choosing
+it again.
+
+#### Scenario: Compress, then sign
+- **WHEN** the user compresses a PDF and picks "Sign PDF" under the result
+- **THEN** the signature tool SHALL open with the compressed PDF
+
+### Requirement: Visible version
+The footer SHALL show the version of the site, linked to the changelog.
+
+#### Scenario: Checking the version
+- **WHEN** the user reaches the end of any page
+- **THEN** the footer SHALL show the same version as the newest entry of
+  `CHANGELOG.md`

@@ -25,8 +25,11 @@ that block software installation.
 ## Project Conventions
 
 - **Interface languages:** Portuguese (default), English and Spanish, via
-  `app/js/i18n.js` (`t()`; tool modules can ship strings with `registrar()`).
-  Code identifiers stay in Portuguese, following the existing code.
+  `app/js/i18n.js` (`t()`; tool modules can ship strings with `registerStrings()`).
+- **Code language:** English everywhere: identifiers, file names, CSS classes,
+  translation keys, comments, commits and docs. Portuguese and Spanish live only in
+  the text people read (dictionaries, guides, `index.html`), in the public addresses
+  (`/juntar-pdf/`) and in `LEGACY_IDS`, which keeps old links working.
 - **Privacy is a rule:** no feature may send data outside the browser or
   persist user files (no `localStorage`/`indexedDB` of content, no upload). Any
   exception must be explicit and approved.
@@ -34,24 +37,41 @@ that block software installation.
   against their published integrity hash and audited (no network, no eval).
 - **Accessibility:** honor `prefers-reduced-motion`, keyboard navigation and
   `aria-*` labels.
-- **Process:** English Conventional Commits; SemVer with `CHANGELOG.md` and git
-  tags for every feature/fix; OpenSpec written in English.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), in
+  English (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
+
+## Releasing
+
+Every feature or fix ships as one version. In the same pull request:
+
+1. OpenSpec: a change in `openspec/changes/<id>/`, merged into the specs and moved to
+   `changes/archive/` when done.
+2. Version: pick the [SemVer](https://semver.org/) number (while below 1.0.0: new
+   feature → minor, fix → patch) and set it in `app/js/version.js`. The footer shows it.
+3. `CHANGELOG.md`: a section with that number and date, plus its link at the end.
+4. `node scripts/generate-pages.mjs`, then `--check`: it fails if a page is out of date
+   or if the version and the changelog disagree.
+5. Commit, push, open the pull request and, after the merge, tag `v<version>`.
 
 ## Code layout
 
 - `app/index.html` — page shell, SEO metadata, CSP meta.
 - `app/<address>/index.html` — one page per tool, **generated**: edit `app/index.html`
-  or `scripts/guias.mjs` and run `node scripts/gerar-paginas.mjs`.
-- `app/js/paginas.js` — tool id → public address (do not rename addresses).
+  or `scripts/guides.mjs` and run `node scripts/generate-pages.mjs`.
+- `app/js/pages.js` — tool id → public address (do not rename addresses), and old ids.
+- `app/js/version.js` — the version of the site.
 - `app/app.js` — History API router, home page, sidebar, language switcher, support button.
 - `app/js/i18n.js` — dictionaries (pt/en/es) and `t()`.
 - `app/js/core.js` — utilities, PDF loading and UI components.
-- `app/js/cartoes.js` — chosen files as cards (preview, order, rotate, remove).
-- `app/js/previa.js` — file thumbnails and the enlarged view.
-- `app/js/ordenar.js` — drag to reorder a grid (mouse, touch).
+- `app/js/cards.js` — chosen files as cards (preview, order, rotate, remove).
+- `app/js/preview.js` — file thumbnails and the enlarged view.
+- `app/js/sortable.js` — drag to reorder a grid (mouse, touch).
+- `app/js/drawer.js` — the tool menu on small screens.
 - `app/js/ocr.js` — OCR tool + review.
-- `app/js/tools.js` — merge, organize, images, extract text, watermark, numbers, compress.
+- `app/js/tools.js` — merge, organize, images, extract text, watermark, numbers.
+- `app/js/compress.js` — compress PDF.
 - `app/js/tools2.js` — rotate, split, crop, photo → PDF.
 - `app/js/tools3.js` — security: redact, sign, password protect, unlock.
+- `app/js/tools4.js` + `docx.js` — PDF → Word and fill PDF.
 - `app/js/zip.js` — ZIP writer (store method).
 - `netlify.toml` — publish folder, security headers, content types, caching.
