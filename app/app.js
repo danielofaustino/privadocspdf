@@ -11,7 +11,8 @@ import { documentTools } from './js/tools4.js';
 import { compress } from './js/compress.js';
 import { scanTools } from './js/scan.js';
 import { securityPage } from './js/security.js';
-import { canInstall, install, installInvite, onInstallChange } from './js/install.js';
+import { installInvite, PHONE_ICON } from './js/install.js';
+import { installPage } from './js/install-page.js';
 import { createDrawer } from './js/drawer.js';
 
 const ALL_TOOLS = [...documentTools, compress, ocrTool, ...scanTools, ...tools, ...quickTools, ...securityTools];
@@ -100,7 +101,7 @@ async function showGuide(id, space) {
 function applyStaticTexts() {
   menuBtn.setAttribute('aria-label', t('ui.menu'));
   const badge = $('.header-badge');
-  if (badge) { badge.replaceChildren(el('span', { class: 'lock', html: SHIELD_ICON }), t('ui.badge')); badge.title = t('ui.badge_title'); badge.href = urlOf('security'); badge.onclick = openSecurityLink; }
+  if (badge) { badge.replaceChildren(el('span', { class: 'lock', html: SHIELD_ICON }), t('ui.badge')); badge.title = t('ui.badge_title'); badge.href = urlOf('security'); badge.onclick = openInfoLink('security'); }
   const notice = $('#file-warning'); if (notice) notice.innerHTML = t('ui.file_warning');
   $('#languages')?.setAttribute('aria-label', t('ui.language'));
 }
@@ -132,8 +133,7 @@ function buildFooter() {
     el('div', { class: 'footer-columns' }, [
       el('div', { class: 'footer-brand' }, [el('b', { text: 'PrivaDocPDF' }), el('p', { text: t('ui.tagline') })]),
       column(t('footer.tools'), FEATURED.map((id) => el('a', { href: urlOf(id), onclick: navigateTo(id), text: nameOf(byId(id)) }))),
-      column(t('footer.project'), [securityLink(t('sec.title')), externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog')),
-        ...(canInstall() ? [el('button', { type: 'button', class: 'footer-link', text: t('install.footer'), onclick: install })] : [])]),
+      column(t('footer.project'), [installLink(t('install.footer')), securityLink(t('sec.title')), externalLink(REPO, t('footer.code')), externalLink(REPO + '/issues', t('footer.problem')), externalLink(REPO + '/blob/main/CHANGELOG.md', t('footer.changelog'))]),
       column(t('footer.support'), supportLinksInOrder().flatMap(([, list]) => list.map((a) => externalLink(a.url, a.value)))),
     ]),
     el('p', { class: 'footer-base' }, [t('ui.author') + ' ', externalLink('https://github.com/danielofaustino', '@danielofaustino'), ' · ' + t('ui.credits') + ' · ', externalLink(REPO + '/blob/main/CHANGELOG.md', t('ui.version', { v: VERSION }))]),
@@ -165,7 +165,6 @@ function supportInvite(title = t('support.title_result')) {
   ]);
 }
 setSuccessFooter(afterSuccess);
-onInstallChange(() => buildFooter());
 
 // ---------- Language switcher ----------
 function buildLanguages() {
@@ -205,6 +204,8 @@ function buildSidebar() {
     nav.appendChild(title);
     for (const f of inGroup) nav.appendChild(addItem(f.id, f.icon, nameOf(f), title, searchTextOf(f)));
   }
+  const appTitle = el('div', { class: 'nav-group', text: t('install.group') });
+  nav.append(appTitle, addItem('install', PHONE_ICON, t('install.footer'), appTitle, withoutAccents(t('install.footer') + ' app offline')));
   const noResults = el('p', { class: 'nav-empty', text: t('ui.none'), hidden: true });
   nav.appendChild(noResults);
 
@@ -268,7 +269,7 @@ function route(files) {
   document.body.classList.toggle('in-tool', !!currentRoute);
   markActive(currentRoute);
   const tool = byId(currentRoute);
-  if (tool) openTool(tool); else if (currentRoute === 'security') openSecurity(); else homeScreen();
+  if (tool) openTool(tool); else if (currentRoute === 'security') openSecurity(); else if (currentRoute === 'install') openInstall(); else homeScreen();
   if (files?.length) activePicker()?.add(files);
 }
 
@@ -345,15 +346,20 @@ function allTools(carry) {
 
 function openSecurity() {
   document.title = `${t('sec.title')} — PrivaDocPDF`;
-  stage.append(securityPage({ icon: SHIELD_ICON, externalLink, repo: REPO }));
+  stage.append(securityPage({ icon: SHIELD_ICON, externalLink, repo: REPO, installLink }));
+}
+function openInstall() {
+  document.title = `${t('install.footer')} — PrivaDocPDF`;
+  stage.append(installPage({ securityLink }));
 }
 // With files on the screen, it opens in another tab: nobody loses the work to read about it.
-function openSecurityLink(e) {
+const openInfoLink = (id) => (e) => {
   const working = !!activePicker()?.files.length;
   e.currentTarget.target = working ? '_blank' : '';
-  if (!working) navigateTo('security')(e);
-}
-const securityLink = (text, look) => el('a', { class: look, href: urlOf('security'), onclick: openSecurityLink, text });
+  if (!working) navigateTo(id)(e);
+};
+const infoLink = (id) => (text, look) => el('a', { class: look, href: urlOf(id), onclick: openInfoLink(id), text });
+const securityLink = infoLink('security'), installLink = infoLink('install');
 
 function toolCard(f, carry) {
   return el('a', { class: 'tool-card', 'data-group': f.group, href: urlOf(f.id), onclick: navigateTo(f.id, carry) }, [
