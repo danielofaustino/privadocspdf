@@ -1,0 +1,4 @@
+- [x] 1. Reproduce by blocking each script
+- [x] 2. Static content, revealed late
+- [x] 3. Section for IT teams
+- [ ] 4. Check on the network where it happened

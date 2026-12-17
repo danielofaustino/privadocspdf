@@ -37,6 +37,7 @@ export function securityPage({ icon, externalLink, repo }) {
     card('sec.site', [points([['csp', 'block'], ['store', 'trash'], ['track', 'eye'], ['libs', 'box'], ['clean', 'clean'], ['cam', 'camera']])]),
     card('sec.cf', [el('p', { class: 'sec-lead', text: t('sec.cf_p') }), points([['tls', 'lock'], ['ddos', 'shield']]), el('p', { class: 'hint', text: t('sec.cf_note') })]),
     card('sec.you', [el('p', { class: 'sec-lead', text: t('sec.you_p') }), el('ul', { class: 'sec-list' }, [1, 2, 3, 4].map((n) => el('li', { text: t('sec.you' + n) })))]),
+    card('sec.it', [el('p', { class: 'sec-lead', text: t('sec.it_p') }), el('ul', { class: 'sec-list' }, [1, 2, 3].map((n) => el('li', { text: t('sec.it' + n) })))]),
     card('sec.report', [
       el('p', { class: 'sec-lead', text: t('sec.report_p') }),
       el('div', { class: 'sec-links' }, [externalLink(repo, t('trust.code'), 'btn ghost'), externalLink(REPORT, t('footer.problem'), 'btn ghost')]),
@@ -110,6 +111,8 @@ registerStrings({
     'sec.cf_note': 'A Cloudflare hospeda o site, mas não o certifica nem faz auditoria dele.',
     'sec.you': 'O que depende de você', 'sec.you_p': 'Nenhum site protege contra tudo. Cuide destes pontos:',
     'sec.you1': 'Um aparelho com vírus, ou uma extensão do navegador mal-intencionada, pode ler o que está na tela.', 'sec.you2': 'O resultado fica na pasta Downloads. Em computador compartilhado, apague depois de usar.', 'sec.you3': 'Ao proteger um PDF, use uma senha longa e envie por outro canal.', 'sec.you4': 'Confira o endereço: privadocpdf.com.br.',
+    'sec.it': 'Para a equipe de TI', 'sec.it_p': 'Em redes com filtro ou navegador isolado, o site pode não abrir. Liberar ou não é decisão da empresa. O que ajuda a avaliar:',
+    'sec.it1': 'Tudo vem de um só endereço, privadocpdf.com.br, por HTTPS. Não há outro domínio.', 'sec.it2': 'As ferramentas usam arquivos .js, .mjs, .wasm e .gz. Se um deles for barrado, elas não abrem.', 'sec.it3': 'O site só serve arquivos estáticos: não existe endereço que receba envios.',
     'sec.report': 'Código aberto', 'sec.report_p': 'Qualquer pessoa pode ler o código e verificar o que está escrito aqui. Achou uma falha? Avise, sem anexar documentos.',
   },
   en: {
@@ -139,6 +142,8 @@ registerStrings({
     'sec.cf_note': 'Cloudflare hosts the site, but does not certify or audit it.',
     'sec.you': 'What depends on you', 'sec.you_p': 'No site protects against everything. Take care of these:',
     'sec.you1': 'A device with a virus, or a malicious browser extension, can read what is on the screen.', 'sec.you2': 'The result is in the Downloads folder. On a shared computer, delete it after use.', 'sec.you3': 'When protecting a PDF, use a long password and send it through another channel.', 'sec.you4': 'Check the address: privadocpdf.com.br.',
+    'sec.it': 'For the IT team', 'sec.it_p': 'On networks with a filter or an isolated browser, the site may not open. Allowing it is a decision of the company. What helps to evaluate it:',
+    'sec.it1': 'Everything comes from one address, privadocpdf.com.br, over HTTPS. There is no other domain.', 'sec.it2': 'The tools use .js, .mjs, .wasm and .gz files. If one of them is blocked, they do not open.', 'sec.it3': 'The site only serves static files: no address receives uploads.',
     'sec.report': 'Open source', 'sec.report_p': 'Anyone can read the code and verify what is written here. Found a flaw? Tell us, without attaching documents.',
   },
   es: {
@@ -168,6 +173,8 @@ registerStrings({
     'sec.cf_note': 'Cloudflare aloja el sitio, pero no lo certifica ni lo audita.',
     'sec.you': 'Lo que depende de ti', 'sec.you_p': 'Ningún sitio protege contra todo. Cuida estos puntos:',
     'sec.you1': 'Un dispositivo con virus, o una extensión del navegador maliciosa, puede leer lo que hay en la pantalla.', 'sec.you2': 'El resultado queda en la carpeta Descargas. En un ordenador compartido, bórralo después de usarlo.', 'sec.you3': 'Al proteger un PDF, usa una contraseña larga y envíala por otro canal.', 'sec.you4': 'Comprueba la dirección: privadocpdf.com.br.',
+    'sec.it': 'Para el equipo de TI', 'sec.it_p': 'En redes con filtro o navegador aislado, el sitio puede no abrirse. Permitirlo es decisión de la empresa. Lo que ayuda a evaluarlo:',
+    'sec.it1': 'Todo viene de una sola dirección, privadocpdf.com.br, por HTTPS. No hay otro dominio.', 'sec.it2': 'Las herramientas usan archivos .js, .mjs, .wasm y .gz. Si se bloquea uno, no se abren.', 'sec.it3': 'El sitio solo sirve archivos estáticos: ninguna dirección recibe envíos.',
     'sec.report': 'Código abierto', 'sec.report_p': 'Cualquiera puede leer el código y comprobar lo que se dice aquí. ¿Encontraste un fallo? Avísanos, sin adjuntar documentos.',
   },
 });

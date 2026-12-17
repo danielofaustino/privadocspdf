@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.2] - 2026-12-17
+
+### Fixed
+- The home page was blank, with only the logo, when something blocked any file of the app,
+  as company web filters do. It now says what happened and lists the tools.
+
+### Added
+- Security page: a section for IT teams, with what they need to evaluate the site.
+
 ## [0.18.1] - 2026-12-17
 
 ### Fixed
@@ -350,6 +359,7 @@ Baseline release (first tagged version).
 - Windows local server (`servidor.ps1` + `INICIAR.bat`) and static web build.
 - Bilingual README, MIT license and OpenSpec documentation.
 
+[0.18.2]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.2
 [0.18.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.1
 [0.18.0]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.18.0
 [0.17.1]: https://github.com/danielofaustino/privadocspdf/releases/tag/v0.17.1
