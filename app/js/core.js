@@ -75,10 +75,14 @@ export function pagesLabel(idx) {
 }
 
 // ---------- Download ----------
+// Installed on an iPhone or iPad, the site has no browser around it to keep downloads: the
+// file goes through the Share menu, which needs a tap.
+const sharesFiles = (file) => navigator.standalone === true && !!navigator.canShare?.({ files: [file] });
 export function download(bytes, name, type = 'application/pdf') {
   const file = new File([bytes], name, { type });
   const url = URL.createObjectURL(file);
   outputs.set(url, file);
+  if (sharesFiles(file)) return url;
   const a = el('a', { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   return url;
@@ -287,11 +291,12 @@ export function resultsPanel() {
     clear() { box.innerHTML = ''; footer = null; releaseOutputs(urls); urls = []; },
     success(name, url) {
       urls.push(url);
-      const file = fileOf(url);
+      const file = fileOf(url), share = !!file && sharesFiles(file);
       box.appendChild(el('div', { class: 'result' }, [
         el('span', { class: 'result-icon', 'aria-hidden': 'true', html: OK_ICON }),
-        el('span', { class: 'result-text' }, [el('b', { text: name }), el('small', { text: (file ? formatSize(file.size) + ' · ' : '') + t('result.saved') })]),
-        el('a', { class: 'btn ghost', href: url, download: name, text: t('result.download') }),
+        el('span', { class: 'result-text' }, [el('b', { text: name }), el('small', { text: (file ? formatSize(file.size) + ' · ' : '') + t(share ? 'result.ready' : 'result.saved') })]),
+        share ? el('button', { type: 'button', class: 'btn primary', text: t('result.share'), onclick: () => navigator.share({ files: [file] }).catch(() => {}) }) // closing the menu is not an error
+          : el('a', { class: 'btn ghost', href: url, download: name, text: t('result.download') }),
       ]));
       footer?.remove();
       footer = createFooter?.(urls.map(fileOf).filter(Boolean)) || null;

@@ -66,8 +66,8 @@ const DICT = {
     'hero.title': 'Ferramentas de PDF que não expõem seus dados',
     'hero.sub': 'Converta, organize e edite PDFs direto no navegador. Seus arquivos nunca saem do seu aparelho.',
     'hero.p1t': 'Nada é enviado', 'hero.p1': 'Os arquivos são processados na memória do navegador. Nenhum upload, nenhum servidor recebe seus documentos.',
-    'hero.p2t': 'Funciona offline', 'hero.p2': 'Com a página aberta, dá para desligar a internet e continuar usando. Só o OCR precisa de internet no primeiro uso, para baixar o leitor de texto.',
-    'hero.p3t': 'Não deixa rastro', 'hero.p3': 'Ao fechar a aba, nada permanece — nem no servidor, nem no navegador. Nenhum histórico de arquivos.',
+    'hero.p2t': 'Funciona offline', 'hero.p2': 'Depois da primeira visita, o site abre e funciona até sem internet. Só o OCR precisa de internet no primeiro uso, para baixar o leitor de texto.',
+    'hero.p3t': 'Não deixa rastro', 'hero.p3': 'Ao fechar a aba, seus arquivos somem: nada fica no servidor nem no navegador. Nenhum histórico.',
     'hero.p4t': 'Código aberto', 'hero.p4': 'O código é público e auditável. Sua equipe de TI pode verificar exatamente o que ele faz.',
     'strip.privacy': '<b>Privado:</b> este arquivo é processado só no seu navegador e não é enviado a lugar nenhum.',
 
@@ -79,7 +79,7 @@ const DICT = {
     'picker.drag_pdfs': 'Arraste os PDFs', 'picker.click_short': 'ou clique para procurar',
     'picker.ignored': '{n} arquivo(s) ignorado(s) por não serem do tipo aceito.',
     'picker.remove': 'Remover',
-    'result.saved': 'salvo na pasta Downloads', 'result.download': 'Baixar de novo',
+    'result.saved': 'salvo na pasta Downloads', 'result.download': 'Baixar de novo', 'result.ready': 'pronto para salvar', 'result.share': 'Salvar ou enviar',
     'progress.done': 'Concluído.', 'progress.saving': 'Salvando…',
 
     'err.range': 'Intervalo inválido: "{p}"',
@@ -225,8 +225,8 @@ DICT.en = {
   'hero.title': 'PDF tools that never expose your data',
   'hero.sub': 'Convert, organize and edit PDFs right in your browser. Your files never leave your device.',
   'hero.p1t': 'Nothing is uploaded', 'hero.p1': 'Files are processed in the browser’s memory. No upload, no server ever receives your documents.',
-  'hero.p2t': 'Works offline', 'hero.p2': 'With the page open, you can turn off the internet and keep working. Only OCR needs a connection the first time, to download the text reader.',
-  'hero.p3t': 'Leaves no trace', 'hero.p3': 'When you close the tab, nothing remains — not on a server, not in the browser. No file history.',
+  'hero.p2t': 'Works offline', 'hero.p2': 'After the first visit, the site opens and works even without internet. Only OCR needs a connection the first time, to download the text reader.',
+  'hero.p3t': 'Leaves no trace', 'hero.p3': 'When you close the tab, your files are gone: nothing stays on a server or in the browser. No history.',
   'hero.p4t': 'Open source', 'hero.p4': 'The code is public and auditable. Your IT team can verify exactly what it does.',
   'strip.privacy': '<b>Private:</b> this file is processed only in your browser and is not sent anywhere.',
 
@@ -238,7 +238,7 @@ DICT.en = {
   'picker.drag_pdfs': 'Drag the PDFs here', 'picker.click_short': 'or click to browse',
   'picker.ignored': '{n} file(s) ignored for not being an accepted type.',
   'picker.remove': 'Remove',
-  'result.saved': 'saved to your Downloads folder', 'result.download': 'Download again',
+  'result.saved': 'saved to your Downloads folder', 'result.download': 'Download again', 'result.ready': 'ready to save', 'result.share': 'Save or send',
   'progress.done': 'Done.', 'progress.saving': 'Saving…',
 
   'err.range': 'Invalid range: "{p}"',
@@ -383,8 +383,8 @@ DICT.es = {
   'hero.title': 'Herramientas de PDF que no exponen tus datos',
   'hero.sub': 'Convierte, organiza y edita PDF directamente en el navegador. Tus archivos nunca salen de tu dispositivo.',
   'hero.p1t': 'Nada se envía', 'hero.p1': 'Los archivos se procesan en la memoria del navegador. Sin subidas, ningún servidor recibe tus documentos.',
-  'hero.p2t': 'Funciona sin conexión', 'hero.p2': 'Con la página abierta, puedes apagar internet y seguir trabajando. Solo el OCR necesita conexión la primera vez, para descargar el lector de texto.',
-  'hero.p3t': 'No deja rastro', 'hero.p3': 'Al cerrar la pestaña no queda nada — ni en el servidor ni en el navegador. Sin historial de archivos.',
+  'hero.p2t': 'Funciona sin conexión', 'hero.p2': 'Después de la primera visita, el sitio se abre y funciona incluso sin internet. Solo el OCR necesita conexión la primera vez, para descargar el lector de texto.',
+  'hero.p3t': 'No deja rastro', 'hero.p3': 'Al cerrar la pestaña, tus archivos desaparecen: nada queda en el servidor ni en el navegador. Sin historial.',
   'hero.p4t': 'Código abierto', 'hero.p4': 'El código es público y auditable. Tu equipo de TI puede verificar exactamente qué hace.',
   'strip.privacy': '<b>Privado:</b> este archivo se procesa solo en tu navegador y no se envía a ningún sitio.',
 
@@ -396,7 +396,7 @@ DICT.es = {
   'picker.drag_pdfs': 'Arrastra los PDF', 'picker.click_short': 'o haz clic para buscar',
   'picker.ignored': '{n} archivo(s) ignorado(s) por no ser del tipo aceptado.',
   'picker.remove': 'Quitar',
-  'result.saved': 'guardado en la carpeta Descargas', 'result.download': 'Descargar de nuevo',
+  'result.saved': 'guardado en la carpeta Descargas', 'result.download': 'Descargar de nuevo', 'result.ready': 'listo para guardar', 'result.share': 'Guardar o enviar',
   'progress.done': 'Listo.', 'progress.saving': 'Guardando…',
 
   'err.range': 'Intervalo inválido: "{p}"',
